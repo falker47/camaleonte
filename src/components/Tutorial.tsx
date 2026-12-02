@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import camaleontePng from '../assets/camaleonte.png'
+// The Home logo's chameleon without the lettering, so the rules match the brand.
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import ScoreReference from './ScoreReference'
 
 const STEPS: { emoji?: string; image?: string; title: string; text: string }[] = [
@@ -9,7 +10,7 @@ const STEPS: { emoji?: string; image?: string; title: string; text: string }[] =
   { emoji: '💬', title: 'Dai un indizio', text: 'A turno, ognuno dice una parola o frase breve per descrivere la propria parola. Attenti a non rivelare troppo... e a non tradirvi!' },
   { emoji: '🗳️', title: 'Votate', text: 'Dopo il giro di indizi, votate chi eliminare. In caso di parità si rivota o si procede con eliminazione casuale.' },
   { emoji: '🎯', title: 'Obiettivi', text: 'I Civili devono eliminare tutti gli impostori. La Talpa e il Camaleonte vincono se sopravvivono abbastanza a lungo \u2014 più siete, più turni dovranno resistere!' },
-  { image: camaleontePng, title: 'L\'ultima chance', text: 'Se il Camaleonte viene eliminato, può tentare di indovinare la parola dei Civili. Se ci riesce, vince comunque!' },
+  { image: camaleonteMascotte, title: 'L\'ultima chance', text: 'Se il Camaleonte viene eliminato, può tentare di indovinare la parola dei Civili. Se ci riesce, vince comunque!' },
   { emoji: '⭐', title: 'Ruoli Speciali', text: 'Nel setup puoi attivare ruoli speciali pensati per giocatori già rodati che vogliono aggiungere un tocco di pepe in più alle loro partite!' },
   { emoji: '🏆', title: 'Punteggi', text: 'Ogni round assegna punti in base al ruolo e all\'esito della partita. I Civili guadagnano eliminando gli impostori, il Camaleonte e la Talpa puntano a sopravvivere o a sfruttare le loro abilità speciali. I punti variano in base al numero di giocatori.' },
 ]
@@ -94,7 +95,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
               className="flex flex-col items-center text-center gap-3 w-full"
             >
               {STEPS[step].image
-                ? <img src={STEPS[step].image} alt={STEPS[step].title} className="w-16 h-16 object-contain" />
+                ? <img src={STEPS[step].image} alt="" width={357} height={270} className="h-20 w-auto" />
                 : <div className="text-6xl">{STEPS[step].emoji}</div>
               }
               <h3 className="text-white font-bold text-lg">{STEPS[step].title}</h3>

@@ -4,7 +4,7 @@ import type { Role, SpecialRole } from '../store/types'
 import Particles from './Particles'
 import { vibrate } from '../utils/vibrate'
 import { springTap } from '../constants/animations'
-import camaleontePng from '../assets/camaleonte.png'
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 
 interface Props {
   playerName: string
@@ -119,7 +119,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
           >
             {role === 'camaleonte' ? (
               <>
-                <img src={camaleontePng} alt="Il Camaleonte" className="w-12 h-12" />
+                <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-16 w-auto" />
                 <p className={`text-2xl font-black ${textColor}`}>Sei Il Camaleonte</p>
                 <p className={`text-sm text-center ${textColor} opacity-80`}>Non hai nessuna parola. Bluffa!</p>
                 {specialRole === 'eterno' && (

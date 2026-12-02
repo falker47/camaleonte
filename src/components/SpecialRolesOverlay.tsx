@@ -69,14 +69,14 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4 py-3"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 pt-[calc(var(--safe-top)+0.75rem)] pr-[calc(var(--safe-right)+1rem)] pb-[calc(var(--safe-bottom)+0.75rem)] pl-[calc(var(--safe-left)+1rem)]"
       onClick={onClose}
     >
       <motion.section
         role="dialog"
         aria-modal="true"
         aria-labelledby="special-roles-title"
-        className="relative isolate flex max-h-[85dvh] w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-teal-200/25 bg-[#162b3b] shadow-[0_22px_72px_rgba(0,0,0,0.60)]"
+        className="relative isolate flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-teal-200/25 bg-[#162b3b] shadow-[0_22px_72px_rgba(0,0,0,0.60)]"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={reduceMotion ? undefined : { opacity: 0 }}
@@ -94,7 +94,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
           <path d="M350 13l19-6-2 25z" fill="#f472b6" />
         </svg>
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-5 pb-3 pt-6">
+        <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-5 pb-2.5 pt-5">
           <div>
             <h3 id="special-roles-title" className="text-lg font-bold text-white">Ruoli Speciali</h3>
             <p className="mt-0.5 text-xs font-medium text-slate-300">Rendono il gioco più imprevedibile</p>
@@ -109,7 +109,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
         </div>
 
         {/* Roles list */}
-        <div className="relative z-10 flex min-h-0 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-3">
+        <div className="relative z-10 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-2.5">
           {sortedRoles.map(role => {
             const locked = playerCount < role.minPlayers
             const active = role.enabled && !locked
@@ -122,7 +122,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
                 aria-pressed={active}
                 aria-disabled={disabled}
                 onClick={() => handleRolePress(role)}
-                className={`relative isolate flex w-full items-center gap-3 overflow-hidden rounded-2xl border px-3.5 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${disabled
+                className={`relative isolate flex w-full items-center gap-2.5 overflow-hidden rounded-2xl border px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${disabled
                   ? 'border-white/10 bg-slate-900/65 opacity-95'
                   : active
                     ? `${role.borderActive} bg-slate-700/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]`
@@ -131,13 +131,26 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
               >
                 <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${role.bgActive} ${disabled ? 'opacity-20' : active ? 'opacity-80' : 'opacity-60'}`} />
                 <span aria-hidden="true" className={`pointer-events-none absolute inset-y-3 left-0 w-[3px] rounded-full ${role.toggleColor} ${disabled ? 'opacity-30' : active ? 'opacity-100' : 'opacity-65'}`} />
-                <span aria-hidden="true" className={`relative z-10 shrink-0 text-3xl ${disabled ? 'saturate-75 opacity-75' : ''}`}>{role.emoji}</span>
+                <span aria-hidden="true" className={`relative z-10 w-8 shrink-0 text-center text-2xl leading-none ${disabled ? 'saturate-75 opacity-75' : ''}`}>{role.emoji}</span>
                 <div className="relative z-10 min-w-0 flex-1">
-                  <p className={`text-base font-bold leading-tight ${disabled ? 'text-slate-200' : 'text-white'}`}>{role.label}</p>
-                  <p className={`mt-0.5 text-[11px] font-medium leading-tight ${disabled ? 'text-amber-200/75' : 'text-slate-400'}`}>
-                    {locked ? `Minimo ${role.minPlayers} giocatori` : noSlots ? 'Slot insufficienti' : `Min. ${role.minPlayers} giocatori`}
-                  </p>
-                  <p className={`mt-1 text-[13px] leading-snug ${disabled ? 'text-slate-400' : 'text-slate-200'}`}>{role.description}</p>
+                  {/* The player requirement is a compact badge beside the name: one line less per role. */}
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <p className={`truncate text-[15px] font-bold leading-tight ${disabled ? 'text-slate-200' : 'text-white'}`}>{role.label}</p>
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold leading-none ${disabled ? 'border-amber-300/30 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/5 text-slate-300'}`}
+                    >
+                      <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="7" r="4.5" />
+                        <path d="M3 21.5c0-4.7 4-8 9-8s9 3.3 9 8z" />
+                      </svg>
+                      {noSlots && !locked ? 'slot pieni' : `${role.minPlayers}+`}
+                    </span>
+                  </div>
+                  <span className="sr-only">
+                    {locked ? `Minimo ${role.minPlayers} giocatori.` : noSlots ? 'Slot insufficienti.' : `Minimo ${role.minPlayers} giocatori.`}
+                  </span>
+                  <p className={`mt-0.5 text-xs leading-snug text-pretty ${disabled ? 'text-slate-400' : 'text-slate-200'}`}>{role.description}</p>
                 </div>
                 <div aria-hidden="true" className={`relative z-10 flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${active ? role.toggleColor : disabled ? 'bg-slate-500/15 opacity-65' : 'bg-slate-400/25'}`}>
                   <motion.div
@@ -152,17 +165,17 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
         </div>
 
         {/* Footer */}
-        <div className="relative z-10 shrink-0 border-t border-white/10 bg-slate-950/35 px-5 pb-5 pt-3">
+        <div className="relative z-10 shrink-0 border-t border-white/10 bg-slate-950/35 px-5 pb-4 pt-3">
           <motion.button
             onClick={onClose}
-            className="w-full glass-button font-semibold py-3.5 rounded-2xl text-sm"
+            className="w-full glass-button font-semibold py-3 rounded-2xl text-sm"
             {...springTap}
           >
             {activeCount > 0 ? `Conferma (${activeCount} attiv${activeCount === 1 ? 'o' : 'i'})` : 'Chiudi'}
           </motion.button>
         </div>
         {/* Explain locked roles without shifting the list or the CTA. */}
-        <div role="status" aria-live="polite" aria-atomic="true" className="pointer-events-none absolute bottom-[86px] left-4 right-4 z-20">
+        <div role="status" aria-live="polite" aria-atomic="true" className="pointer-events-none absolute bottom-[78px] left-4 right-4 z-20">
           <AnimatePresence mode="wait">
             {feedback && (
               <motion.p

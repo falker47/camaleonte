@@ -8,8 +8,8 @@ import { getSurvivalThreshold } from '../utils/winCondition'
 import { formatMancheProgress } from '../utils/gameDuration'
 import { vibrate } from '../utils/vibrate'
 import LastChanceOverlay from '../components/LastChanceOverlay'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
 export default function RoundScreen() {
   const players = useGameStore(s => s.players)
@@ -185,9 +185,9 @@ export default function RoundScreen() {
                 {isRevealed ? (
                   <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${ROLE_AVATAR_BG[player.role]} flex items-center justify-center shrink-0`}>
                     {player.role === 'camaleonte' ? (
-                      <img src={camaleontePng} alt="" className="w-5 h-5" />
+                      <img src={camaleonteAvatar} alt="" className="h-full w-full rounded-full" />
                     ) : player.role === 'talpa' ? (
-                      <img src={talpaPng} alt="" className="w-5 h-5" />
+                      <img src={talpaAvatar} alt="" className="h-full w-full rounded-full" />
                     ) : (
                       <span className="text-sm">😇</span>
                     )}

@@ -61,7 +61,7 @@ export default function LastChanceOverlay({ onDismiss }: Props) {
       </motion.div>
 
       {/* Hint */}
-      <p className="absolute bottom-6 text-xs tracking-[2px] text-slate-600">
+      <p className="absolute bottom-[calc(var(--safe-bottom)+1.5rem)] text-xs tracking-[2px] text-slate-600">
         TOCCA PER CONTINUARE
       </p>
     </motion.div>

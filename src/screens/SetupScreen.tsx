@@ -92,6 +92,11 @@ export default function SetupScreen() {
     if (validNames.length < 5) setRomeoGiuliettaEnabled(false)
   }, [validNames.length])
 
+  // Auto-disable Eterno if not enough players: with 3 there is a single elimination.
+  useEffect(() => {
+    if (validNames.length < 4) setEternoEnabled(false)
+  }, [validNames.length])
+
   // Auto-disable Duellanti if not enough players
   useEffect(() => {
     if (validNames.length < 4) setDuellantiEnabled(false)
@@ -110,7 +115,7 @@ export default function SetupScreen() {
   const specialRoleSlotsUsed = useMemo(() => {
     let slots = 0
     if (buffoneEnabled && validNames.length >= 5) slots += 1
-    if (eternoEnabled) slots += 1
+    if (eternoEnabled && validNames.length >= 4) slots += 1
     if (duellantiEnabled && validNames.length >= 4) slots += 2
     if (romeoGiuliettaEnabled && validNames.length >= 5) slots += 2
     if (riccioEnabled && validNames.length >= 5) slots += 1
@@ -261,7 +266,7 @@ export default function SetupScreen() {
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
     setPlayerNames(filtered)
-    setConfig({ camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 } })
+    setConfig({ camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 } })
     startGame()
   }
 
@@ -478,7 +483,7 @@ export default function SetupScreen() {
               <div className="text-left">
                 <p className="text-white text-sm font-semibold">Ruoli Speciali</p>
                 {(() => {
-                  const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
+                  const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled && validNames.length >= 4, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
                   return active > 0
                     ? <p className="text-teal-400 text-xs">{active} attiv{active === 1 ? 'o' : 'i'}</p>
                     : <p className="text-slate-500 text-xs">Nessuno attivo</p>
@@ -487,7 +492,7 @@ export default function SetupScreen() {
             </div>
             <span className="text-slate-500 text-sm">›</span>
           </motion.button>
-          {(oracoloEnabled && validNames.length >= 4 || riccioEnabled && validNames.length >= 5 || duellantiEnabled || buffoneEnabled && validNames.length >= 5 || eternoEnabled || romeoGiuliettaEnabled && validNames.length >= 5) && (
+          {(oracoloEnabled && validNames.length >= 4 || riccioEnabled && validNames.length >= 5 || duellantiEnabled || buffoneEnabled && validNames.length >= 5 || eternoEnabled && validNames.length >= 4 || romeoGiuliettaEnabled && validNames.length >= 5) && (
             <div className="flex flex-wrap gap-1.5 px-4 pb-3">
               {oracoloEnabled && validNames.length >= 4 && (
                 <span className="inline-block rounded-full bg-purple-900/20 border border-purple-700/30 text-purple-400 text-xs font-bold px-2.5 py-0.5">
@@ -509,7 +514,7 @@ export default function SetupScreen() {
                   🃏 Buffone
                 </span>
               )}
-              {eternoEnabled && (
+              {eternoEnabled && validNames.length >= 4 && (
                 <span className="inline-block rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-400 text-xs font-bold px-2.5 py-0.5">
                   🎐 L'Eterno
                 </span>
@@ -547,7 +552,7 @@ export default function SetupScreen() {
                 id: 'oracolo',
                 label: 'L\'Oracolo',
                 emoji: '🔮',
-                description: 'Se eliminato, svela il ruolo di un giocatore a sua scelta.',
+                description: 'Se eliminato, svela il ruolo di un giocatore a scelta.',
                 bgBase: 'bg-purple-900/10',
                 bgActive: 'bg-purple-900/25',
                 borderBase: 'border-purple-700/20',
@@ -561,7 +566,7 @@ export default function SetupScreen() {
                 id: 'riccio',
                 label: 'Il Riccio',
                 emoji: '🦔',
-                description: 'Se eliminato, trascina un altro giocatore con sé.',
+                description: 'Se eliminato, trascina con sé un altro giocatore.',
                 bgBase: 'bg-yellow-500/10',
                 bgActive: 'bg-yellow-500/25',
                 borderBase: 'border-yellow-400/20',
@@ -575,7 +580,7 @@ export default function SetupScreen() {
                 id: 'duellanti',
                 label: 'I Duellanti',
                 emoji: '⚔️',
-                description: 'Due nemici: chi viene eliminato per primo cede 1 punto all\'altro.',
+                description: 'Due nemici: il primo eliminato cede 1 punto all\'altro.',
                 bgBase: 'bg-blue-900/10',
                 bgActive: 'bg-blue-900/25',
                 borderBase: 'border-blue-700/20',
@@ -589,7 +594,7 @@ export default function SetupScreen() {
                 id: 'buffone',
                 label: 'Il Buffone',
                 emoji: '🃏',
-                description: 'Un civile che guadagna 2 punti bonus se si fa eliminare al primo turno.',
+                description: 'Civile: +2 punti se si fa eliminare al primo turno.',
                 bgBase: 'bg-red-500/10',
                 bgActive: 'bg-red-500/25',
                 borderBase: 'border-red-400/20',
@@ -603,14 +608,14 @@ export default function SetupScreen() {
                 id: 'eterno',
                 label: 'L\'Eterno',
                 emoji: '🎐',
-                description: 'Vota anche se viene eliminato; in parità decide chi eliminare.',
+                description: 'Vota anche da eliminato; in parità decide chi esce.',
                 bgBase: 'bg-cyan-500/10',
                 bgActive: 'bg-cyan-500/25',
                 borderBase: 'border-cyan-400/20',
                 borderActive: 'border-cyan-400/50',
                 toggleColor: 'bg-cyan-500',
                 enabled: eternoEnabled,
-                minPlayers: 3,
+                minPlayers: 4,
                 slotCost: 1,
               },
               {

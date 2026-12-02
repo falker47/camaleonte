@@ -5,8 +5,8 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import RoleTag from '../components/RoleTag'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { springTap } from '../constants/animations'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 
 const SPECIAL_ROLE_BADGES: Record<string, { emoji: string; label: string; classes: string }> = {
   buffone: { emoji: '🃏', label: 'Buffone', classes: 'bg-red-500/20 border-red-400/30 text-red-400' },
@@ -117,7 +117,7 @@ export default function OracoloRevealScreen() {
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.4, stiffness: 300, damping: 15 }}
             >
-              {isCamaleonte ? <img src={camaleontePng} alt="Il Camaleonte" className="w-12 h-12 mx-auto" /> : isTalpa ? <img src={talpaPng} alt="La Talpa" className="w-12 h-12 mx-auto" /> : '😇'}
+              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto" /> : '😇'}
             </motion.div>
             <div className="flex items-center justify-center gap-2 flex-wrap">
               <RoleTag role={revealedPlayer.role} size="lg" />

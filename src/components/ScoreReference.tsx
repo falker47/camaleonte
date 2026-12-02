@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
 const pt = (n: number) => `${n}\u00A0pt`
 
@@ -138,7 +138,7 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
             </ScoreTable>
           </Section>
 
-          <Section icon="🛡️" title="Civile" color="text-indigo-400">
+          <Section icon="😇" title="Civile" color="text-indigo-400">
             <ScoreTable columns={[{ label: 'Scenario' }, { label: 'Punti', align: 'right' }]}>
               {CIVILE_ROWS.map(({ scenario, points, color }) => (
                 <tr key={scenario} className="border-t border-white/5">
@@ -149,13 +149,13 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
             </ScoreTable>
           </Section>
 
-          <Section icon={<img src={camaleontePng} alt="" className="inline h-4 w-4" />} title="Camaleonte" color="text-teal-400">
+          <Section icon={<img src={camaleonteAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Camaleonte" color="text-teal-400">
             <ScoreTable columns={[{ label: 'Scenario' }, { label: '≤4', align: 'right' }, { label: '5+', align: 'right' }]}>
               <TwoColScoreRows rows={CAMALEONTE_ROWS} />
             </ScoreTable>
           </Section>
 
-          <Section icon={<img src={talpaPng} alt="" className="inline h-4 w-4" />} title="Talpa" color="text-orange-500">
+          <Section icon={<img src={talpaAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Talpa" color="text-orange-500">
             <ScoreTable columns={[{ label: 'Scenario' }, { label: '≤4', align: 'right' }, { label: '5+', align: 'right' }]}>
               <TwoColScoreRows rows={TALPA_ROWS} />
             </ScoreTable>

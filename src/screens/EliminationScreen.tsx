@@ -5,8 +5,8 @@ import RoleTag from '../components/RoleTag'
 import { vibrate } from '../utils/vibrate'
 import { springTap } from '../constants/animations'
 import { ROLE_FLASH_COLORS } from '../constants/roleColors'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 
 export default function EliminationScreen() {
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
@@ -55,7 +55,7 @@ export default function EliminationScreen() {
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
         >
-          {isCamaleonte ? <img src={camaleontePng} alt="Il Camaleonte" className="w-12 h-12" /> : role === 'talpa' ? <img src={talpaPng} alt="La Talpa" className="w-12 h-12" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : '😇'}
+          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-16 w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-14 w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : '😇'}
         </motion.div>
         <p className="text-slate-400 text-sm uppercase tracking-widest">
           {postRiccioStrike ? '🦔 Eliminato dal Riccio' : 'Eliminato'}

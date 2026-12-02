@@ -7,8 +7,8 @@ import Particles from '../components/Particles'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 import { formatMancheProgress } from '../utils/gameDuration'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 
 function AnimatedCounter({ value }: { value: number }) {
   const displayValue = useAnimatedValue(value, 0)
@@ -242,7 +242,7 @@ export default function ResultScreen() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <img src={camaleontePng} alt="Il Camaleonte" className="w-10 h-10 mx-auto mb-1.5" />
+          <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto mx-auto mb-1.5" />
           <h2 className="text-xl font-black text-white">Il Camaleonte vince!</h2>
           <p className="text-teal-200 text-sm mt-1">
             Ha indovinato la parola dei civili.
@@ -257,7 +257,7 @@ export default function ResultScreen() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <img src={camaleontePng} alt="Il Camaleonte" className="w-10 h-10 mx-auto mb-1.5" />
+          <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto mx-auto mb-1.5" />
           <h2 className="text-xl font-black text-white">Il Camaleonte vince!</h2>
           <p className="text-teal-200 text-sm mt-1">
             È sopravvissuto fino alla fine.
@@ -272,7 +272,7 @@ export default function ResultScreen() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <img src={talpaPng} alt="La Talpa" className="w-10 h-10 mx-auto mb-1.5" />
+          <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-10 w-auto mx-auto mb-1.5" />
           <h2 className="text-xl font-black text-white">La Talpa vince!</h2>
           <p className="text-orange-300 text-sm mt-1">
             È sopravvissuta fino alla fine.
@@ -287,9 +287,9 @@ export default function ResultScreen() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <div className="flex justify-center gap-2 mb-1.5">
-            <img src={camaleontePng} alt="Il Camaleonte" className="w-10 h-10" />
-            <img src={talpaPng} alt="La Talpa" className="w-10 h-10" />
+          <div className="flex items-center justify-center gap-2 mb-1.5">
+            <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto" />
+            <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-10 w-auto" />
           </div>
           <h2 className="text-xl font-black text-white">Gli impostori vincono!</h2>
           <p className="text-amber-100 text-sm mt-1">
@@ -305,9 +305,9 @@ export default function ResultScreen() {
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <div className="flex justify-center gap-2 mb-1.5">
-            <img src={camaleontePng} alt="Il Camaleonte" className="w-10 h-10" />
-            <img src={talpaPng} alt="La Talpa" className="w-10 h-10" />
+          <div className="flex items-center justify-center gap-2 mb-1.5">
+            <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto" />
+            <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-10 w-auto" />
           </div>
           <h2 className="text-xl font-black text-white">Gli impostori vincono!</h2>
           <p className="text-amber-100 text-sm mt-1">

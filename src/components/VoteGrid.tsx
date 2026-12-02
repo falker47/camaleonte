@@ -2,8 +2,8 @@ import { motion } from 'framer-motion'
 import type { Player } from '../store/types'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
 interface Props {
   players: Player[]
@@ -74,9 +74,9 @@ export default function VoteGrid({ players, votes, voterCount, onVote, disabled,
             {isRevealed ? (
               <div className={`relative w-10 h-10 rounded-full bg-gradient-to-br ${ROLE_AVATAR_BG[player.role]} flex items-center justify-center shrink-0 shadow-md`}>
                 {player.role === 'camaleonte' ? (
-                  <img src={camaleontePng} alt="" className="w-6 h-6" />
+                  <img src={camaleonteAvatar} alt="" className="h-full w-full rounded-full" />
                 ) : player.role === 'talpa' ? (
-                  <img src={talpaPng} alt="" className="w-6 h-6" />
+                  <img src={talpaAvatar} alt="" className="h-full w-full rounded-full" />
                 ) : (
                   <span className="text-lg">😇</span>
                 )}

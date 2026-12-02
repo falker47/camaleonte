@@ -5,6 +5,9 @@ import { springTap } from '../constants/animations'
 import { getCamaleonteGuessPoints } from '../constants/gameConfig'
 import { createInitialGuessSession } from '../store/gameSnapshot'
 import { getSessionResultScreen } from '../utils/gameDuration'
+import WordKeyboard from '../components/WordKeyboard'
+
+const MAX_GUESS_LENGTH = 40
 
 export default function GuessScreen() {
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
@@ -43,6 +46,14 @@ export default function GuessScreen() {
       setGuessSession({ phase: 'result', privacyLocked: false })
     }
   }, [phase, privacyLocked, timeLeft, submitCamaleonteGuess, setGuessSession])
+
+  const typeKey = (key: string) => setGuessSession(session => {
+    const draft = session.draft
+    if (key === 'Backspace') return { ...session, draft: draft.slice(0, -1) }
+    if (key === ' ' && (draft.length === 0 || draft.endsWith(' '))) return session
+    if (draft.length >= MAX_GUESS_LENGTH) return session
+    return { ...session, draft: draft + key }
+  })
 
   const handleSubmit = () => {
     if (guess.trim().length === 0) return
@@ -113,40 +124,43 @@ export default function GuessScreen() {
   // Input screen — secret word guess
   if (phase === 'input') {
     return (
-      <div className="flex flex-col items-center justify-center flex-1 px-5 py-8 gap-6">
-        <div className={`glass rounded-2xl px-6 py-3 text-center transition-colors ${timeLeft <= 10 ? 'border-rose-500/30' : 'border-amber-500/20'}`}
-          style={{ borderWidth: 1 }}
-        >
-          <span className={`text-4xl font-black tabular-nums ${timeLeft <= 10 ? 'text-rose-400' : 'text-amber-400'}`}>
-            {timeLeft}
-          </span>
-          <p className="text-slate-500 text-xs">secondi</p>
+      <div className="flex flex-col items-center flex-1 px-3 pt-4 pb-5 gap-4">
+        {/* Question and answer at the top, keyboard within thumb reach at the bottom. */}
+        <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 px-2">
+          <div className={`glass rounded-2xl px-5 py-2 text-center transition-colors ${timeLeft <= 10 ? 'border-rose-500/30' : 'border-amber-500/20'}`}
+            style={{ borderWidth: 1 }}
+          >
+            <span className={`text-3xl font-black tabular-nums ${timeLeft <= 10 ? 'text-rose-400' : 'text-amber-400'}`}>
+              {timeLeft}
+            </span>
+            <p className="text-slate-500 text-xs">secondi</p>
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <h2 className="text-2xl font-black text-white text-center">
+              🎯 Qual è la parola dei civili?
+            </h2>
+            <p className="text-slate-400 text-center text-sm max-w-xs">
+              Nessuno vedrà cosa hai scritto.
+            </p>
+          </div>
+          <div
+            role="textbox"
+            aria-readonly="true"
+            aria-label="La tua risposta"
+            className="w-full max-w-xs glass-input rounded-2xl px-4 py-3.5 min-h-[60px] flex items-center justify-center text-lg font-semibold text-center whitespace-pre-wrap break-all"
+          >
+            {guess
+              ? <span className="uppercase tracking-wide">{guess}</span>
+              : <span className="text-slate-500 font-normal">Scrivi la parola...</span>}
+            <span className="ml-0.5 inline-block h-6 w-0.5 shrink-0 rounded-full bg-teal-400 animate-pulse" />
+          </div>
         </div>
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-6xl">🎯</div>
-          <h2 className="text-2xl font-black text-white text-center">
-            Qual è la parola dei civili?
-          </h2>
-          <p className="text-slate-400 text-center text-sm max-w-xs">
-            Scrivi la tua risposta. Nessuno vedrà cosa hai scritto.
-          </p>
-        </div>
-        <div className="w-full max-w-xs flex flex-col gap-3">
-          <input
-            type="text"
-            value={guess}
-            onChange={e => setGuessSession({ draft: e.target.value })}
-            onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-            placeholder="Scrivi la parola..."
-            className="w-full glass-input rounded-2xl px-4 py-4 text-lg text-center"
-            style={{ userSelect: 'text', touchAction: 'auto' }}
-            autoFocus
-            maxLength={40}
-          />
+        <div className="w-full flex flex-col gap-3">
+          <WordKeyboard onKey={typeKey} onEnter={handleSubmit} />
           <motion.button
             onClick={handleSubmit}
             disabled={guess.trim().length === 0}
-            className={`w-full py-5 rounded-2xl font-bold text-lg transition-all ${
+            className={`w-full py-4 rounded-2xl font-bold text-lg transition-all ${
               guess.trim().length > 0
                 ? 'bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black shadow-[0_8px_32px_rgba(20,184,166,0.3)]'
                 : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
