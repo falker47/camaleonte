@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
-import type { GameDuration } from '../store/types'
+import { rememberLastGroup } from '../store/gamePersistence'
+import type { GameConfig, GameDuration } from '../store/types'
 import BackButton from '../components/BackButton'
 import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
 import { springTap } from '../constants/animations'
-import { MAX_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, SUGGESTED_ROLES } from '../constants/gameConfig'
+import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES } from '../constants/gameConfig'
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
@@ -17,6 +18,28 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
 
 interface Slot { id: number; name: string }
 
+/**
+ * Setup reopens on the group that played last (same session or a previous one):
+ * names, roles, special roles and duration. Choices that differ from the
+ * suggestions stay marked as manual, so the auto-suggest effects keep them.
+ */
+function getInitialSetup(playerNames: string[], config: GameConfig) {
+  const names = playerNames
+    .map(name => name.trim().slice(0, MAX_PLAYER_NAME_LENGTH))
+    .filter(name => name.length > 0)
+    .slice(0, MAX_PLAYERS)
+  const hasGroup = names.length >= MIN_PLAYERS
+  const suggestion = SUGGESTED_ROLES[names.length]
+
+  return {
+    slots: (hasGroup ? names : ['', '', '']).map((name, id) => ({ id, name })),
+    rolesManualOverride: hasGroup && suggestion != null
+      && (config.camaleonteCount !== suggestion[0] || config.talpaCount !== suggestion[1]),
+    durationManualOverride: hasGroup && config.duration !== getSuggestedGameDuration(names.length),
+    specialRoles: hasGroup ? config.specialRoles ?? {} : {},
+  }
+}
+
 export default function SetupScreen() {
   const config = useGameStore(s => s.config)
   const setPlayerNames = useGameStore(s => s.setPlayerNames)
@@ -24,25 +47,29 @@ export default function SetupScreen() {
   const startGame = useGameStore(s => s.startGame)
   const goTo = useGameStore(s => s.goTo)
 
-  const nextSlotId = useRef(3)
-  const [slots, setSlots] = useState<Slot[]>([{ id: 0, name: '' }, { id: 1, name: '' }, { id: 2, name: '' }])
+  const [initial] = useState(() => {
+    const { playerNames, config: storedConfig } = useGameStore.getState()
+    return getInitialSetup(playerNames, storedConfig)
+  })
+  const nextSlotId = useRef(initial.slots.length)
+  const [slots, setSlots] = useState<Slot[]>(initial.slots)
   const [camaleonteCount, setCamaleonteCount] = useState(config.camaleonteCount)
   const [talpaCount, setTalpaCount] = useState(config.talpaCount)
-  const [rolesManualOverride, setRolesManualOverride] = useState(false)
+  const [rolesManualOverride, setRolesManualOverride] = useState(initial.rolesManualOverride)
   const [duration, setDuration] = useState<GameDuration>(config.duration)
-  const [durationManualOverride, setDurationManualOverride] = useState(false)
+  const [durationManualOverride, setDurationManualOverride] = useState(initial.durationManualOverride)
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const pendingFocus = useRef<number | null>(null)
   const ctaInputRef = useRef<HTMLInputElement | null>(null)
   const [ctaValue, setCtaValue] = useState('')
   const [ctaError, setCtaError] = useState('')
-  const [buffoneEnabled, setBuffoneEnabled] = useState(false)
-  const [eternoEnabled, setEternoEnabled] = useState(false)
-  const [duellantiEnabled, setDuellantiEnabled] = useState(false)
-  const [romeoGiuliettaEnabled, setRomeoGiuliettaEnabled] = useState(false)
-  const [riccioEnabled, setRiccioEnabled] = useState(false)
-  const [oracoloEnabled, setOracoloEnabled] = useState(false)
+  const [buffoneEnabled, setBuffoneEnabled] = useState(initial.specialRoles.buffone === true)
+  const [eternoEnabled, setEternoEnabled] = useState(initial.specialRoles.eterno === true)
+  const [duellantiEnabled, setDuellantiEnabled] = useState(initial.specialRoles.duellanti === true)
+  const [romeoGiuliettaEnabled, setRomeoGiuliettaEnabled] = useState(initial.specialRoles.romeoGiulietta === true)
+  const [riccioEnabled, setRiccioEnabled] = useState(initial.specialRoles.riccio === true)
+  const [oracoloEnabled, setOracoloEnabled] = useState(initial.specialRoles.oracolo === true)
   const [showSpecialRoles, setShowSpecialRoles] = useState(false)
 
   // Auto-focus new field after adding
@@ -265,8 +292,10 @@ export default function SetupScreen() {
 
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
+    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 } }
     setPlayerNames(filtered)
-    setConfig({ camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 } })
+    setConfig(nextConfig)
+    rememberLastGroup(filtered, nextConfig)
     startGame()
   }
 
@@ -292,7 +321,7 @@ export default function SetupScreen() {
             disabled={slots.length >= MAX_PLAYERS}
             className="w-full rounded-2xl pl-10 pr-12 py-3 text-base bg-teal-500/8 border-2 border-teal-400/45 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/70 focus:shadow-[0_0_30px_rgba(20,184,166,0.12)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             style={{ userSelect: 'text', touchAction: 'auto' }}
-            maxLength={20}
+            maxLength={MAX_PLAYER_NAME_LENGTH}
           />
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 text-[10px] border border-white/10 rounded px-1.5 py-0.5 font-mono pointer-events-none">⏎</span>
         </div>
@@ -340,7 +369,7 @@ export default function SetupScreen() {
                     aria-invalid={duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0)}
                     className={`w-full glass-input rounded-lg pl-6 pr-2.5 py-2 text-sm ${duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0) ? 'border-rose-500/60' : ''}`}
                     style={{ userSelect: 'text', touchAction: 'auto' }}
-                    maxLength={20}
+                    maxLength={MAX_PLAYER_NAME_LENGTH}
                   />
                 </div>
                 {duplicateIndices.has(i) && (

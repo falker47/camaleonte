@@ -18,12 +18,10 @@ interface Props {
 
 type Phase = 'waiting' | 'revealed' | 'hidden'
 
-// La Talpa usa stessi colori del civile — non deve sapere di esserlo
-const ROLE_COLORS: Record<Role, string> = {
-  civile: 'from-indigo-700 to-indigo-900',
-  talpa: 'from-indigo-700 to-indigo-900',
-  camaleonte: 'from-teal-700 to-teal-900',
-}
+// Stessa carta per tutti i ruoli: la Talpa non deve capire di esserlo e chi
+// guarda di lato non deve riconoscere il Camaleonte dal colore.
+const CARD_COLOR = 'from-indigo-700 to-indigo-900'
+const REVEAL_PARTICLE_COLORS = ['#818cf8', '#6366f1', '#a5b4fc']
 
 const ROLE_TEXT_COLORS: Record<Role, string> = {
   civile: 'text-white',
@@ -66,7 +64,6 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
     setPhase('hidden')
   }
 
-  const roleColor = ROLE_COLORS[role]
   const textColor = ROLE_TEXT_COLORS[role]
 
   return (
@@ -115,12 +112,12 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
           </motion.div>
           {/* Front — word */}
           <div
-            className={`absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-gradient-to-br ${roleColor} border border-white/10 flex flex-col items-center justify-center gap-3 shadow-2xl px-6`}
+            className={`absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-gradient-to-br ${CARD_COLOR} border border-white/10 flex flex-col items-center justify-center gap-3 shadow-2xl px-6`}
           >
             {role === 'camaleonte' ? (
               <>
                 <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-16 w-auto" />
-                <p className={`text-2xl font-black ${textColor}`}>Sei Il Camaleonte</p>
+                <p className={`text-2xl font-black ${textColor}`}>Sei il Camaleonte</p>
                 <p className={`text-sm text-center ${textColor} opacity-80`}>Non hai nessuna parola. Bluffa!</p>
                 {specialRole === 'eterno' && (
                   <div className="flex flex-col items-center justify-center gap-1">
@@ -268,21 +265,10 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
         {showParticles && (
           <>
             <Particles
-              colors={role === 'camaleonte'
-                ? ['#2dd4bf', '#14b8a6', '#0d9488']
-                : ['#818cf8', '#6366f1', '#a5b4fc']
-              }
+              colors={REVEAL_PARTICLE_COLORS}
               style="burst"
               origin="center"
             />
-            {role === 'camaleonte' && (
-              <motion.div
-                className="absolute inset-0 rounded-3xl bg-teal-400 pointer-events-none"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 0.2, 0] }}
-                transition={{ duration: 0.6 }}
-              />
-            )}
           </>
         )}
       </div>

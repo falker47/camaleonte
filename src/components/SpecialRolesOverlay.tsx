@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { springTap } from '../constants/animations'
+import { useBackClose } from '../hooks/useBackClose'
 
 interface SpecialRoleConfig {
   id: string
@@ -27,6 +28,8 @@ interface Props {
 }
 
 export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining, onToggle, onClose }: Props) {
+  useBackClose(true, onClose)
+
   const activeCount = roles.filter(r => r.enabled && playerCount >= r.minPlayers).length
   const reduceMotion = useReducedMotion()
   const [feedback, setFeedback] = useState<string | null>(null)

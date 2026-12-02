@@ -1,16 +1,21 @@
 import { useGameStore } from './gameStore'
+import type { GameConfig } from './types'
 import {
   createGameSnapshot,
   getSavedGameSummary,
   parseGameSnapshot,
+  parseLastGroup,
   serializeGameSnapshot,
+  serializeLastGroup,
   type PersistedGameState,
   type SavedGameSummary,
 } from './gameSnapshot'
 import {
   clearStoredGameSnapshot,
   readStoredGameSnapshot,
+  readStoredLastGroup,
   writeStoredGameSnapshot,
+  writeStoredLastGroup,
 } from './gameStorage'
 
 let persistenceStarted = false
@@ -93,6 +98,24 @@ export function startGamePersistence(): void {
       console.error('Unable to save game snapshot', error)
     })
   })
+
+  void restoreLastGroup().catch(error => {
+    console.error('Unable to restore last group', error)
+  })
+}
+
+/** Remembers who played last, so Setup can start from the same group next time. */
+export function rememberLastGroup(names: string[], config: GameConfig): void {
+  void writeStoredLastGroup(serializeLastGroup({ names, config })).catch(error => {
+    console.error('Unable to save last group', error)
+  })
+}
+
+async function restoreLastGroup(): Promise<void> {
+  const group = parseLastGroup(await readStoredLastGroup())
+  // A game restored or started meanwhile already owns the store.
+  if (!group || useGameStore.getState().playerNames.length > 0) return
+  useGameStore.setState({ playerNames: group.names, config: group.config })
 }
 
 export async function flushGamePersistence(): Promise<void> {

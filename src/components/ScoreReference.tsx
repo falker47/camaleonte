@@ -2,6 +2,7 @@ import { type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
+import { useBackClose } from '../hooks/useBackClose'
 
 const pt = (n: number) => `${n}\u00A0pt`
 
@@ -90,6 +91,8 @@ function TwoColScoreRows({ rows }: { rows: ScoreRow[] }) {
 }
 
 export default function ScoreReference({ onClose }: { onClose: () => void }) {
+  useBackClose(true, onClose)
+
   return (
     <motion.div
       className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center px-5"

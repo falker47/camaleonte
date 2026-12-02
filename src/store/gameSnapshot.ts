@@ -199,6 +199,45 @@ export function migrateGameSnapshot(input: unknown): GameSnapshotV1 | null {
   return snapshot
 }
 
+/** The last group that started a game, kept apart from the active-game snapshot. */
+export interface LastGroup {
+  names: string[]
+  config: GameConfig
+}
+
+export function serializeLastGroup(group: LastGroup): string {
+  return JSON.stringify({ version: 1, names: group.names, config: group.config })
+}
+
+export function parseLastGroup(raw: string | null): LastGroup | null {
+  if (raw === null) return null
+  try {
+    const input: unknown = JSON.parse(raw)
+    if (!isRecord(input) || input.version !== 1) return null
+    if (!isStringArray(input.names) || !isGameConfig(input.config)) return null
+
+    const seen = new Set<string>()
+    const names: string[] = []
+    for (const name of input.names) {
+      const trimmed = name.trim()
+      const key = trimmed.toLowerCase()
+      if (trimmed.length === 0 || seen.has(key)) continue
+      seen.add(key)
+      names.push(trimmed)
+    }
+
+    return {
+      names,
+      config: {
+        ...input.config,
+        specialRoles: input.config.specialRoles ? { ...input.config.specialRoles } : undefined,
+      },
+    }
+  } catch {
+    return null
+  }
+}
+
 function isPersistedGameState(value: unknown): value is PersistedGameState {
   if (!isRecord(value)) return false
   if (typeof value.screen !== 'string' || !PERSISTED_SCREENS.has(value.screen)) return false

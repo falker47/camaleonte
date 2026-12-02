@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion'
+import { useBackClose } from '../hooks/useBackClose'
 
 export default function PrivacyOverlay({ onClose }: { onClose: () => void }) {
+  useBackClose(true, onClose)
+
   return (
     <motion.div
       className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center px-5"

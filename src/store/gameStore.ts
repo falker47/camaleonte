@@ -23,6 +23,7 @@ import {
   CIVILE_POISONED_POINTS,
   BUFFONE_BONUS_POINTS,
   DUELLANTE_TRANSFER_POINTS,
+  MIN_PLAYERS,
 } from '../constants/gameConfig'
 
 function getTalpaPartialPoints(players: Player[], talpaTurno: number): number {
@@ -144,6 +145,7 @@ interface GameState {
   invalidateRound: () => void
   resetGame: () => void
   rematch: () => void
+  replayWithSameGroup: () => void
   resetScores: () => void
 }
 
@@ -537,6 +539,17 @@ export const useGameStore = create<GameState>((set, get) => ({
     const rotated = [...playerNames.slice(1), playerNames[0]]
     set({ playerNames: rotated })
     get().startGame('continue')
+  },
+
+  // New session with the same players and settings: scores restart from zero,
+  // while the pairs already played this session stay excluded.
+  replayWithSameGroup: () => {
+    const { playerNames } = get()
+    if (playerNames.length < MIN_PLAYERS) return
+
+    const rotated = [...playerNames.slice(1), playerNames[0]]
+    set({ playerNames: rotated, scores: {} })
+    get().startGame('initial')
   },
 
   resetScores: () => {

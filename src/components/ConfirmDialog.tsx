@@ -1,3 +1,5 @@
+import { useBackClose } from '../hooks/useBackClose'
+
 interface ConfirmDialogProps {
   open: boolean
   title: string
@@ -19,6 +21,8 @@ export default function ConfirmDialog({
   onCancel,
   variant = 'danger',
 }: ConfirmDialogProps) {
+  useBackClose(open, onCancel)
+
   if (!open) return null
 
   const confirmClass = variant === 'camaleonte'

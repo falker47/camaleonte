@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
+import { App } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import { useGameStore } from '../store/gameStore'
 import type { Screen } from '../store/types'
+import { closeTopOverlay, hasOpenOverlay } from './useBackClose'
 
 /** Screens where back navigates to a previous in-game screen */
 const BACK_NAV: Partial<Record<Screen, Screen>> = {
@@ -9,53 +12,73 @@ const BACK_NAV: Partial<Record<Screen, Screen>> = {
   vote: 'round',
 }
 
+const isNative = Capacitor.isNativePlatform()
+
+function isGuardEntry(): boolean {
+  return (history.state as { camaleonteGuard?: boolean } | null)?.camaleonteGuard === true
+}
+
 /**
- * Pushes history entries on screen changes and intercepts the browser/Android
- * back button. Navigates back in-game where logical, otherwise requests a
- * quit-confirmation dialog via the returned callback.
+ * Handles the Android/browser back button: closes the open overlay first, then
+ * navigates back in-game where logical, otherwise requests a quit confirmation.
+ * At Home the Android app goes to the background, as any Android app does.
+ *
+ * On the web a single history entry guards the game screens, so the history
+ * does not grow with every screen change.
  */
 export function useBackGuard(onRequestQuit: () => void) {
   const screen = useGameStore(s => s.screen)
-  const goTo = useGameStore(s => s.goTo)
-  const screenRef = useRef(screen)
+  const handleBackRef = useRef<() => void>(() => {})
 
-  // Keep ref in sync so the popstate handler always sees latest screen
   useEffect(() => {
-    screenRef.current = screen
-  }, [screen])
-
-  // Push a history entry every time the screen changes (except home)
-  useEffect(() => {
-    if (screen !== 'home') {
-      history.pushState({ screen }, '')
-    }
-  }, [screen])
-
-  // Single popstate listener for the lifetime of the app
-  useEffect(() => {
-    function handlePopState() {
-      const current = screenRef.current
-
+    handleBackRef.current = () => {
+      if (closeTopOverlay()) return
+      const current = useGameStore.getState().screen
       if (current === 'home') {
-        // Let the browser navigate away normally
+        if (isNative) void App.minimizeApp()
         return
       }
-
-      // Re-push so the history stack stays "blocked"
-      history.pushState({ screen: current }, '')
-
       const backTarget = BACK_NAV[current]
       if (backTarget) {
-        goTo(backTarget)
+        useGameStore.getState().goTo(backTarget)
       } else {
-        // Screens without logical back → show quit confirmation
         onRequestQuit()
       }
     }
+  })
 
+  // Android: the native back button
+  useEffect(() => {
+    if (!isNative) return
+    const listener = App.addListener('backButton', () => handleBackRef.current())
+    return () => {
+      void listener.then(handle => handle.remove())
+    }
+  }, [])
+
+  // Web: keep one guard entry on top of the history while a game screen is shown
+  useEffect(() => {
+    if (isNative) return
+    if (screen !== 'home' && !isGuardEntry()) {
+      history.pushState({ camaleonteGuard: true }, '')
+    } else if (screen === 'home' && isGuardEntry()) {
+      // Back at Home: drop the guard so the next back leaves the page
+      history.back()
+    }
+  }, [screen])
+
+  useEffect(() => {
+    if (isNative) return
+    function handlePopState() {
+      if (useGameStore.getState().screen === 'home' && !hasOpenOverlay()) return
+      handleBackRef.current()
+      if (useGameStore.getState().screen !== 'home' && !isGuardEntry()) {
+        history.pushState({ camaleonteGuard: true }, '')
+      }
+    }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [goTo, onRequestQuit])
+  }, [])
 
   // beforeunload warning when a game is in progress
   useEffect(() => {

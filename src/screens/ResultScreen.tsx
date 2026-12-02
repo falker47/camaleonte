@@ -4,6 +4,8 @@ import { useGameStore } from '../store/gameStore'
 import { getSurvivalThreshold } from '../utils/winCondition'
 import RoleTag from '../components/RoleTag'
 import Particles from '../components/Particles'
+import ConfirmDialog from '../components/ConfirmDialog'
+import RoundReveal from '../components/RoundReveal'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 import { formatMancheProgress } from '../utils/gameDuration'
@@ -24,7 +26,6 @@ function AnimatedScore({ value }: { value: number }) {
 
 export default function ResultScreen() {
   const players = useGameStore(s => s.players)
-  const wordPair = useGameStore(s => s.wordPair)
   const winner = useGameStore(s => s.winner)
   const camaleonteCorrectIds = useGameStore(s => s.camaleonteCorrectIds)
   const scores = useGameStore(s => s.scores)
@@ -42,6 +43,7 @@ export default function ResultScreen() {
   const [showLegend, setShowLegend] = useState(false)
   const [showDetails, setShowDetails] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [confirmEnd, setConfirmEnd] = useState(false)
 
   const camaleontePoisoned = camaleonteCorrectIds.length > 0
   const isCiviliansWin = winner === 'civilians' && !camaleontePoisoned
@@ -316,6 +318,8 @@ export default function ResultScreen() {
         </motion.div>
       )}
 
+      <RoundReveal title="Smascherati" />
+
       {/* Essential round score changes */}
       <div>
         <div className="flex items-center justify-between gap-3 mb-2">
@@ -417,7 +421,7 @@ export default function ResultScreen() {
         >
           <div>
             <p className="text-slate-200 text-sm font-semibold">Dettagli manche</p>
-            <p className="text-slate-500 text-[11px]">{hasTalpa ? 'Parole, ruoli e punti completi' : 'Parola, ruoli e punti completi'}</p>
+            <p className="text-slate-500 text-[11px]">Ruoli e punti di tutti</p>
           </div>
           <motion.span
             className="text-slate-500 shrink-0"
@@ -437,32 +441,6 @@ export default function ResultScreen() {
               className="overflow-hidden"
             >
               <div className="px-3 pb-3 flex flex-col gap-3">
-      {/* Word reveal */}
-      {wordPair && (
-        <div className="glass rounded-2xl px-4 py-3">
-          <p className="text-slate-400 text-xs uppercase tracking-wide mb-2">{hasTalpa ? 'Le parole segrete' : 'La parola segreta'}</p>
-          <div className="flex gap-4">
-            <div>
-              <p className="text-xs text-indigo-400">Civili</p>
-              <p className="text-white font-bold">{wordPair.wordA}</p>
-            </div>
-            {hasTalpa && (
-              <>
-                <div className="w-px bg-white/8" />
-                <div>
-                  <p className="text-xs text-orange-500">Talpe</p>
-                  {[...new Set(players.filter(p => p.role === 'talpa').map(p => p.word))].map((w, i) => (
-                    <p key={i} className="text-white font-bold">{w}</p>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
       {/* Player list grouped by role, sorted by group round points */}
       <div>
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
@@ -660,13 +638,22 @@ export default function ResultScreen() {
           Continua
         </motion.button>
         <motion.button
-          onClick={resetGame}
+          onClick={() => setConfirmEnd(true)}
           className="w-full glass-button-secondary font-semibold py-2.5 rounded-xl text-sm mt-1"
           {...springTap}
         >
           Fine partita
         </motion.button>
       </div>
+
+      <ConfirmDialog
+        open={confirmEnd}
+        title="Terminare la partita?"
+        description="La classifica verrà cancellata e si tornerà alla Home."
+        confirmLabel="Termina partita"
+        onConfirm={() => { setConfirmEnd(false); resetGame() }}
+        onCancel={() => setConfirmEnd(false)}
+      />
     </div>
   )
 }

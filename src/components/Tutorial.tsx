@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 // The Home logo's chameleon without the lettering, so the rules match the brand.
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import ScoreReference from './ScoreReference'
+import { useBackClose } from '../hooks/useBackClose'
 
 const STEPS: { emoji?: string; image?: string; title: string; text: string }[] = [
   { emoji: '🎭', title: 'I tre ruoli', text: 'I ruoli sono Civili, Talpa e Camaleonte. I Civili ricevono una parola, la Talpa una simile ma diversa, e il Camaleonte non riceve nulla! Con 3 o 4 giocatori il setup propone solo la Talpa, con 5 solo il Camaleonte, da 6 in su entrambi.' },
@@ -33,6 +34,8 @@ const slideVariants = {
 }
 
 export default function Tutorial({ onClose }: { onClose: () => void }) {
+  useBackClose(true, onClose)
+
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(0)
   const [showScoreRef, setShowScoreRef] = useState(false)

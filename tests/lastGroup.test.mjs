@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+
+import {
+  parseLastGroup,
+  serializeLastGroup,
+} from '../.test-build/store/gameSnapshot.js'
+
+const config = {
+  camaleonteCount: 1,
+  talpaCount: 1,
+  duration: 1,
+  specialRoles: { buffone: true, oracolo: false },
+}
+
+test('last group survives a serialize/parse round trip', () => {
+  const group = { names: ['Anna', 'Bruno', 'Carla', 'Dario'], config }
+  assert.deepEqual(parseLastGroup(serializeLastGroup(group)), group)
+})
+
+test('last group parsing cleans names: trims, drops empty and duplicate names', () => {
+  const raw = JSON.stringify({
+    version: 1,
+    names: ['  Anna ', '', 'Bruno', 'anna', 'Carla'],
+    config,
+  })
+  assert.deepEqual(parseLastGroup(raw)?.names, ['Anna', 'Bruno', 'Carla'])
+})
+
+test('last group parsing rejects missing, corrupted or foreign data', () => {
+  assert.equal(parseLastGroup(null), null)
+  assert.equal(parseLastGroup('{not json'), null)
+  assert.equal(parseLastGroup(JSON.stringify({ version: 2, names: ['A', 'B', 'C'], config })), null)
+  assert.equal(parseLastGroup(JSON.stringify({ version: 1, names: 'Anna', config })), null)
+  assert.equal(parseLastGroup(JSON.stringify({ version: 1, names: ['Anna', 7], config })), null)
+  assert.equal(parseLastGroup(JSON.stringify({ version: 1, names: ['A', 'B', 'C'], config: { ...config, duration: 9 } })), null)
+})
