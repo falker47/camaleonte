@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import type { Player } from '../store/types'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
@@ -15,6 +15,7 @@ interface Props {
 }
 
 export default function VoteGrid({ players, votes, voterCount, onVote, disabled, revealedIds = [] }: Props) {
+  const reduceMotion = useReducedMotion()
   const maxVotes = Math.max(0, ...Object.values(votes))
 
   return (
@@ -41,14 +42,14 @@ export default function VoteGrid({ players, votes, voterCount, onVote, disabled,
               ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
             `}
             whileTap={disabled ? {} : { scale: 0.95 }}
-            animate={isLeading ? {
+            animate={isLeading && !reduceMotion ? {
               boxShadow: [
                 '0 0 16px rgba(244,63,94,0.2)',
                 '0 0 24px rgba(244,63,94,0.4)',
                 '0 0 16px rgba(244,63,94,0.2)',
               ],
             } : {}}
-            transition={isLeading ? { duration: 1.5, repeat: Infinity } : { type: 'spring', stiffness: 400, damping: 25 }}
+            transition={isLeading && !reduceMotion ? { duration: 1.5, repeat: Infinity } : { type: 'spring', stiffness: 400, damping: 25 }}
           >
             {/* Vote fill bar — from bottom */}
             {voteCount > 0 && (

@@ -11,7 +11,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // An update is applied only at Home (see main.tsx), never in the middle of a game.
+      registerType: 'prompt',
       includeAssets: ['icons/*.png'],
       manifest: {
         name: 'Camaleonte — Gioco di Deduzione',
@@ -50,9 +51,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff2}'],
+        // Link-preview images are only read by social networks, not by the game.
+        globIgnores: ['**/node_modules/**/*', 'preview.png', 'camaleonte-3-2-ratio.png', 'camaleonte-square.png'],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         clientsClaim: true,
-        skipWaiting: true,
       },
     }),
   ],

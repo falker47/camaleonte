@@ -450,7 +450,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     const { wordPair, players, scores, camaleonteCorrectIds, eliminatedThisTurno, riccioStrikeActive } = get()
     if (!wordPair || !eliminatedThisTurno) return
 
-    const isCorrect = isWordMatch(guess, wordPair.wordA, getAliases(wordPair.wordA))
+    const talpaWords = [wordPair.wordB, wordPair.wordC].filter((word): word is string => Boolean(word))
+    const isCorrect = isWordMatch(guess, wordPair.wordA, getAliases(wordPair.wordA), talpaWords)
 
     if (isCorrect) {
       const camaleonteId = eliminatedThisTurno.id
@@ -495,8 +496,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   invalidateRound: () => {
-    const { usedPairIndices } = get()
-    set({ usedPairIndices: usedPairIndices.slice(0, -1) })
+    // The cancelled pair stays in usedPairIndices: it has been seen, so it must not come back.
     get().startGame('invalidate')
   },
 

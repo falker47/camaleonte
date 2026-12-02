@@ -28,6 +28,7 @@ export default function HomeScreen() {
   const [savedGame, setSavedGame] = useState<SavedGameSummary | null>(null)
   const [resumingSavedGame, setResumingSavedGame] = useState(false)
   const [showDiscardSaved, setShowDiscardSaved] = useState(false)
+  const [showReplaceSaved, setShowReplaceSaved] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -195,7 +196,7 @@ export default function HomeScreen() {
         )}
 
         <motion.button
-          onClick={() => goTo('setup')}
+          onClick={() => (savedGame ? setShowReplaceSaved(true) : goTo('setup'))}
           className={`z-10 ${savedGame ? 'mt-3 w-full max-w-sm py-3.5 px-10 text-base' : 'mt-7 py-4 px-14 text-lg'} rounded-2xl font-bold transition-colors text-white`}
           style={savedGame ? {
             background: 'rgba(255,255,255,0.06)',
@@ -286,6 +287,15 @@ export default function HomeScreen() {
         confirmLabel="Abbandona"
         onConfirm={() => { void handleDiscardSavedGame() }}
         onCancel={() => setShowDiscardSaved(false)}
+      />
+      <ConfirmDialog
+        open={showReplaceSaved}
+        title="Iniziare una nuova partita?"
+        description="Quando la avvierai, la partita salvata verrà sostituita."
+        confirmLabel="Nuova partita"
+        variant="warning"
+        onConfirm={() => { setShowReplaceSaved(false); goTo('setup') }}
+        onCancel={() => setShowReplaceSaved(false)}
       />
     </div>
   )

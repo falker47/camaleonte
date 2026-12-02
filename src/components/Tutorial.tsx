@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 // The Home logo's chameleon without the lettering, so the rules match the brand.
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import ScoreReference from './ScoreReference'
-import { useBackClose } from '../hooks/useBackClose'
+import { useDialog } from '../hooks/useDialog'
 
 const STEPS: { emoji?: string; image?: string; title: string; text: string }[] = [
   { emoji: '🎭', title: 'I tre ruoli', text: 'I ruoli sono Civili, Talpa e Camaleonte. I Civili ricevono una parola, la Talpa una simile ma diversa, e il Camaleonte non riceve nulla! Con 3 o 4 giocatori il setup propone solo la Talpa, con 5 solo il Camaleonte, da 6 in su entrambi.' },
@@ -34,7 +34,7 @@ const slideVariants = {
 }
 
 export default function Tutorial({ onClose }: { onClose: () => void }) {
-  useBackClose(true, onClose)
+  const { ref } = useDialog(true, onClose)
 
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(0)
@@ -54,7 +54,12 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
       exit={{ opacity: 0 }}
     >
       <motion.div
-        className="relative glass-strong rounded-3xl w-full max-w-xs flex flex-col overflow-hidden"
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Come si gioca"
+        tabIndex={-1}
+        className="relative glass-strong rounded-3xl w-full max-w-xs flex flex-col overflow-hidden focus:outline-none"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}

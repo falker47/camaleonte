@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import PrivacyReveal from '../components/PrivacyReveal'
@@ -14,19 +13,6 @@ export default function DealScreen() {
 
   const current = players[dealIndex]
   const total = players.length
-
-  // Wake Lock — keep screen on while passing device
-  useEffect(() => {
-    let wakeLock: WakeLockSentinel | null = null
-    if ('wakeLock' in navigator) {
-      navigator.wakeLock.request('screen').then(lock => {
-        wakeLock = lock
-      }).catch(() => {})
-    }
-    return () => {
-      wakeLock?.release().catch(() => {})
-    }
-  }, [])
 
   const opponentName = current?.specialRole === 'duellante' && current.duelOpponentId
     ? players.find(p => p.id === current.duelOpponentId)?.name

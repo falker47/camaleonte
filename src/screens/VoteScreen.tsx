@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
+import { isTieBreakInProgress } from '../store/gameSnapshot'
 import type { Player } from '../store/types'
 import VoteGrid from '../components/VoteGrid'
 import BackButton from '../components/BackButton'
@@ -14,6 +15,7 @@ export default function VoteScreen() {
   const oracoloRevealedIds = useGameStore(s => s.oracoloRevealedIds)
   const voteSession = useGameStore(s => s.voteSession)
   const setVoteSession = useGameStore(s => s.setVoteSession)
+  const reduceMotion = useReducedMotion()
 
   const active = players.filter(p => !p.eliminated)
   const eterno = players.find(p => p.specialRole === 'eterno') ?? null
@@ -125,7 +127,7 @@ export default function VoteScreen() {
     <div className="flex flex-col flex-1 min-h-0 px-5 py-6 gap-4 overflow-y-auto">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <BackButton onClick={() => goTo('round')} />
+        {!isTieBreakInProgress(voteSession) && <BackButton onClick={() => goTo('round')} />}
         <div className="flex-1">
           <h2 className="text-2xl font-black text-white">
             {isEternoDecision ? "L'Eterno decide" : tieBreak ? 'Pareggio! Ri-voto' : 'Chi eliminare?'}
@@ -266,14 +268,14 @@ export default function VoteScreen() {
               ? 'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-[0_0_32px_rgba(244,63,94,0.3)]'
               : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
           }`}
-          animate={allVoted ? {
+          animate={allVoted && !reduceMotion ? {
             boxShadow: [
               '0 0 20px rgba(244,63,94,0.2)',
               '0 0 40px rgba(244,63,94,0.4)',
               '0 0 20px rgba(244,63,94,0.2)',
             ],
           } : {}}
-          transition={allVoted ? { duration: 1.5, repeat: Infinity } : {}}
+          transition={allVoted && !reduceMotion ? { duration: 1.5, repeat: Infinity } : {}}
           whileHover={allVoted ? { scale: 1.02 } : {}}
           whileTap={allVoted ? { scale: 0.97 } : {}}
         >

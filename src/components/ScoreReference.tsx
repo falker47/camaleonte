@@ -2,7 +2,7 @@ import { type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
-import { useBackClose } from '../hooks/useBackClose'
+import { useDialog } from '../hooks/useDialog'
 
 const pt = (n: number) => `${n}\u00A0pt`
 
@@ -91,7 +91,7 @@ function TwoColScoreRows({ rows }: { rows: ScoreRow[] }) {
 }
 
 export default function ScoreReference({ onClose }: { onClose: () => void }) {
-  useBackClose(true, onClose)
+  const { ref, titleId } = useDialog(true, onClose)
 
   return (
     <motion.div
@@ -102,7 +102,12 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <motion.div
-        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[85vh] flex flex-col overflow-hidden"
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[85vh] flex flex-col overflow-hidden focus:outline-none"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
@@ -110,7 +115,7 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <h2 className="text-white font-bold text-lg">Tabella Punteggi</h2>
+          <h2 id={titleId} className="text-white font-bold text-lg">Tabella Punteggi</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"

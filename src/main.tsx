@@ -16,7 +16,21 @@ if (Capacitor.isNativePlatform()) {
 
 if (!Capacitor.isNativePlatform()) {
   void import('virtual:pwa-register').then(({ registerSW }) => {
-    registerSW({
+    const updateSW = registerSW({
+      // A new version reloads the page: wait until the players are back at Home.
+      onNeedRefresh() {
+        void import('./store/gameStore').then(({ useGameStore }) => {
+          const applyAtHome = () => {
+            if (useGameStore.getState().screen !== 'home') return false
+            void updateSW(true)
+            return true
+          }
+          if (applyAtHome()) return
+          const unsubscribe = useGameStore.subscribe(() => {
+            if (applyAtHome()) unsubscribe()
+          })
+        })
+      },
       onRegisteredSW(_swUrl, registration) {
         if (registration) {
           setInterval(() => { void registration.update().catch(() => {}) }, 60 * 1000)

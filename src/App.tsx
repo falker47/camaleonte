@@ -1,8 +1,9 @@
 import { Component, type ComponentType, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { MotionConfig, motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from './store/gameStore'
 import type { Screen } from './store/types'
 import { useBackGuard } from './hooks/useBackGuard'
+import { useWakeLock } from './hooks/useWakeLock'
 import { useAppLifecyclePrivacy } from './hooks/useAppLifecyclePrivacy'
 import ConfirmDialog from './components/ConfirmDialog'
 import HomeScreen from './screens/HomeScreen'
@@ -76,8 +77,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: string |
           <pre className="text-sm whitespace-pre-wrap">{this.state.error}</pre>
           <button
             onClick={() => {
+              // Back to Home without deleting the save: "Continua partita" stays available.
               this.setState({ error: null })
-              useGameStore.getState().resetGame()
+              useGameStore.setState({ screen: 'home' })
             }}
             className="mt-4 glass-button px-4 py-2 rounded-xl"
           >
@@ -213,8 +215,12 @@ export default function App() {
 
   useBackGuard(requestQuit)
   useAppLifecyclePrivacy()
+  // Keep the screen on for the whole game: deal, discussion, vote and results.
+  useWakeLock(screen !== 'home' && screen !== 'setup')
 
   return (
+    // reducedMotion="user": with "Riduci movimento" on, Framer Motion skips movement and keeps fades.
+    <MotionConfig reducedMotion="user">
     <div ref={stageRef} className="app-stage h-full bg-slate-950 text-white flex flex-col max-w-md mx-auto overflow-hidden relative"
       data-screen={screen}>
       <AmbientBlobs />
@@ -243,5 +249,6 @@ export default function App() {
         />
       </ErrorBoundary>
     </div>
+    </MotionConfig>
   )
 }

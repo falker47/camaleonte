@@ -318,6 +318,7 @@ export default function SetupScreen() {
             onKeyDown={handleCtaKeyDown}
             enterKeyHint="send"
             placeholder="Aggiungi giocatore..."
+            aria-label="Aggiungi giocatore"
             disabled={slots.length >= MAX_PLAYERS}
             className="w-full rounded-2xl pl-10 pr-12 py-3 text-base bg-teal-500/8 border-2 border-teal-400/45 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/70 focus:shadow-[0_0_30px_rgba(20,184,166,0.12)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             style={{ userSelect: 'text', touchAction: 'auto' }}
@@ -353,8 +354,8 @@ export default function SetupScreen() {
                   {slots.length > 3 && (
                     <button
                       onClick={() => removePlayer(i)}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-rose-400 text-xs z-10 w-4 h-4 flex items-center justify-center"
-                      aria-label="Rimuovi"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-400 text-sm z-10 w-9 h-9 flex items-center justify-center rounded-lg"
+                      aria-label={`Rimuovi ${slot.name.trim() || `giocatore ${i + 1}`}`}
                     >
                       ✕
                     </button>
@@ -366,17 +367,18 @@ export default function SetupScreen() {
                     onChange={e => updateName(i, e.target.value)}
                     onKeyDown={e => handleKeyDown(i, e)}
                     placeholder={`Gioc. ${i + 1}`}
+                    aria-label={`Nome giocatore ${i + 1}`}
                     aria-invalid={duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0)}
-                    className={`w-full glass-input rounded-lg pl-6 pr-2.5 py-2 text-sm ${duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0) ? 'border-rose-500/60' : ''}`}
+                    className={`w-full glass-input rounded-lg pl-6 ${slots.length > 3 ? 'pr-8' : 'pr-2.5'} py-2 text-sm ${duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0) ? 'border-rose-500/60' : ''}`}
                     style={{ userSelect: 'text', touchAction: 'auto' }}
                     maxLength={MAX_PLAYER_NAME_LENGTH}
                   />
                 </div>
                 {duplicateIndices.has(i) && (
-                  <p className="text-rose-400 text-[10px] mt-0.5 ml-1">Duplicato</p>
+                  <p className="text-rose-400 text-[11px] mt-0.5 ml-1">Duplicato</p>
                 )}
                 {showEmptySlotErrors && slot.name.trim().length === 0 && (
-                  <p className="text-rose-400 text-[10px] mt-0.5 ml-1">Nome mancante</p>
+                  <p className="text-rose-400 text-[11px] mt-0.5 ml-1">Nome mancante</p>
                 )}
               </motion.div>
             ))}
@@ -403,18 +405,18 @@ export default function SetupScreen() {
                 className={`relative min-w-0 flex-1 rounded-xl py-2.5 px-1 flex flex-col items-center justify-center transition-colors ${
                   selected
                     ? 'bg-teal-500/18 text-white border border-teal-400/35 shadow-[0_4px_18px_rgba(20,184,166,0.12)]'
-                    : 'text-slate-500 border border-transparent hover:bg-white/[0.04] hover:text-slate-300'
+                    : 'text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-300'
                 }`}
                 {...springTap}
               >
                 <span className={`font-black leading-none ${option.value === 'unlimited' ? 'text-2xl' : 'text-lg'}`}>
                   {option.valueLabel}
                 </span>
-                <span className="text-[9px] leading-none mt-1 whitespace-nowrap">
+                <span className="text-[11px] leading-none mt-1 whitespace-nowrap">
                   {option.unitLabel}
                 </span>
                 {recommended && (
-                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)] backdrop-blur-sm">
+                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)] backdrop-blur-sm">
                     Consigliato
                   </span>
                 )}
@@ -515,7 +517,7 @@ export default function SetupScreen() {
                   const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled && validNames.length >= 4, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
                   return active > 0
                     ? <p className="text-teal-400 text-xs">{active} attiv{active === 1 ? 'o' : 'i'}</p>
-                    : <p className="text-slate-500 text-xs">Nessuno attivo</p>
+                    : <p className="text-slate-400 text-xs">Nessuno attivo</p>
                 })()}
               </div>
             </div>
@@ -707,23 +709,25 @@ function RoleCounter({ label, description, value, min, max, color, onChange }: R
         <div className={`w-3 h-3 rounded-full ${dotColor}`} />
         <div>
           <p className="text-white text-sm font-semibold">{label}</p>
-          <p className="text-slate-500 text-xs whitespace-pre-line">{description}</p>
+          <p className="text-slate-400 text-xs whitespace-pre-line">{description}</p>
         </div>
       </div>
       <div className="flex items-center gap-3">
         <button
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
+          aria-label={`${label}: uno in meno`}
           className={`w-9 h-9 rounded-full border border-white/10 font-bold flex items-center justify-center transition-colors ${
             value <= min ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
           }`}
         >
           −
         </button>
-        <span className="text-white font-bold w-4 text-center">{value}</span>
+        <span className="text-white font-bold w-4 text-center" aria-live="polite">{value}</span>
         <button
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
+          aria-label={`${label}: uno in più`}
           className={`w-9 h-9 rounded-full border border-white/10 font-bold flex items-center justify-center transition-colors ${
             value >= max ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
           }`}

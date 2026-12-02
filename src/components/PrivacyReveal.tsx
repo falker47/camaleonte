@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import type { Role, SpecialRole } from '../store/types'
 import Particles from './Particles'
 import { vibrate } from '../utils/vibrate'
@@ -33,6 +33,8 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
   const [phase, setPhase] = useState<Phase>('waiting')
   const [showHide, setShowHide] = useState(false)
   const [showParticles, setShowParticles] = useState(false)
+  const reduceMotion = useReducedMotion()
+  const frontRef = useRef<HTMLDivElement>(null)
 
   // Reset when player changes
   useEffect(() => {
@@ -55,10 +57,17 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
     if (phase === 'waiting') {
       vibrate(25)
       setPhase('revealed')
-      setShowParticles(true)
-      setTimeout(() => setShowParticles(false), 1500)
+      if (!reduceMotion) {
+        setShowParticles(true)
+        setTimeout(() => setShowParticles(false), 1500)
+      }
     }
   }
+
+  // Screen readers read the card only once it is turned, then start from it.
+  useEffect(() => {
+    if (phase === 'revealed') frontRef.current?.focus({ preventScroll: true })
+  }, [phase])
 
   const handleHide = () => {
     setPhase('hidden')
@@ -78,18 +87,28 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
     >
       {/* Card */}
       <div
-        className={`relative perspective-1000 w-full max-w-xs ${phase === 'waiting' ? 'cursor-pointer' : ''}`}
+        className={`relative perspective-1000 w-full max-w-xs rounded-3xl ${phase === 'waiting' ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300' : ''}`}
         style={{ height: '220px' }}
         onClick={handleCardTap}
+        role={phase === 'waiting' ? 'button' : undefined}
+        tabIndex={phase === 'waiting' ? 0 : undefined}
+        aria-label={phase === 'waiting' ? `Carta di ${playerName}: tocca per rivelare` : undefined}
+        onKeyDown={phase === 'waiting' ? e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            handleCardTap()
+          }
+        } : undefined}
       >
         <div
-          className={`relative w-full h-full transform-style-3d transition-transform duration-500 ${phase === 'revealed' ? 'rotate-y-180' : ''}`}
+          className={`relative w-full h-full transform-style-3d transition-transform duration-500 motion-reduce:transition-none ${phase === 'revealed' ? 'rotate-y-180' : ''}`}
         >
           {/* Back — privacy */}
           <motion.div
+            aria-hidden={phase !== 'hidden'}
             className="absolute inset-0 backface-hidden rounded-3xl glass flex flex-col items-center justify-center gap-3 shadow-2xl"
             style={{ borderColor: 'rgba(255,255,255,0.15)' }}
-            animate={phase === 'waiting' ? {
+            animate={phase === 'waiting' && !reduceMotion ? {
               borderColor: [
                 'rgba(255,255,255,0.12)',
                 'rgba(99,102,241,0.6)',
@@ -112,11 +131,14 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
           </motion.div>
           {/* Front — word */}
           <div
-            className={`absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-gradient-to-br ${CARD_COLOR} border border-white/10 flex flex-col items-center justify-center gap-3 shadow-2xl px-6`}
+            ref={frontRef}
+            tabIndex={-1}
+            aria-hidden={phase !== 'revealed'}
+            className={`absolute inset-0 backface-hidden rotate-y-180 rounded-3xl focus:outline-none bg-gradient-to-br ${CARD_COLOR} border border-white/10 flex flex-col items-center justify-center gap-3 shadow-2xl px-6`}
           >
             {role === 'camaleonte' ? (
               <>
-                <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-16 w-auto" />
+                <img src={camaleonteMascotte} alt="" width={357} height={270} className="h-16 w-auto" />
                 <p className={`text-2xl font-black ${textColor}`}>Sei il Camaleonte</p>
                 <p className={`text-sm text-center ${textColor} opacity-80`}>Non hai nessuna parola. Bluffa!</p>
                 {specialRole === 'eterno' && (

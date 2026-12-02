@@ -127,25 +127,25 @@ export default function RoundScreen() {
       <div className="flex gap-2">
         <div className="glass rounded-xl px-3 py-2 text-center flex-1">
           <p className="text-indigo-400 font-bold text-lg">{civili}</p>
-          <p className="text-slate-500 text-xs">civili</p>
+          <p className="text-slate-400 text-xs">civili</p>
         </div>
         {camaleonti > 0 && (
           <div className="glass rounded-xl px-3 py-2 text-center flex-1">
             <p className="text-teal-400 font-bold text-lg">{camaleonti}</p>
-            <p className="text-slate-500 text-xs">camaleont{camaleonti === 1 ? 'e' : 'i'}</p>
+            <p className="text-slate-400 text-xs">camaleont{camaleonti === 1 ? 'e' : 'i'}</p>
           </div>
         )}
         {talpe > 0 && (
           <div className="glass rounded-xl px-3 py-2 text-center flex-1">
             <p className="text-orange-500 font-bold text-lg">{talpe}</p>
-            <p className="text-slate-500 text-xs">talp{talpe === 1 ? 'a' : 'e'}</p>
+            <p className="text-slate-400 text-xs">talp{talpe === 1 ? 'a' : 'e'}</p>
           </div>
         )}
       </div>
 
       {/* Active players — the first vote now happens directly here. */}
       <div>
-        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
           Giocatori in gioco
         </p>
         <div className="mt-3 mb-3 flex flex-wrap items-center justify-center gap-2.5">
@@ -212,18 +212,18 @@ export default function RoundScreen() {
       {/* Eliminated */}
       {eliminated.length > 0 && (
         <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-wrap">
-          <span className="text-slate-500 text-xs font-semibold uppercase tracking-wide">
+          <span className="text-slate-400 text-xs font-semibold uppercase tracking-wide">
             Eliminati ({eliminated.length})
           </span>
           <span className="text-slate-600">·</span>
           {eliminated.map((player, i) => (
             <span key={player.id} className={`flex items-center gap-1 text-sm ${
-              player.specialRole === 'eterno' ? 'text-cyan-400' : 'text-slate-500'
+              player.specialRole === 'eterno' ? 'text-cyan-400' : 'text-slate-400'
             }`}>
               {player.specialRole !== 'eterno' && <span className="text-xs">✕</span>}
               {player.specialRole === 'eterno' && <span className="text-xs">🎐</span>}
               <span className={player.specialRole === 'eterno' ? '' : 'line-through'}>{player.name}</span>
-              {player.specialRole === 'eterno' && <span className="text-[10px] text-cyan-400/70">vota ancora</span>}
+              {player.specialRole === 'eterno' && <span className="text-[11px] text-cyan-400/70">vota ancora</span>}
               {i < eliminated.length - 1 && <span className="text-slate-700">,</span>}
             </span>
           ))}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { springTap } from '../constants/animations'
-import { useBackClose } from '../hooks/useBackClose'
+import { useDialog } from '../hooks/useDialog'
 
 interface SpecialRoleConfig {
   id: string
@@ -28,7 +28,7 @@ interface Props {
 }
 
 export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining, onToggle, onClose }: Props) {
-  useBackClose(true, onClose)
+  const { ref, titleId } = useDialog<HTMLElement>(true, onClose)
 
   const activeCount = roles.filter(r => r.enabled && playerCount >= r.minPlayers).length
   const reduceMotion = useReducedMotion()
@@ -76,10 +76,12 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
       onClick={onClose}
     >
       <motion.section
+        ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="special-roles-title"
-        className="relative isolate flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-teal-200/25 bg-[#162b3b] shadow-[0_22px_72px_rgba(0,0,0,0.60)]"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative isolate flex max-h-full focus:outline-none w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-teal-200/25 bg-[#162b3b] shadow-[0_22px_72px_rgba(0,0,0,0.60)]"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={reduceMotion ? undefined : { opacity: 0 }}
@@ -99,7 +101,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-5 pb-2.5 pt-5">
           <div>
-            <h3 id="special-roles-title" className="text-lg font-bold text-white">Ruoli Speciali</h3>
+            <h3 id={titleId} className="text-lg font-bold text-white">Ruoli Speciali</h3>
             <p className="mt-0.5 text-xs font-medium text-slate-300">Rendono il gioco più imprevedibile</p>
           </div>
           <button

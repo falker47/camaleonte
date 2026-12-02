@@ -221,7 +221,7 @@ export default function ResultScreen() {
       )}
 
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-3 flex flex-col gap-3">
-        <p className="text-center text-slate-500 text-xs font-semibold">{mancheProgress}</p>
+        <p className="text-center text-slate-400 text-xs font-semibold">{mancheProgress}</p>
 
       {/* Winner banner */}
       {isCiviliansWin && (
@@ -323,10 +323,10 @@ export default function ResultScreen() {
       {/* Essential round score changes */}
       <div>
         <div className="flex items-center justify-between gap-3 mb-2">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
             Punti manche
           </p>
-          <span className="text-[11px] text-slate-600">
+          <span className="text-[11px] text-slate-400">
             {scoredPlayers.length} {scoredPlayers.length === 1 ? 'variazione' : 'variazioni'}
           </span>
         </div>
@@ -342,7 +342,7 @@ export default function ResultScreen() {
               </span>
             </div>
           )) : (
-            <span className="text-slate-500 text-xs">Nessun punto assegnato in questa manche</span>
+            <span className="text-slate-400 text-xs">Nessun punto assegnato in questa manche</span>
           )}
         </div>
       </div>
@@ -351,7 +351,7 @@ export default function ResultScreen() {
       {hasScoreHistory && (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
               Classifica generale
             </p>
             {confirmReset ? (
@@ -373,7 +373,7 @@ export default function ResultScreen() {
             ) : (
               <button
                 onClick={() => setConfirmReset(true)}
-                className="text-xs text-slate-600 hover:text-rose-400 transition-colors"
+                className="-my-2.5 -mr-2 rounded-lg px-2 py-2.5 text-xs text-slate-400 hover:text-rose-400 transition-colors"
               >
                 Azzera punteggi
               </button>
@@ -393,7 +393,7 @@ export default function ResultScreen() {
                 >
                   <div className="flex items-center gap-2.5">
                     <span className={`w-6 text-center font-bold text-sm ${
-                      isFirst ? 'text-amber-400' : 'text-slate-500'
+                      isFirst ? 'text-amber-400' : 'text-slate-400'
                     }`}>
                       {isFirst ? '👑' : `${rank}`}
                     </span>
@@ -421,7 +421,7 @@ export default function ResultScreen() {
         >
           <div>
             <p className="text-slate-200 text-sm font-semibold">Dettagli manche</p>
-            <p className="text-slate-500 text-[11px]">Ruoli e punti di tutti</p>
+            <p className="text-slate-400 text-xs">Ruoli e punti di tutti</p>
           </div>
           <motion.span
             className="text-slate-500 shrink-0"
@@ -443,7 +443,7 @@ export default function ResultScreen() {
               <div className="px-3 pb-3 flex flex-col gap-3">
       {/* Player list grouped by role, sorted by group round points */}
       <div>
-        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
           Ruoli e punti manche
         </p>
         <div className="flex flex-col gap-2.5">
@@ -481,39 +481,39 @@ export default function ResultScreen() {
                           animate={{ opacity: player.eliminated ? 0.5 : 1, x: 0 }}
                           transition={{ delay: gi * 0.08 + idx * 0.03 }}
                         >
-                          {player.eliminated && <span className="text-slate-500 text-xs">✕</span>}
+                          {player.eliminated && <span className="text-slate-400 text-xs">✕</span>}
                           {player.specialRole === 'buffone' && <span className="text-red-400 text-xs">🃏</span>}
                           {player.specialRole === 'eterno' && <span className="text-cyan-400 text-xs">🎐</span>}
                           {player.specialRole === 'duellante' && <span className="text-blue-400 text-xs">⚔️</span>}
                           {(player.specialRole === 'romeo' || player.specialRole === 'giulietta') && <span className="text-rose-300 text-xs">💕</span>}
                           {player.specialRole === 'riccio' && <span className="text-yellow-400 text-xs">🦔</span>}
                           {player.specialRole === 'oracolo' && <span className="text-purple-400 text-xs">🔮</span>}
-                          <span className={`font-medium text-sm ${player.eliminated ? 'line-through text-slate-500' : 'text-white'}`}>
+                          <span className={`font-medium text-sm ${player.eliminated ? 'line-through text-slate-400' : 'text-white'}`}>
                             {player.name}
                           </span>
                           {isTalpaSurvivor && (isTalpaSurvived || isBothSurvived) && (
-                            <span className="text-orange-500 text-[10px] shrink-0">sopravvissuta!</span>
+                            <span className="text-orange-500 text-[11px] shrink-0">sopravvissuta!</span>
                           )}
                           {player.role === 'camaleonte' && !player.eliminated && isCamaleonteSurvived && (
-                            <span className="text-teal-400 text-[10px] shrink-0">sopravvissuto!</span>
+                            <span className="text-teal-400 text-[11px] shrink-0">sopravvissuto!</span>
                           )}
                           {player.role === 'talpa' && player.eliminated && pts > 0 && (
-                            <span className="text-orange-500/70 text-[10px] shrink-0">parziale</span>
+                            <span className="text-orange-500/70 text-[11px] shrink-0">parziale</span>
                           )}
                           {isCamaleonteCorrect && (
-                            <span className="text-emerald-400 text-[10px] shrink-0">ha indovinato!</span>
+                            <span className="text-emerald-400 text-[11px] shrink-0">ha indovinato!</span>
                           )}
                           {player.specialRole === 'buffone' && player.eliminatedInTurno === 1 && (
-                            <span className="text-red-400 text-[10px] shrink-0">bonus buffone!</span>
+                            <span className="text-red-400 text-[11px] shrink-0">bonus buffone!</span>
                           )}
                           {player.specialRole === 'duellante' && (() => {
                             const result = duelResult(player.id)
-                            if (result === 'won') return <span className="text-blue-400 text-[10px] shrink-0">duello vinto!</span>
-                            if (result === 'lost') return <span className="text-rose-400 text-[10px] shrink-0">duello perso!</span>
-                            if (result === 'draw') return <span className="text-slate-400 text-[10px] shrink-0">duello pari</span>
+                            if (result === 'won') return <span className="text-blue-400 text-[11px] shrink-0">duello vinto!</span>
+                            if (result === 'lost') return <span className="text-rose-400 text-[11px] shrink-0">duello perso!</span>
+                            if (result === 'draw') return <span className="text-slate-400 text-[11px] shrink-0">duello pari</span>
                             return null
                           })()}
-                          <span className={`text-xs font-bold ${pts > 0 ? 'text-emerald-400' : pts < 0 ? 'text-rose-400' : 'text-slate-600'}`}>
+                          <span className={`text-xs font-bold ${pts > 0 ? 'text-emerald-400' : pts < 0 ? 'text-rose-400' : 'text-slate-400'}`}>
                             <AnimatedCounter value={pts} />
                           </span>
                         </motion.div>
@@ -567,7 +567,7 @@ export default function ResultScreen() {
                 </div>
                 <div>
                   <div className="text-indigo-400 font-semibold">Civile — 2{'\u00A0'}pt</div>
-                  <div className="text-slate-500 mt-0.5">
+                  <div className="text-slate-400 mt-0.5">
                     {hasCamaleonte
                       ? 'Se tutti gli impostori vengono eliminati (ma 1\u00A0pt solo se il Camaleonte indovina)'
                       : 'Se tutti gli impostori vengono eliminati'}
@@ -576,49 +576,49 @@ export default function ResultScreen() {
                 {hasCamaleonte && (
                   <div>
                     <div className="text-teal-400 font-semibold">Il Camaleonte — {players.length <= 4 ? '4' : '3'}{'\u00A0'}pt indovina / {players.length <= 4 ? '3' : '4'}{'\u00A0'}pt sopravvive</div>
-                    <div className="text-slate-500 mt-0.5">Se eliminato, può tentare di indovinare la parola dei civili</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminato, può tentare di indovinare la parola dei civili</div>
                   </div>
                 )}
                 {hasTalpa && (
                   <div>
                     <div className="text-orange-500 font-semibold">La Talpa — {players.length <= 4 ? '3' : '4'}{'\u00A0'}pt sopravvive</div>
-                    <div className="text-slate-500 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni civile eliminato (max 2{'\u00A0'}pt)</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni civile eliminato (max 2{'\u00A0'}pt)</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'buffone') && (
                   <div>
                     <div className="text-red-400 font-semibold">Il Buffone — +2{'\u00A0'}pt bonus</div>
-                    <div className="text-slate-500 mt-0.5">Se eliminato al primo turno di votazione</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminato al primo turno di votazione</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'eterno') && (
                   <div>
                     <div className="text-cyan-400 font-semibold">L'Eterno — vota oltre l'eliminazione</div>
-                    <div className="text-slate-500 mt-0.5">Vota anche se viene eliminato; in caso di pareggio, decide chi eliminare.</div>
+                    <div className="text-slate-400 mt-0.5">Vota anche se viene eliminato; in caso di pareggio, decide chi eliminare.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'duellante') && (
                   <div>
                     <div className="text-blue-400 font-semibold">I Duellanti — ±1{'\u00A0'}pt trasferimento</div>
-                    <div className="text-slate-500 mt-0.5">Il primo dei due eliminato perde 1 pt, l'avversario ne guadagna 1. Pareggio se eliminati nello stesso turno.</div>
+                    <div className="text-slate-400 mt-0.5">Il primo dei due eliminato perde 1 pt, l'avversario ne guadagna 1. Pareggio se eliminati nello stesso turno.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'romeo' || p.specialRole === 'giulietta') && (
                   <div>
                     <div className="text-rose-300 font-semibold">Romeo & Giulietta — legame fatale</div>
-                    <div className="text-slate-500 mt-0.5">Due giocatori legati: se uno viene eliminato, anche l'altro cade.</div>
+                    <div className="text-slate-400 mt-0.5">Due giocatori legati: se uno viene eliminato, anche l'altro cade.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'riccio') && (
                   <div>
                     <div className="text-yellow-400 font-semibold">Il Riccio — colpo finale</div>
-                    <div className="text-slate-500 mt-0.5">Se eliminato, sceglie un giocatore da trascinare con sé.</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminato, sceglie un giocatore da trascinare con sé.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'oracolo') && (
                   <div>
                     <div className="text-purple-400 font-semibold">L'Oracolo — rivelazione</div>
-                    <div className="text-slate-500 mt-0.5">Se eliminato, svela il ruolo di un giocatore a sua scelta.</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminato, svela il ruolo di un giocatore a sua scelta.</div>
                   </div>
                 )}
               </div>

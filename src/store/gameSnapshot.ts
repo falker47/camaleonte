@@ -85,6 +85,11 @@ export function createInitialVoteSession(): VoteSession {
   }
 }
 
+/** A tie-break (re-vote or draw) must not be undone by going back to the round. */
+export function isTieBreakInProgress(session: VoteSession): boolean {
+  return session.tieBreakIds !== null || session.pendingDrawIds !== null || session.randomPickId !== null
+}
+
 export function createInitialGuessSession(): GuessSession {
   return {
     phase: 'privacy',

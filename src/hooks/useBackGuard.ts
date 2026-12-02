@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { App } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useGameStore } from '../store/gameStore'
+import { isTieBreakInProgress } from '../store/gameSnapshot'
 import type { Screen } from '../store/types'
 import { closeTopOverlay, hasOpenOverlay } from './useBackClose'
 
@@ -33,12 +34,14 @@ export function useBackGuard(onRequestQuit: () => void) {
   useEffect(() => {
     handleBackRef.current = () => {
       if (closeTopOverlay()) return
-      const current = useGameStore.getState().screen
+      const { screen: current, voteSession } = useGameStore.getState()
       if (current === 'home') {
         if (isNative) void App.minimizeApp()
         return
       }
-      const backTarget = BACK_NAV[current]
+      const backTarget = current === 'vote' && isTieBreakInProgress(voteSession)
+        ? undefined
+        : BACK_NAV[current]
       if (backTarget) {
         useGameStore.getState().goTo(backTarget)
       } else {
@@ -78,6 +81,15 @@ export function useBackGuard(onRequestQuit: () => void) {
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  // Esc closes the open dialog (hardware keyboards, desktop browsers)
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape' && closeTopOverlay()) e.preventDefault()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
   // beforeunload warning when a game is in progress
