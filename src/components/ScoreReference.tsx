@@ -35,7 +35,7 @@ const SPECIAL_ROLES = [
   { name: '⚔️ Duellanti', color: 'text-blue-400', effect: `Il primo eliminato perde 1\u00A0pt, l'altro guadagna 1\u00A0pt. Pareggio se eliminati nello stesso turno.` },
   { name: '💕 Romeo & Giulietta', color: 'text-rose-300', effect: 'Nessun effetto sui punti. Se uno cade, cade anche l\'altro.' },
   { name: '🦔 Riccio', color: 'text-yellow-400', effect: 'Nessun bonus punti. Se eliminato, trascina un avversario con sé.' },
-  { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: 'Nessun bonus punti. Vota anche se viene eliminato; in parità decide chi eliminare.' },
+  { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: "Nessun bonus punti. Vota anche dopo l'eliminazione; in parità decide chi eliminare." },
   { name: '🔮 Oracolo', color: 'text-purple-400', effect: 'Nessun bonus punti. Se eliminato, svela il ruolo di un giocatore.' },
 ]
 
@@ -115,7 +115,7 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <h2 id={titleId} className="text-white font-bold text-lg">Tabella Punteggi</h2>
+          <h2 id={titleId} className="text-white font-bold text-lg">Tabella punteggi</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"
@@ -169,7 +169,7 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
             </ScoreTable>
           </Section>
 
-          <Section icon="⭐" title="Ruoli Speciali" color="text-purple-400">
+          <Section icon="⭐" title="Ruoli speciali" color="text-purple-400">
             <ScoreTable columns={[{ label: 'Ruolo' }, { label: 'Effetto' }]}>
               {SPECIAL_ROLES.map(({ name, color, effect }) => (
                 <tr key={name} className="border-t border-white/5">

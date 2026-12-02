@@ -147,7 +147,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
                       🎐 L'Eterno
                     </span>
                     <p className={`text-[13px] leading-snug text-center ${textColor} opacity-80`}>
-                      Vota anche se viene eliminato; in parità decide chi eliminare.
+                      Vota anche dopo l'eliminazione; in parità decide chi eliminare.
                     </p>
                   </div>
                 )}
@@ -224,7 +224,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
                       🎐 L'Eterno
                     </span>
                     <p className={`text-[13px] leading-snug text-center ${textColor} opacity-80`}>
-                      Vota anche se viene eliminato; in parità decide chi eliminare.
+                      Vota anche dopo l'eliminazione; in parità decide chi eliminare.
                     </p>
                   </div>
                 )}
@@ -244,7 +244,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
                       💕 Romeo
                     </span>
                     <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Il tuo destino è legato a Giulietta. Se uno di voi viene eliminato, anche l'altro lo sarà.
+                      Il tuo destino è legato a Giulietta: se uno di voi esce, esce anche l'altro.
                     </p>
                   </div>
                 )}
@@ -254,7 +254,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
                       💕 Giulietta
                     </span>
                     <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Il tuo destino è legato a Romeo. Se uno di voi viene eliminato, anche l'altro lo sarà.
+                      Il tuo destino è legato a Romeo: se uno di voi esce, esce anche l'altro.
                     </p>
                   </div>
                 )}

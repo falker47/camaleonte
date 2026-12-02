@@ -327,7 +327,7 @@ export default function ResultScreen() {
             Punti manche
           </p>
           <span className="text-[11px] text-slate-400">
-            {scoredPlayers.length} {scoredPlayers.length === 1 ? 'variazione' : 'variazioni'}
+            {scoredPlayers.length} {scoredPlayers.length === 1 ? 'giocatore' : 'giocatori'}
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -361,7 +361,7 @@ export default function ResultScreen() {
                   onClick={() => { resetScores(); setConfirmReset(false) }}
                   className="px-4 text-sm bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 font-semibold rounded-lg transition-colors"
                 >
-                  Si
+                  Sì
                 </button>
                 <button
                   onClick={() => setConfirmReset(false)}
@@ -594,7 +594,7 @@ export default function ResultScreen() {
                 {players.some(p => p.specialRole === 'eterno') && (
                   <div>
                     <div className="text-cyan-400 font-semibold">L'Eterno — vota oltre l'eliminazione</div>
-                    <div className="text-slate-400 mt-0.5">Vota anche se viene eliminato; in caso di pareggio, decide chi eliminare.</div>
+                    <div className="text-slate-400 mt-0.5">Vota anche dopo l'eliminazione; in caso di pareggio, decide chi eliminare.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'duellante') && (
@@ -606,7 +606,7 @@ export default function ResultScreen() {
                 {players.some(p => p.specialRole === 'romeo' || p.specialRole === 'giulietta') && (
                   <div>
                     <div className="text-rose-300 font-semibold">Romeo & Giulietta — legame fatale</div>
-                    <div className="text-slate-400 mt-0.5">Due giocatori legati: se uno viene eliminato, anche l'altro cade.</div>
+                    <div className="text-slate-400 mt-0.5">Due giocatori legati: se uno esce, esce anche l'altro.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'riccio') && (

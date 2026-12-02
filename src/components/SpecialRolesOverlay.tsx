@@ -54,7 +54,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
       return
     }
     if (!role.enabled && slotsRemaining < (role.slotCost ?? 1)) {
-      showFeedback(`Non ci sono abbastanza slot liberi per ${role.label}.`)
+      showFeedback(`Non ci sono abbastanza giocatori liberi per ${role.label}.`)
       return
     }
 
@@ -101,7 +101,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-5 pb-2.5 pt-5">
           <div>
-            <h3 id={titleId} className="text-lg font-bold text-white">Ruoli Speciali</h3>
+            <h3 id={titleId} className="text-lg font-bold text-white">Ruoli speciali</h3>
             <p className="mt-0.5 text-xs font-medium text-slate-300">Rendono il gioco più imprevedibile</p>
           </div>
           <button
@@ -149,7 +149,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
                         <circle cx="12" cy="7" r="4.5" />
                         <path d="M3 21.5c0-4.7 4-8 9-8s9 3.3 9 8z" />
                       </svg>
-                      {noSlots && !locked ? 'slot pieni' : `${role.minPlayers}+`}
+                      {noSlots && !locked ? 'al completo' : `${role.minPlayers}+`}
                     </span>
                   </div>
                   <span className="sr-only">

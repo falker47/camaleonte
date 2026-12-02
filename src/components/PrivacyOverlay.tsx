@@ -26,7 +26,7 @@ export default function PrivacyOverlay({ onClose }: { onClose: () => void }) {
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <h2 id={titleId} className="text-white font-bold text-lg">Privacy Policy</h2>
+          <h2 id={titleId} className="text-white font-bold text-lg">Informativa sulla privacy</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"

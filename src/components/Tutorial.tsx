@@ -12,7 +12,7 @@ const STEPS: { emoji?: string; image?: string; title: string; text: string }[] =
   { emoji: '🗳️', title: 'Votate', text: 'Dopo il giro di indizi, votate chi eliminare. In caso di parità si rivota o si procede con eliminazione casuale.' },
   { emoji: '🎯', title: 'Obiettivi', text: 'I Civili devono eliminare tutti gli impostori. La Talpa e il Camaleonte vincono se sopravvivono abbastanza a lungo \u2014 più siete, più turni dovranno resistere!' },
   { image: camaleonteMascotte, title: 'L\'ultima chance', text: 'Se il Camaleonte viene eliminato, può tentare di indovinare la parola dei Civili. Se ci riesce, vince comunque!' },
-  { emoji: '⭐', title: 'Ruoli Speciali', text: 'Nel setup puoi attivare ruoli speciali pensati per giocatori già rodati che vogliono aggiungere un tocco di pepe in più alle loro partite!' },
+  { emoji: '⭐', title: 'Ruoli speciali', text: 'Nel setup puoi attivare ruoli speciali pensati per giocatori già rodati che vogliono aggiungere un tocco di pepe in più alle loro partite!' },
   { emoji: '🏆', title: 'Punteggi', text: 'Ogni round assegna punti in base al ruolo e all\'esito della partita. I Civili guadagnano eliminando gli impostori, il Camaleonte e la Talpa puntano a sopravvivere o a sfruttare le loro abilità speciali. I punti variano in base al numero di giocatori.' },
 ]
 
@@ -128,7 +128,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
               onClick={() => go(i)}
               className={`w-2 h-2 rounded-full transition-all ${i === step ? 'bg-teal-400 w-4' : 'bg-slate-600'
                 }`}
-              aria-label={`Step ${i + 1}`}
+              aria-label={`Passo ${i + 1}`}
             />
           ))}
         </div>

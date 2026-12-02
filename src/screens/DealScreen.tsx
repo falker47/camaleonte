@@ -24,8 +24,8 @@ export default function DealScreen() {
     <div className="flex flex-col items-center flex-1 px-5 pt-14 pb-8 gap-6">
       <p className="text-teal-400/80 text-xs font-semibold">{formatMancheProgress(manche, players.length, config.duration)}</p>
 
-      {/* Deal progress */}
-      <div className="flex items-center gap-2">
+      {/* Deal progress: the text under the name says the same for screen readers */}
+      <div className="flex items-center gap-2" aria-hidden="true">
         <div className="flex gap-1.5">
           {players.map((_, i) => (
             <motion.div
@@ -39,13 +39,12 @@ export default function DealScreen() {
             />
           ))}
         </div>
-        <span className="text-slate-400 text-sm font-medium">{dealIndex + 1}/{total}</span>
       </div>
 
       <div className="flex flex-col items-center gap-1">
         <p className="text-slate-400 text-sm">Passa il telefono a</p>
         <h2 className="text-3xl font-black text-white">{current.name}</h2>
-        <p className="text-slate-500 text-xs">{dealIndex + 1} di {total}</p>
+        <p className="text-slate-400 text-xs">Giocatore {dealIndex + 1} di {total}</p>
       </div>
 
       <PrivacyReveal

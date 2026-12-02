@@ -21,7 +21,7 @@ export default function RiccioStrikeScreen() {
         <span className="text-5xl">🦔</span>
         <h2 className="text-2xl font-black text-yellow-400">Il Riccio colpisce!</h2>
         <p className="text-slate-400 text-sm text-center">
-          {eliminatedThisTurno?.name} puo' trascinare qualcuno con se'
+          {eliminatedThisTurno?.name} può trascinare qualcuno con sé
         </p>
       </div>
 
@@ -50,7 +50,7 @@ export default function RiccioStrikeScreen() {
       <ConfirmDialog
         open={selectedId !== null}
         title="Conferma eliminazione"
-        description={`Vuoi eliminare ${selectedPlayer?.name}? Questa scelta e' definitiva.`}
+        description={`Vuoi eliminare ${selectedPlayer?.name}? Questa scelta è definitiva.`}
         confirmLabel="Elimina"
         onConfirm={() => { if (selectedId) riccioStrike(selectedId) }}
         onCancel={() => setSelectedId(null)}

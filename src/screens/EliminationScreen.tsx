@@ -58,7 +58,7 @@ export default function EliminationScreen() {
           {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-16 w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-14 w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : '😇'}
         </motion.div>
         <p className="text-slate-400 text-sm uppercase tracking-widest">
-          {postRiccioStrike ? '🦔 Eliminato dal Riccio' : 'Eliminato'}
+          {postRiccioStrike ? '🦔 Colpito dal Riccio' : 'Fuori dal gioco'}
         </p>
         <motion.h2
           className="text-4xl font-black text-white"
@@ -147,7 +147,7 @@ export default function EliminationScreen() {
         >
           <p className="text-red-400 font-bold text-lg">Il Buffone ride!</p>
           <p className="text-slate-300 text-sm mt-2">
-            Eliminato al primo turno — guadagna <span className="text-red-400 font-bold">+2 punti bonus</span>!
+            Eliminazione al primo turno: <span className="text-red-400 font-bold">+2 punti bonus</span>!
           </p>
           <p className="text-slate-500 text-xs mt-2">Era proprio quello che voleva...</p>
         </motion.div>
@@ -222,7 +222,7 @@ export default function EliminationScreen() {
         >
           <p className="text-rose-300 font-bold text-lg">{eliminatedThisTurno.specialRole === 'romeo' ? 'Era Romeo!' : 'Era Giulietta!'}</p>
           <p className="text-slate-300 text-sm mt-2">
-            Anche <span className="text-rose-300 font-bold">{linkedPartner.name}</span> viene eliminato!
+            Esce anche <span className="text-rose-300 font-bold">{linkedPartner.name}</span>!
           </p>
           <div className="mt-3 flex items-center justify-center gap-2">
             <RoleTag role={linkedPartner.role} size="lg" />

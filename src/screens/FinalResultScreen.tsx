@@ -126,7 +126,7 @@ export default function FinalResultScreen() {
                     <p className={`font-bold truncate ${isLeader ? 'text-white' : 'text-slate-200'}`}>{name}</p>
                     {isLeader && (
                       <p className="text-[10px] uppercase tracking-wide text-amber-300/75">
-                        {isTie ? 'Primo posto a pari merito' : 'Vincitore'}
+                        {isTie ? 'Primo posto a pari merito' : 'Primo posto'}
                       </p>
                     )}
                   </div>

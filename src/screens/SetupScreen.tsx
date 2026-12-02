@@ -303,7 +303,7 @@ export default function SetupScreen() {
     <div className="flex flex-col flex-1 min-h-0 px-4 py-4 gap-4 overflow-y-auto">
       <div className="flex items-center gap-3">
         <BackButton onClick={() => goTo('home')} />
-        <h2 className="text-xl font-bold text-white">Nuova Partita</h2>
+        <h2 className="text-xl font-bold text-white">Nuova partita</h2>
       </div>
 
       {/* CTA Input */}
@@ -477,7 +477,7 @@ export default function SetupScreen() {
         )}
         {showEmptySlotErrors && (
           <p className="text-rose-400 text-xs mt-2">
-            {emptySlotCount === 1 ? 'Completa o rimuovi lo slot vuoto' : 'Completa o rimuovi gli slot vuoti'}
+            {emptySlotCount === 1 ? 'Completa o rimuovi il nome mancante' : 'Completa o rimuovi i nomi mancanti'}
           </p>
         )}
 
@@ -512,7 +512,7 @@ export default function SetupScreen() {
             <div className="flex items-center gap-3">
               <span className="text-lg">⭐</span>
               <div className="text-left">
-                <p className="text-white text-sm font-semibold">Ruoli Speciali</p>
+                <p className="text-white text-sm font-semibold">Ruoli speciali</p>
                 {(() => {
                   const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled && validNames.length >= 4, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
                   return active > 0
@@ -552,7 +552,7 @@ export default function SetupScreen() {
               )}
               {romeoGiuliettaEnabled && validNames.length >= 5 && (
                 <span className="inline-block rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-300 text-xs font-bold px-2.5 py-0.5">
-                  💕 R&G
+                  💕 Romeo e Giulietta
                 </span>
               )}
             </div>
@@ -572,7 +572,7 @@ export default function SetupScreen() {
         whileTap={canStart ? springTap.whileTap : {}}
         transition={springTap.transition}
       >
-        Inizia Partita
+        Inizia partita
       </motion.button>
 
       <AnimatePresence>

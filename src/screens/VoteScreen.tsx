@@ -130,7 +130,7 @@ export default function VoteScreen() {
         {!isTieBreakInProgress(voteSession) && <BackButton onClick={() => goTo('round')} />}
         <div className="flex-1">
           <h2 className="text-2xl font-black text-white">
-            {isEternoDecision ? "L'Eterno decide" : tieBreak ? 'Pareggio! Ri-voto' : 'Chi eliminare?'}
+            {isEternoDecision ? "L'Eterno decide" : tieBreak ? 'Pareggio! Si rivota' : 'Chi eliminare?'}
           </h2>
         </div>
       </div>

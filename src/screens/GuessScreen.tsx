@@ -115,7 +115,7 @@ export default function GuessScreen() {
           className="w-full max-w-xs bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black font-bold py-5 rounded-2xl text-lg transition-colors shadow-[0_8px_32px_rgba(20,184,166,0.3)]"
           {...springTap}
         >
-          {phase === 'privacy' ? 'Sono pronto' : 'Riprendi tentativo'}
+          {phase === 'privacy' ? 'Inizia il tentativo' : 'Riprendi tentativo'}
         </motion.button>
       </div>
     )

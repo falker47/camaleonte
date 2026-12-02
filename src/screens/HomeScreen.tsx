@@ -124,12 +124,12 @@ export default function HomeScreen() {
           <div className="w-px bg-white/10 self-stretch" />
           <div className="text-center">
             <div className="text-xl font-extrabold text-white">5-15</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Minuti</div>
+            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Min a manche</div>
           </div>
           <div className="w-px bg-white/10 self-stretch" />
           <div className="text-center">
             <div className="text-xl font-extrabold text-white">1</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Device</div>
+            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Telefono</div>
           </div>
         </motion.div>
 
@@ -208,7 +208,7 @@ export default function HomeScreen() {
           }}
           {...springTap}
         >
-          {savedGame ? 'Nuova partita' : 'Gioca Ora'}
+          {savedGame ? 'Nuova partita' : 'Gioca ora'}
         </motion.button>
 
         {/* Secondary buttons */}
@@ -227,7 +227,7 @@ export default function HomeScreen() {
               className="glass-button-secondary py-2.5 px-5 rounded-xl text-sm transition-colors"
               {...springTap}
             >
-              Installa App
+              Installa l'app
             </motion.button>
           )}
         </motion.div>
@@ -259,7 +259,7 @@ export default function HomeScreen() {
             onClick={() => setShowPrivacy(true)}
             className="hover:text-slate-300 transition-colors tracking-wide"
           >
-            Privacy Policy
+            Privacy
           </button>
         </div>
       </motion.div>
