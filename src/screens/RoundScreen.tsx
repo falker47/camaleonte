@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
+import { addVote, undoLastVote } from '../store/gameSnapshot'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { springTap } from '../constants/animations'
 import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
@@ -8,6 +9,8 @@ import { getSurvivalThreshold } from '../utils/winCondition'
 import { formatMancheProgress } from '../utils/gameDuration'
 import { vibrate } from '../utils/vibrate'
 import LastChanceOverlay from '../components/LastChanceOverlay'
+import DiscussionTimer from '../components/DiscussionTimer'
+import { VoteCorrections } from '../components/VoteGrid'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
@@ -23,6 +26,8 @@ export default function RoundScreen() {
   const oracoloRevealedIds = useGameStore(s => s.oracoloRevealedIds)
 
   const active = players.filter(p => !p.eliminated)
+  // Clues follow the deal order: the first player still in game always starts.
+  const starter = active[0]
   const eliminated = players.filter(p => p.eliminated)
   const eliminatedEterno = players.find(p => p.eliminated && p.specialRole === 'eterno')
   const voterCount = active.length + (eliminatedEterno ? 1 : 0)
@@ -42,11 +47,7 @@ export default function RoundScreen() {
   const handleVote = (targetId: string) => {
     if (votersLeft <= 0) return
     vibrate()
-    setVoteSession(session => ({
-      ...session,
-      votes: { ...session.votes, [targetId]: (session.votes[targetId] ?? 0) + 1 },
-      voteHistory: [...session.voteHistory, targetId],
-    }))
+    setVoteSession(session => addVote(session, targetId))
   }
 
   const resolveVotes = () => {
@@ -80,9 +81,18 @@ export default function RoundScreen() {
       </AnimatePresence>
 
       <div>
-        <p className="text-teal-400/80 text-xs font-semibold mb-1">{formatMancheProgress(manche, players.length, config.duration)}</p>
-        <h2 className="text-2xl font-black text-white">Turno {turno}</h2>
-        <p className="text-slate-400 text-sm">Ogni giocatore dà un indizio</p>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-teal-400/80 text-xs font-semibold mb-1">{formatMancheProgress(manche, players.length, config.duration)}</p>
+            <h2 className="text-2xl font-black text-white">Turno {turno}</h2>
+          </div>
+          <DiscussionTimer />
+        </div>
+        {starter && (
+          <p className="mt-1 text-sm text-slate-400">
+            Inizia <span className="font-bold text-white">{starter.name}</span>, poi un indizio a testa seguendo i numeri
+          </p>
+        )}
       </div>
 
       {turno === 1 && players.some(p => p.specialRole === 'romeo' || p.specialRole === 'giulietta') && (
@@ -156,16 +166,11 @@ export default function RoundScreen() {
           }`}>
             {totalVotesCast} / {voterCount} voti
           </span>
-          {voteHistory.length > 0 && (
-            <button
-              onClick={() => setVoteSession({ votes: {}, voteHistory: [] })}
-              aria-label="Azzera votazione corrente"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/10"
-            >
-              <span aria-hidden="true">↶</span>
-              Azzera
-            </button>
-          )}
+          <VoteCorrections
+            hasVotes={voteHistory.length > 0}
+            onUndo={() => setVoteSession(undoLastVote)}
+            onReset={() => setVoteSession({ votes: {}, voteHistory: [] })}
+          />
         </div>
         <div className="grid grid-cols-2 gap-2">
           {active.map((player) => {

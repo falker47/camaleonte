@@ -84,6 +84,28 @@ export function createInitialVoteSession(): VoteSession {
   }
 }
 
+/** One more vote for `targetId`, remembered in order so it can be undone. */
+export function addVote(session: VoteSession, targetId: string): VoteSession {
+  return {
+    ...session,
+    votes: { ...session.votes, [targetId]: (session.votes[targetId] ?? 0) + 1 },
+    voteHistory: [...session.voteHistory, targetId],
+  }
+}
+
+/** Takes back only the last vote cast; the rest of the session stays as it is. */
+export function undoLastVote(session: VoteSession): VoteSession {
+  const lastId = session.voteHistory[session.voteHistory.length - 1]
+  if (lastId === undefined) return session
+
+  const votes = { ...session.votes }
+  const remaining = (votes[lastId] ?? 1) - 1
+  if (remaining > 0) votes[lastId] = remaining
+  else delete votes[lastId]
+
+  return { ...session, votes, voteHistory: session.voteHistory.slice(0, -1) }
+}
+
 /** A tie-break (re-vote or draw) must not be undone by going back to the round. */
 export function isTieBreakInProgress(session: VoteSession): boolean {
   return session.tieBreakIds !== null || session.pendingDrawIds !== null || session.randomPickId !== null

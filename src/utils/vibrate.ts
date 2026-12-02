@@ -1,6 +1,7 @@
-export function vibrate(ms = 15): void {
+/** A single buzz in ms, or a pattern of buzz and pause durations. */
+export function vibrate(pattern: number | number[] = 15): void {
   try {
-    navigator?.vibrate?.(ms)
+    navigator?.vibrate?.(pattern)
   } catch {
     // Silently fail on unsupported devices
   }

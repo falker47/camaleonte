@@ -113,3 +113,36 @@ export default function VoteGrid({ players, votes, voterCount, onVote, disabled,
     </div>
   )
 }
+
+interface CorrectionsProps {
+  hasVotes: boolean
+  onUndo: () => void
+  onReset: () => void
+}
+
+/** Fixes a wrong tap: "Annulla" takes back the last vote, "Azzera" all of them. */
+export function VoteCorrections({ hasVotes, onUndo, onReset }: CorrectionsProps) {
+  if (!hasVotes) return null
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onUndo}
+        aria-label="Annulla l'ultimo voto"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/10"
+      >
+        <span aria-hidden="true">↶</span>
+        Annulla
+      </button>
+      <button
+        type="button"
+        onClick={onReset}
+        aria-label="Azzera tutti i voti"
+        className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06]"
+      >
+        Azzera
+      </button>
+    </>
+  )
+}

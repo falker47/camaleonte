@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
-import { isTieBreakInProgress } from '../store/gameSnapshot'
+import { addVote, isTieBreakInProgress, undoLastVote } from '../store/gameSnapshot'
 import type { Player } from '../store/types'
-import VoteGrid from '../components/VoteGrid'
+import VoteGrid, { VoteCorrections } from '../components/VoteGrid'
 import BackButton from '../components/BackButton'
 import { vibrate } from '../utils/vibrate'
 import { springTap } from '../constants/animations'
@@ -49,27 +49,7 @@ export default function VoteScreen() {
   const handleVote = (targetId: string) => {
     if (votersLeft <= 0) return
     vibrate()
-    setVoteSession(session => ({
-      ...session,
-      votes: { ...session.votes, [targetId]: (session.votes[targetId] ?? 0) + 1 },
-      voteHistory: [...session.voteHistory, targetId],
-    }))
-  }
-
-  const handleUndo = () => {
-    if (voteHistory.length === 0) return
-    const lastId = voteHistory[voteHistory.length - 1]
-    setVoteSession(session => {
-      const nextVotes = { ...session.votes }
-      nextVotes[lastId] = (nextVotes[lastId] ?? 1) - 1
-      if (nextVotes[lastId] <= 0) delete nextVotes[lastId]
-
-      return {
-        ...session,
-        votes: nextVotes,
-        voteHistory: session.voteHistory.slice(0, -1),
-      }
-    })
+    setVoteSession(session => addVote(session, targetId))
   }
 
   const resolveVotes = () => {
@@ -195,22 +175,11 @@ export default function VoteScreen() {
               </span>
             </div>
             <div className="flex gap-2">
-              {voteHistory.length > 0 && (
-                <button
-                  onClick={() => setVoteSession({ votes: {}, voteHistory: [] })}
-                  className="glass rounded-full px-3 py-1.5 text-rose-400 hover:text-rose-300 text-xs font-medium transition-colors"
-                >
-                  Azzera
-                </button>
-              )}
-              {voteHistory.length > 0 && !allVoted && (
-                <button
-                  onClick={handleUndo}
-                  className="glass rounded-full px-3 py-1.5 text-amber-400 hover:text-amber-300 text-xs font-medium flex items-center gap-1.5 transition-colors"
-                >
-                  <span>↩</span> Annulla
-                </button>
-              )}
+              <VoteCorrections
+                hasVotes={voteHistory.length > 0}
+                onUndo={() => setVoteSession(undoLastVote)}
+                onReset={() => setVoteSession({ votes: {}, voteHistory: [] })}
+              />
             </div>
           </div>
         </div>

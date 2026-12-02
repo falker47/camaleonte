@@ -2,12 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
+  addVote,
   createGameSnapshot,
   createInitialGuessSession,
   createInitialVoteSession,
   getSavedGameSummary,
   parseGameSnapshot,
   serializeGameSnapshot,
+  undoLastVote,
 } from '../.test-build/store/gameSnapshot.js'
 
 function player(id, name, role, word) {
@@ -258,4 +260,40 @@ test('current Eterno settings win over a conflicting legacy key', () => {
   assert.deepEqual(parsed.state.config.specialRoles, { eterno: false })
   assert.equal(parsed.state.players[1].specialRole, 'eterno')
   assert.equal(serializeGameSnapshot(parsed).includes('"spettro"'), false)
+})
+
+test('addVote counts the vote and remembers its order', () => {
+  const start = createInitialVoteSession()
+
+  const once = addVote(start, 'p1')
+  const twice = addVote(once, 'p1')
+  const third = addVote(twice, 'p2')
+
+  assert.deepEqual(third.votes, { p1: 2, p2: 1 })
+  assert.deepEqual(third.voteHistory, ['p1', 'p1', 'p2'])
+  assert.deepEqual(start, createInitialVoteSession())
+})
+
+test('undoLastVote removes only the last vote and keeps the tie-break', () => {
+  const session = {
+    ...createInitialVoteSession(),
+    tieBreakIds: ['p1', 'p2'],
+    votes: { p1: 2, p2: 1 },
+    voteHistory: ['p1', 'p2', 'p1'],
+  }
+
+  const undone = undoLastVote(session)
+  assert.deepEqual(undone.votes, { p1: 1, p2: 1 })
+  assert.deepEqual(undone.voteHistory, ['p1', 'p2'])
+  assert.deepEqual(undone.tieBreakIds, ['p1', 'p2'])
+
+  const twice = undoLastVote(undone)
+  assert.deepEqual(twice.votes, { p1: 1 })
+  assert.equal(Object.hasOwn(twice.votes, 'p2'), false)
+  assert.deepEqual(session.voteHistory, ['p1', 'p2', 'p1'])
+})
+
+test('undoLastVote with no votes leaves the session unchanged', () => {
+  const session = createInitialVoteSession()
+  assert.equal(undoLastVote(session), session)
 })
