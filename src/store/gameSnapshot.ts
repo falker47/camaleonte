@@ -38,7 +38,6 @@ export interface PersistedGameState {
   postRiccioStrike: boolean
   oracoloRevealActive: boolean
   oracoloRevealedIds: string[]
-  usedPairIndices: number[]
   voteSession: VoteSession
   guessSession: GuessSession
   oracoloPendingRevealId: string | null
@@ -184,6 +183,8 @@ export function migrateGameSnapshot(input: unknown): GameSnapshotV1 | null {
     config: normalizedConfig,
     manche: normalizedManche,
   }
+  // Older saves listed the dealt pairs by index: that memory now lives apart, by stable key.
+  delete normalizedState.usedPairIndices
 
   if (!isPersistedGameState(normalizedState)) return null
 
@@ -243,6 +244,26 @@ export function parseLastGroup(raw: string | null): LastGroup | null {
   }
 }
 
+/**
+ * Word entries already dealt on this device, by stable key (see getPairKey),
+ * oldest first. Kept apart from the game so it survives new games and launches.
+ */
+export function serializeSeenPairs(keys: readonly string[]): string {
+  return JSON.stringify({ version: 1, keys })
+}
+
+/** Missing, corrupted or foreign data means an empty memory. */
+export function parseSeenPairs(raw: string | null): string[] {
+  if (raw === null) return []
+  try {
+    const input: unknown = JSON.parse(raw)
+    if (!isRecord(input) || input.version !== 1 || !isStringArray(input.keys)) return []
+    return [...new Set(input.keys.filter(key => key.length > 0))]
+  } catch {
+    return []
+  }
+}
+
 function isPersistedGameState(value: unknown): value is PersistedGameState {
   if (!isRecord(value)) return false
   if (typeof value.screen !== 'string' || !PERSISTED_SCREENS.has(value.screen)) return false
@@ -269,7 +290,6 @@ function isPersistedGameState(value: unknown): value is PersistedGameState {
   if (typeof value.postRiccioStrike !== 'boolean') return false
   if (typeof value.oracoloRevealActive !== 'boolean') return false
   if (!isPlayerIdArray(value.oracoloRevealedIds, playerIds)) return false
-  if (!Array.isArray(value.usedPairIndices) || !value.usedPairIndices.every(index => isIntegerInRange(index, 0, Number.MAX_SAFE_INTEGER))) return false
 
   if (!isVoteSession(value.voteSession, playerIds)) return false
   if (!isGuessSession(value.guessSession)) return false
@@ -302,6 +322,7 @@ function isGameConfig(value: unknown): value is GameConfig {
   if (!isIntegerInRange(value.camaleonteCount, 0, 12)) return false
   if (!isIntegerInRange(value.talpaCount, 0, 12)) return false
   if (value.duration !== 'unlimited' && value.duration !== 1 && value.duration !== 2 && value.duration !== 3) return false
+  if (value.familyMode !== undefined && typeof value.familyMode !== 'boolean') return false
 
   if (value.specialRoles !== undefined) {
     if (!isRecord(value.specialRoles)) return false

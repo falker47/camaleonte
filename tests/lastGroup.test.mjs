@@ -18,6 +18,17 @@ test('last group survives a serialize/parse round trip', () => {
   assert.deepEqual(parseLastGroup(serializeLastGroup(group)), group)
 })
 
+test('Family mode is remembered with the group and must be a boolean', () => {
+  const group = { names: ['Anna', 'Bruno', 'Carla'], config: { ...config, familyMode: true } }
+  assert.equal(parseLastGroup(serializeLastGroup(group))?.config.familyMode, true)
+
+  const legacy = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config })
+  assert.equal(parseLastGroup(legacy)?.config.familyMode, undefined)
+
+  const broken = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config: { ...config, familyMode: 'sì' } })
+  assert.equal(parseLastGroup(broken), null)
+})
+
 test('last group parsing cleans names: trims, drops empty and duplicate names', () => {
   const raw = JSON.stringify({
     version: 1,

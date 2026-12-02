@@ -1,6 +1,8 @@
-import type { WordPair } from '../store/types'
+import type { WordPairEntry } from '../store/types'
 
-export const wordPairs: WordPair[] = [
+// notForFamily: true marks the entries left out in Family mode
+// (violence and death, drugs, alcohol and gambling).
+export const wordPairs: WordPairEntry[] = [
   // ──── Abbigliamento ────
   { wordA: 'Camicia', wordB: 'Maglietta', wordC: 'Polo', category: 'Abbigliamento' },
   { wordA: 'Stivali', wordB: 'Sandali', wordC: 'Mocassini', category: 'Abbigliamento' },
@@ -67,8 +69,8 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Birra', wordB: 'Vino', wordC: 'Cocktail', category: 'Bevande' },
   { wordA: 'Cappuccino', wordB: 'Cioccolata calda', wordC: 'Latte', category: 'Bevande' },
   { wordA: 'Spremuta', wordB: 'Frullato', wordC: 'Frappè', category: 'Bevande' },
-  { wordA: 'Whisky', wordB: 'Rum', category: 'Bevande' },
-  { wordA: 'Sakè', wordB: 'Vodka', wordC: 'Grappa', category: 'Bevande' },
+  { wordA: 'Whisky', wordB: 'Rum', category: 'Bevande', notForFamily: true },
+  { wordA: 'Sakè', wordB: 'Vodka', wordC: 'Grappa', category: 'Bevande', notForFamily: true },
   { wordA: 'Prosecco', wordB: 'Champagne', wordC: 'Spritz', category: 'Bevande' },
   { wordA: 'Sorbetto', wordB: 'Limoncello', category: 'Bevande' },
 
@@ -130,7 +132,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Simba', wordB: 'Bambi', wordC: 'Dumbo', category: 'Cinema' },
   { wordA: 'Indiana Jones', wordB: 'Lara Croft', wordC: 'Jack Sparrow', category: 'Cinema' },
   { wordA: 'Rocky', wordB: 'Karate Kid', wordC: 'Rambo', category: 'Cinema' },
-  { wordA: 'Joker', wordB: 'Hannibal Lecter', wordC: 'Pennywise', category: 'Cinema' },
+  { wordA: 'Joker', wordB: 'Hannibal Lecter', wordC: 'Pennywise', category: 'Cinema', notForFamily: true },
   { wordA: 'James Bond', wordB: 'Sherlock Holmes', wordC: 'Robin Hood', category: 'Cinema' },
   { wordA: 'Doraemon', wordB: 'Pokemon', wordC: 'Dragon Ball', category: 'Cinema' },
   { wordA: 'Iron Man', wordB: 'Spider Man', wordC: 'Capitan America', category: 'Cinema' },
@@ -167,7 +169,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Polveroso', wordB: 'Sporco', wordC: 'Arrugginito', category: 'Concetti' },
   { wordA: 'Medicina', wordB: 'Operazione', wordC: 'Terapia', category: 'Concetti' },
   { wordA: 'Dolore', wordB: 'Tristezza', wordC: 'Ansia', category: 'Concetti' },
-  { wordA: 'Russare', wordB: 'Dormire', wordC: 'Morire', category: 'Concetti' },
+  { wordA: 'Russare', wordB: 'Dormire', wordC: 'Morire', category: 'Concetti', notForFamily: true },
   { wordA: 'Affittare', wordB: 'Comprare', wordC: 'Noleggiare', category: 'Concetti' },
   { wordA: 'Combattere', wordB: 'Urlare', wordC: 'Litigare', category: 'Concetti' },
   { wordA: 'Camminare', wordB: 'Correre', wordC: 'Strisciare', category: 'Concetti' },
@@ -182,14 +184,14 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Memoria', wordB: 'Storia', wordC: 'Tradizione', category: 'Concetti' },
   { wordA: 'Fame', wordB: 'Desiderio', wordC: 'Ambizione', category: 'Concetti' },
   { wordA: 'Domenica', wordB: 'Sabato', wordC: 'Venerdì', category: 'Concetti' },
-  { wordA: 'Guerra', wordB: 'Epidemia', wordC: 'Carestia', category: 'Concetti' },
+  { wordA: 'Guerra', wordB: 'Epidemia', wordC: 'Carestia', category: 'Concetti', notForFamily: true },
   { wordA: 'Obiettivo', wordB: 'Sogno', wordC: 'Obbligo', category: 'Concetti' },
   { wordA: 'Famiglia', wordB: 'Amici', wordC: 'Colleghi', category: 'Concetti' },
   { wordA: 'Scoreggia', wordB: 'Rutto', wordC: 'Starnuto', category: 'Concetti' },
   { wordA: 'Respirare', wordB: 'Sbadigliare', wordC: 'Sospirare', category: 'Concetti' },
   { wordA: 'Esercito', wordB: 'Polizia', wordC: 'Marina', category: 'Concetti' },
   { wordA: 'Risata', wordB: 'Sorriso', wordC: 'Sbadiglio', category: 'Concetti' },
-  { wordA: 'Sbornia', wordB: 'Febbre', wordC: 'Nausea', category: 'Concetti' },
+  { wordA: 'Sbornia', wordB: 'Febbre', wordC: 'Nausea', category: 'Concetti', notForFamily: true },
   { wordA: 'Singhiozzo', wordB: 'Starnuto', wordC: 'Sbadiglio', category: 'Concetti' },
   { wordA: 'Schiaffo', wordB: 'Pugno', wordC: 'Calcio', category: 'Concetti' },
   { wordA: 'Moglie', wordB: 'Suocera', wordC: 'Marito', category: 'Concetti' },
@@ -199,7 +201,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Prurito', wordB: 'Solletico', wordC: 'Formicolio', category: 'Concetti' },
   { wordA: 'Rosso', wordB: 'Rosa', wordC: 'Viola', category: 'Concetti' },
   { wordA: 'Re', wordB: 'Presidente', wordC: 'Imperatore', category: 'Concetti' },
-  { wordA: 'Pazzo', wordB: 'Ubriaco', wordC: 'Drogato', category: 'Concetti' },
+  { wordA: 'Pazzo', wordB: 'Ubriaco', wordC: 'Drogato', category: 'Concetti', notForFamily: true },
 
   // ──── Cultura ────
   { wordA: 'Picasso', wordB: 'Van Gogh', wordC: 'Dalì', category: 'Cultura' },
@@ -254,7 +256,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Poker', wordB: 'Blackjack', wordC: 'Burraco', category: 'Giochi' },
   { wordA: 'Puzzle', wordB: 'Cruciverba', wordC: 'Sudoku', category: 'Giochi' },
   { wordA: 'Scacchi', wordB: 'Dama', wordC: 'Domino', category: 'Giochi' },
-  { wordA: 'Roulette', wordB: 'Slot machine', wordC: 'Lotteria', category: 'Giochi' },
+  { wordA: 'Roulette', wordB: 'Slot machine', wordC: 'Lotteria', category: 'Giochi', notForFamily: true },
   { wordA: 'Karaoke', wordB: 'Mimo', wordC: 'Cabaret', category: 'Giochi' },
   { wordA: 'Videogioco', wordB: 'Gioco d\'azzardo', wordC: 'Gioco da tavolo', category: 'Giochi' },
 
@@ -289,7 +291,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Brasile', wordB: 'Argentina', wordC: 'Messico', category: 'Luoghi' },
   { wordA: 'Pakistan', wordB: 'Sri Lanka', wordC: 'Bangladesh', category: 'Luoghi' },
   { wordA: 'Stoccolma', wordB: 'Oslo', wordC: 'Helsinki', category: 'Luoghi' },
-  { wordA: 'Hiroshima', wordB: 'Fukushima', wordC: 'Chernobyl', category: 'Luoghi' },
+  { wordA: 'Hiroshima', wordB: 'Fukushima', wordC: 'Chernobyl', category: 'Luoghi', notForFamily: true },
   { wordA: 'Giardino', wordB: 'Serra', wordC: 'Orto', category: 'Luoghi' },
   { wordA: 'Chiesa', wordB: 'Sinagoga', wordC: 'Moschea', category: 'Luoghi' },
   { wordA: 'Ostello', wordB: 'Bottega', wordC: 'Taverna', category: 'Luoghi' },
@@ -317,7 +319,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Corea', wordB: 'Giappone', wordC: 'Cina', category: 'Luoghi' },
   { wordA: 'Cina', wordB: 'Russia', wordC: 'India', category: 'Luoghi' },
   { wordA: 'Ufficio', wordB: 'Fabbrica', wordC: 'Magazzino', category: 'Luoghi' },
-  { wordA: 'Cimitero', wordB: 'Obitorio', wordC: 'Ospedale', category: 'Luoghi' },
+  { wordA: 'Cimitero', wordB: 'Obitorio', wordC: 'Ospedale', category: 'Luoghi', notForFamily: true },
   { wordA: 'Brooklyn', wordB: 'Los Angeles', wordC: 'San Francisco', category: 'Luoghi' },
   { wordA: 'Villa', wordB: 'Hotel', wordC: 'Appartamento', category: 'Luoghi' },
   { wordA: 'Ristorante', wordB: 'Bar', wordC: 'Trattoria', category: 'Luoghi' },
@@ -370,7 +372,7 @@ export const wordPairs: WordPair[] = [
   { wordA: 'Mascara', wordB: 'Eyeliner', wordC: 'Ombretto', category: 'Oggetti' },
   { wordA: 'Amaca', wordB: 'Letto', wordC: 'Sacco a pelo', category: 'Oggetti' },
   { wordA: 'Lampadina', wordB: 'Candela', wordC: 'Torcia', category: 'Oggetti' },
-  { wordA: 'Bomba atomica', wordB: 'Fuochi d\'artificio', wordC: 'Dinamite', category: 'Oggetti' },
+  { wordA: 'Bomba atomica', wordB: 'Fuochi d\'artificio', wordC: 'Dinamite', category: 'Oggetti', notForFamily: true },
   { wordA: 'Fazzoletti', wordB: 'Carta igienica', wordC: 'Tovagliolo', category: 'Oggetti' },
   { wordA: 'Ventilatore', wordB: 'Climatizzatore', wordC: 'Frigorifero', category: 'Oggetti' },
   { wordA: 'Sapone', wordB: 'Detersivo', wordC: 'Collutorio', category: 'Oggetti' },

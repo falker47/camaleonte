@@ -8,6 +8,7 @@ import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
 import { springTap } from '../constants/animations'
 import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES } from '../constants/gameConfig'
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
+import { wordPairs } from '../data/wordPairs'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
   { value: 1, valueLabel: '1', unitLabel: 'giro' },
@@ -16,11 +17,13 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
   { value: 'unlimited', valueLabel: '∞', unitLabel: 'senza limite' },
 ]
 
+const FAMILY_EXCLUDED_COUNT = wordPairs.filter(pair => pair.notForFamily === true).length
+
 interface Slot { id: number; name: string }
 
 /**
  * Setup reopens on the group that played last (same session or a previous one):
- * names, roles, special roles and duration. Choices that differ from the
+ * names, roles, special roles, duration and Family mode. Choices that differ from the
  * suggestions stay marked as manual, so the auto-suggest effects keep them.
  */
 function getInitialSetup(playerNames: string[], config: GameConfig) {
@@ -71,6 +74,8 @@ export default function SetupScreen() {
   const [riccioEnabled, setRiccioEnabled] = useState(initial.specialRoles.riccio === true)
   const [oracoloEnabled, setOracoloEnabled] = useState(initial.specialRoles.oracolo === true)
   const [showSpecialRoles, setShowSpecialRoles] = useState(false)
+  // A household choice rather than a group one: kept even when the names change.
+  const [familyMode, setFamilyMode] = useState(config.familyMode === true)
 
   // Auto-focus new field after adding
   useEffect(() => {
@@ -292,7 +297,7 @@ export default function SetupScreen() {
 
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
-    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 } }
+    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, familyMode }
     setPlayerNames(filtered)
     setConfig(nextConfig)
     rememberLastGroup(filtered, nextConfig)
@@ -558,6 +563,34 @@ export default function SetupScreen() {
             </div>
           )}
         </div>
+
+        {/* Family mode: leaves out the word sets not suited to children. */}
+        <motion.button
+          type="button"
+          role="switch"
+          aria-checked={familyMode}
+          onClick={() => setFamilyMode(on => !on)}
+          className="glass rounded-2xl mt-3 w-full px-4 py-3 flex items-center justify-between gap-3"
+          {...springTap}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-lg" aria-hidden="true">👪</span>
+            <div className="text-left">
+              <p className="text-white text-sm font-semibold">Modalità Famiglia</p>
+              {familyMode
+                ? <p className="text-teal-400 text-xs">Attiva · {FAMILY_EXCLUDED_COUNT} voci escluse</p>
+                : <p className="text-slate-400 text-xs">Per giocare con i bambini</p>}
+            </div>
+          </div>
+          <div aria-hidden="true" className={`flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${familyMode ? 'bg-teal-500' : 'bg-slate-400/25'}`}>
+            <motion.div
+              className="h-5 w-5 rounded-full bg-white shadow-md"
+              initial={false}
+              animate={{ x: familyMode ? 22 : 3 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            />
+          </div>
+        </motion.button>
       </div>
 
       <motion.button

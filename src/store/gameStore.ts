@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { Screen, Player, WordPair, GameConfig } from './types'
 import { wordPairs } from '../data/wordPairs'
 import { shuffle } from '../utils/shuffle'
+import { pickWordPair } from '../utils/pickWordPair'
 import { assignRoles } from '../utils/assignRoles'
 import { checkWinCondition } from '../utils/winCondition'
 import { isWordMatch } from '../utils/matchWord'
@@ -121,7 +122,8 @@ interface GameState {
   postRiccioStrike: boolean
   oracoloRevealActive: boolean
   oracoloRevealedIds: string[]
-  usedPairIndices: number[]
+  /** Entries already dealt on this device (stable keys), kept across games and launches. */
+  seenPairKeys: string[]
   voteSession: VoteSession
   guessSession: GuessSession
   oracoloPendingRevealId: string | null
@@ -152,7 +154,7 @@ interface GameState {
 export const useGameStore = create<GameState>((set, get) => ({
   screen: 'home',
   playerNames: [],
-  config: { camaleonteCount: 1, talpaCount: 0, duration: 2, specialRoles: {} },
+  config: { camaleonteCount: 1, talpaCount: 0, duration: 2, specialRoles: {}, familyMode: false },
   players: [],
   wordPair: null,
   dealIndex: 0,
@@ -170,7 +172,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   postRiccioStrike: false,
   oracoloRevealActive: false,
   oracoloRevealedIds: [],
-  usedPairIndices: [],
+  seenPairKeys: [],
   voteSession: createInitialVoteSession(),
   guessSession: createInitialGuessSession(),
   oracoloPendingRevealId: null,
@@ -209,28 +211,15 @@ export const useGameStore = create<GameState>((set, get) => ({
   })),
 
   startGame: (reason = 'initial') => {
-    const { playerNames, config, usedPairIndices, manche } = get()
+    const { playerNames, config, seenPairKeys, manche } = get()
 
     if (reason === 'continue' && !canStartNextManche(manche, playerNames.length, config.duration)) return
 
     const nextManche = getMancheNumberForStart(manche, reason)
-    const needsTriple = config.talpaCount > 1
-
-    let available = wordPairs
-      .map((pair, i) => ({ pair, i }))
-      .filter(({ i }) => !usedPairIndices.includes(i))
-      .filter(({ pair }) => !needsTriple || pair.wordC != null)
-
-    if (available.length === 0) {
-      const lastUsed = usedPairIndices[usedPairIndices.length - 1]
-      available = wordPairs
-        .map((pair, i) => ({ pair, i }))
-        .filter(({ i }) => i !== lastUsed)
-        .filter(({ pair }) => !needsTriple || pair.wordC != null)
-    }
-
-    const chosen = shuffle(available)[0]
-    const raw = chosen.pair
+    const { pair: raw, seenKeys } = pickWordPair(wordPairs, seenPairKeys, {
+      needsTriple: config.talpaCount > 1,
+      familyMode: config.familyMode === true,
+    })
     const words = raw.wordC != null
       ? shuffle([raw.wordA, raw.wordB, raw.wordC])
       : shuffle([raw.wordA, raw.wordB])
@@ -239,7 +228,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({
       players,
       wordPair: pair,
-      usedPairIndices: [...usedPairIndices, chosen.i],
+      seenPairKeys: seenKeys,
       dealIndex: 0,
       manche: nextManche,
       turno: 1,
@@ -496,7 +485,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   invalidateRound: () => {
-    // The cancelled pair stays in usedPairIndices: it has been seen, so it must not come back.
+    // The cancelled pair stays in seenPairKeys: it has been seen, so it must not come back.
     get().startGame('invalidate')
   },
 
@@ -524,7 +513,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       oracoloRevealActive: false,
       oracoloRevealedIds: [],
       scores: {},
-      usedPairIndices: [],
+      // seenPairKeys survives: pairs already dealt stay excluded in the next games too.
       voteSession: createInitialVoteSession(),
       guessSession: createInitialGuessSession(),
       oracoloPendingRevealId: null,
@@ -542,7 +531,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   // New session with the same players and settings: scores restart from zero,
-  // while the pairs already played this session stay excluded.
+  // while the pairs already played stay excluded.
   replayWithSameGroup: () => {
     const { playerNames } = get()
     if (playerNames.length < MIN_PLAYERS) return

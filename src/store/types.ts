@@ -35,9 +35,17 @@ export interface WordPair {
   category?: string
 }
 
+/** An entry of the word list: a pair or triple plus how it may be dealt. */
+export interface WordPairEntry extends WordPair {
+  /** Left out when Family mode is on. */
+  notForFamily?: true
+}
+
 export interface GameConfig {
   camaleonteCount: number
   talpaCount: number
   duration: GameDuration
   specialRoles?: { buffone?: boolean; eterno?: boolean; duellanti?: boolean; romeoGiulietta?: boolean; riccio?: boolean; oracolo?: boolean }
+  /** Family mode: the entries marked notForFamily are never dealt. Missing means off. */
+  familyMode?: boolean
 }

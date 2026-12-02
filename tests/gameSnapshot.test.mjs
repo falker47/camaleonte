@@ -53,7 +53,6 @@ function persistedState(overrides = {}) {
     postRiccioStrike: false,
     oracoloRevealActive: false,
     oracoloRevealedIds: [],
-    usedPairIndices: [4, 9],
     voteSession: {
       ...createInitialVoteSession(),
       votes: { p1: 1, p3: 1 },
@@ -86,7 +85,6 @@ test('saved-game summary exposes both session manche and in-game turn', () => {
     screen: 'deal',
     manche: 4,
     turno: 1,
-    usedPairIndices: [153, 438, 266, 75],
   }), 15)
 
   assert.deepEqual(getSavedGameSummary(snapshot), {
@@ -168,6 +166,7 @@ test('legacy snapshots without duration restore as unlimited and migrate manche 
   assert.ok(parsed)
   assert.equal(parsed.state.config.duration, 'unlimited')
   assert.equal(parsed.state.manche, 3)
+  assert.equal('usedPairIndices' in parsed.state, false)
   assert.deepEqual(getSavedGameSummary(parsed), {
     savedAt: 60,
     playerCount: 3,

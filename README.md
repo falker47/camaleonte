@@ -10,7 +10,7 @@ Ogni partecipante riceve un'informazione segreta. Alcuni conoscono la stessa par
 
 ## Come si gioca
 
-1. **Prepara la partita.** Inserisci i nomi dei giocatori e scegli quanti Camaleonti e Talpe inserire: il gioco propone solo la Talpa con 3 o 4 giocatori, solo il Camaleonte con 5 ed entrambi da 6 in su. Se vuoi, attiva i ruoli speciali.
+1. **Prepara la partita.** Inserisci i nomi dei giocatori e scegli quanti Camaleonti e Talpe inserire: il gioco propone solo la Talpa con 3 o 4 giocatori, solo il Camaleonte con 5 ed entrambi da 6 in su. Se vuoi, attiva i ruoli speciali o la Modalità Famiglia.
 2. **Scopri il tuo segreto.** Ogni giocatore prende il telefono, rivela privatamente la propria carta e lo passa al successivo.
 3. **Dai un indizio.** A turno, ciascuno pronuncia una parola o una frase breve legata alla propria parola segreta, cercando di non renderla troppo evidente.
 4. **Discutete e votate.** Il gruppo decide chi eliminare. In caso di parità si procede a una nuova votazione e, se necessario, a uno spareggio.
@@ -60,6 +60,10 @@ I ruoli speciali si aggiungono ai ruoli principali e non richiedono altri dispos
 ## Parole, durata e salvataggi
 
 Il gioco contiene **507 set di parole suddivisi in 16 categorie**, tra cui Cinema, Scienza, Sport, Fantasy e Tecnologia. Molti set comprendono una terza parola, utilizzata nelle configurazioni con più Talpe.
+
+Le parole già uscite restano ricordate sul dispositivo, anche chiudendo l'app, e non tornano finché non sono uscite tutte le altre. A quel punto il giro ricomincia, senza riproporre subito l'ultima.
+
+Nel Setup puoi accendere la **Modalità Famiglia**, che toglie dal mazzo 11 set poco adatti ai bambini (morte, droghe, alcol e azzardo). La scelta resta salvata insieme all'ultimo gruppo.
 
 Puoi scegliere una durata di **1, 2 o 3 giri**, oppure giocare senza limite. Ogni giro comprende una manche per ciascun partecipante: per esempio, con 5 giocatori e 2 giri si disputano 10 manche.
 
@@ -119,7 +123,7 @@ Quest'ultimo comando prepara il progetto Capacitor, ma **non pubblica l'applicaz
 
 Il workflow GitHub Actions esegue automaticamente i test core e la build sulle pull request dirette a `master` e sui push al branch.
 
-I test coprono, tra gli altri aspetti, le condizioni di vittoria, la durata delle sessioni, il salvataggio delle partite e la gestione delle risorse Android.
+I test coprono, tra gli altri aspetti, le condizioni di vittoria, la durata delle sessioni, il salvataggio delle partite, la memoria delle parole già uscite e la gestione delle risorse Android.
 
 Le pull request prevedono anche verifiche di compilazione e packaging Android. Dopo un push su `master`, se i controlli hanno esito positivo, il workflow distribuisce la versione web su GitHub Pages.
 
