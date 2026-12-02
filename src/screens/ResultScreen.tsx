@@ -2,33 +2,23 @@ import { useState, type CSSProperties } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { getSurvivalThreshold } from '../utils/winCondition'
-import RoleTag from '../components/RoleTag'
+import { getRoundOutcomeKind, type RoundOutcomeKind } from '../utils/roundReveal'
 import Particles from '../components/Particles'
 import ConfirmDialog from '../components/ConfirmDialog'
 import RoundReveal from '../components/RoundReveal'
-import { MiniBunting, BUNTING_COLORS } from '../components/HomeDecorations'
+import OutcomeHeader from '../components/OutcomeHeader'
+import { BUNTING_COLORS } from '../components/HomeDecorations'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 import { formatMancheProgress } from '../utils/gameDuration'
-import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
-import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
-
-function AnimatedCounter({ value }: { value: number }) {
-  const displayValue = useAnimatedValue(value, 0)
-  if (value === 0) return <span>0</span>
-  if (value < 0) return <span>{displayValue}</span>
-  return <span>+{displayValue}</span>
-}
 
 function AnimatedScore({ value }: { value: number }) {
   const displayValue = useAnimatedValue(value)
   return <span>{displayValue} pt</span>
 }
 
-type OutcomeKind = 'civili' | 'camaleonte' | 'talpa' | 'impostori'
-
 // Same jungle card for every outcome: only the top light, particles and mascots change.
-const OUTCOME_STYLE: Record<OutcomeKind, { glow: string; accent: string; flash: string; burst: string[]; fall: string[] }> = {
+const OUTCOME_STYLE: Record<RoundOutcomeKind, { glow: string; accent: string; flash: string; burst: string[]; fall: string[] }> = {
   civili: {
     glow: 'rgba(167, 139, 250, 0.22)',
     accent: 'text-indigo-200',
@@ -64,7 +54,6 @@ export default function ResultScreen() {
   const winner = useGameStore(s => s.winner)
   const camaleonteCorrectIds = useGameStore(s => s.camaleonteCorrectIds)
   const scores = useGameStore(s => s.scores)
-  const roundScores = useGameStore(s => s.roundScores)
   const manche = useGameStore(s => s.manche)
   const resetGame = useGameStore(s => s.resetGame)
   const rematch = useGameStore(s => s.rematch)
@@ -76,58 +65,26 @@ export default function ResultScreen() {
   const mancheProgress = formatMancheProgress(manche, players.length, config.duration)
 
   const [showLegend, setShowLegend] = useState(false)
-  const [showDetails, setShowDetails] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmEnd, setConfirmEnd] = useState(false)
 
-  const camaleontePoisoned = camaleonteCorrectIds.length > 0
-  const isCiviliansWin = winner === 'civilians' && !camaleontePoisoned
-  const isPoisoned = winner === 'civilians' && camaleontePoisoned
-
-  // Sub-cases for last_two: who survived?
-  const activePlayers = players.filter(p => !p.eliminated)
-  const hasCamaleonteSurvivor = activePlayers.some(p => p.role === 'camaleonte')
-  const hasTalpaSurvivor = activePlayers.some(p => p.role === 'talpa')
-
-  const isCamaleonteSurvived = winner === 'last_two' && hasCamaleonteSurvivor && !hasTalpaSurvivor
-  const isTalpaSurvivedAndPoisoned = winner === 'last_two' && hasTalpaSurvivor && !hasCamaleonteSurvivor && camaleontePoisoned
-  const isTalpaSurvived = winner === 'last_two' && hasTalpaSurvivor && !hasCamaleonteSurvivor && !camaleontePoisoned
-  const isBothSurvived = winner === 'last_two' && hasCamaleonteSurvivor && hasTalpaSurvivor
-
-  const outcome: { kind: OutcomeKind; title: string; text: string } | null =
-    isCiviliansWin ? { kind: 'civili', title: 'I Civili vincono!', text: 'Tutti gli impostori sono stati eliminati.' }
-    : hasCamaleonte && isPoisoned ? { kind: 'camaleonte', title: 'Il Camaleonte vince!', text: 'Ha indovinato la parola dei civili.' }
-    : hasCamaleonte && isCamaleonteSurvived ? { kind: 'camaleonte', title: 'Il Camaleonte vince!', text: 'È sopravvissuto fino alla fine.' }
-    : hasTalpa && isTalpaSurvived ? { kind: 'talpa', title: 'La Talpa vince!', text: 'È sopravvissuta fino alla fine.' }
-    : hasCamaleonte && hasTalpa && isBothSurvived ? { kind: 'impostori', title: 'Gli impostori vincono!', text: 'Sono sopravvissuti fino alla fine.' }
-    : hasCamaleonte && hasTalpa && isTalpaSurvivedAndPoisoned ? { kind: 'impostori', title: 'Gli impostori vincono!', text: 'La Talpa è sopravvissuta e il Camaleonte ha indovinato la parola.' }
-    : null
-  const outcomeStyle = outcome ? OUTCOME_STYLE[outcome.kind] : null
+  const poisoned = camaleonteCorrectIds.length > 0
+  const kind = getRoundOutcomeKind(players, winner, camaleonteCorrectIds, config)
+  const OUTCOME_TEXT: Record<RoundOutcomeKind, { title: string; text: string }> = {
+    civili: { title: 'I Civili vincono!', text: 'Tutti gli impostori sono stati eliminati.' },
+    camaleonte: { title: 'Il Camaleonte vince!', text: poisoned ? 'Ha indovinato la parola dei civili.' : 'È sopravvissuto fino alla fine.' },
+    talpa: { title: 'La Talpa vince!', text: 'È sopravvissuta fino alla fine.' },
+    impostori: {
+      title: 'Gli impostori vincono!',
+      text: poisoned ? 'La Talpa è sopravvissuta e il Camaleonte ha indovinato la parola.' : 'Sono sopravvissuti fino alla fine.',
+    },
+  }
+  const outcomeStyle = kind ? OUTCOME_STYLE[kind] : null
 
   // Leaderboard sorted by cumulative score
   const leaderboard = Object.entries(scores)
     .sort(([, a], [, b]) => b - a)
   const hasScoreHistory = leaderboard.length > 0
-  const scoredPlayers = players
-    .map(player => ({ player, points: roundScores[player.name] ?? 0 }))
-    .filter(({ points }) => points !== 0)
-    .sort((a, b) => b.points - a.points)
-
-  // Duellanti: compute duel result for display
-  const duelists = players.filter(p => p.specialRole === 'duellante')
-  const duelResult = (playerId: string): 'won' | 'lost' | 'draw' | null => {
-    if (duelists.length !== 2) return null
-    const me = duelists.find(p => p.id === playerId)
-    const opponent = duelists.find(p => p.id !== playerId)
-    if (!me || !opponent) return null
-    if (!me.eliminated && !opponent.eliminated) return null
-    if (me.eliminated && opponent.eliminated) {
-      if (me.eliminatedInTurno == null || opponent.eliminatedInTurno == null) return 'draw'
-      if (me.eliminatedInTurno === opponent.eliminatedInTurno) return 'draw'
-      return me.eliminatedInTurno < opponent.eliminatedInTurno ? 'lost' : 'won'
-    }
-    return me.eliminated ? 'lost' : 'won'
-  }
 
   return (
     <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -148,61 +105,27 @@ export default function ResultScreen() {
       <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-3 flex flex-col gap-3">
         <p className="text-center text-slate-400 text-xs font-semibold">{mancheProgress}</p>
 
-      {/* Winner banner */}
-      {outcome && outcomeStyle && (
-        <motion.div
-          className={`jungle-card shrink-0 rounded-2xl px-4 pb-4 text-center ${outcome.kind === 'civili' ? 'pt-12' : 'pt-6'}`}
-          style={{ '--jungle-glow': outcomeStyle.glow } as CSSProperties}
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        >
-          <MiniBunting className={outcome.kind === 'civili' ? 'h-14 opacity-95' : 'h-12 opacity-40'} />
-          {outcome.kind !== 'civili' && (
-            <div className="flex items-end justify-center gap-2 mb-2">
-              {(outcome.kind === 'camaleonte' || outcome.kind === 'impostori') && (
-                <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" />
-              )}
-              {(outcome.kind === 'talpa' || outcome.kind === 'impostori') && (
-                <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" />
-              )}
-            </div>
-          )}
-          <h2 className="font-brand uppercase text-white text-[clamp(20px,6.2vw,26px)] leading-none [text-wrap:balance] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
-            {outcome.title}
-          </h2>
-          <p className={`${outcomeStyle.accent} text-sm mt-1.5`}>{outcome.text}</p>
-        </motion.div>
-      )}
-
-      <RoundReveal title="Smascherati" />
-
-      {/* Essential round score changes */}
-      <div>
-        <div className="flex items-center justify-between gap-3 mb-2">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
-            Punti manche
-          </p>
-          <span className="text-[11px] text-slate-400">
-            {scoredPlayers.length} {scoredPlayers.length === 1 ? 'giocatore' : 'giocatori'}
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {scoredPlayers.length > 0 ? scoredPlayers.map(({ player, points }) => (
-            <div
-              key={player.id}
-              className="glass rounded-lg px-2.5 py-1.5 flex items-center gap-1.5"
-            >
-              <span className="text-white text-xs font-medium">{player.name}</span>
-              <span className={`text-xs font-black ${points > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                <AnimatedCounter value={points} />
-              </span>
-            </div>
-          )) : (
-            <span className="text-slate-400 text-xs">Nessun punto assegnato in questa manche</span>
-          )}
-        </div>
-      </div>
+      {/* Outcome and unmasking: one card, always open */}
+      <motion.section
+        aria-label="Esito della manche"
+        className="jungle-card shrink-0 rounded-2xl"
+        style={outcomeStyle ? ({ '--jungle-glow': outcomeStyle.glow } as CSSProperties) : undefined}
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+      >
+        {kind && outcomeStyle && (
+          <OutcomeHeader
+            kind={kind}
+            title={OUTCOME_TEXT[kind].title}
+            text={OUTCOME_TEXT[kind].text}
+            accentClass={outcomeStyle.accent}
+            camaleonti={players.filter(p => p.role === 'camaleonte').length}
+            talpe={players.filter(p => p.role === 'talpa').length}
+          />
+        )}
+        <RoundReveal className="p-3" />
+      </motion.section>
 
       {/* Leaderboard (cumulative) */}
       {hasScoreHistory && (
@@ -267,131 +190,6 @@ export default function ResultScreen() {
           </div>
         </div>
       )}
-
-      {/* Secondary round detail */}
-      <div className="shrink-0 rounded-xl overflow-hidden bg-white/[0.04] border border-white/8">
-        <button
-          type="button"
-          aria-expanded={showDetails}
-          onClick={() => setShowDetails(v => !v)}
-          className="w-full min-h-11 flex items-center justify-between gap-3 px-3 py-2.5 text-left"
-        >
-          <div>
-            <p className="text-slate-200 text-sm font-semibold">Dettagli manche</p>
-            <p className="text-slate-400 text-xs">Ruoli e punti di tutti</p>
-          </div>
-          <motion.span
-            className="text-slate-500 shrink-0"
-            animate={{ rotate: showDetails ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            ▾
-          </motion.span>
-        </button>
-        <AnimatePresence>
-          {showDetails && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              <div className="px-3 pb-3 flex flex-col gap-3">
-      {/* Player list grouped by role, sorted by group round points */}
-      <div>
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
-          Ruoli e punti manche
-        </p>
-        <div className="flex flex-col gap-2.5">
-          {(() => {
-            const roles = [...new Set(players.map(p => p.role))]
-            const groupPoints = (role: typeof roles[number]) =>
-              players.filter(p => p.role === role).reduce((sum, p) => sum + (roundScores[p.name] ?? 0), 0)
-            const sorted = roles.sort((a, b) => groupPoints(b) - groupPoints(a))
-            let chipIndex = 0
-
-            return sorted.map((role, gi) => {
-              const group = players.filter(p => p.role === role)
-              return (
-                <motion.div
-                  key={role}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: gi * 0.08 }}
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <RoleTag role={role} size="sm" plural={role === 'civile' || group.length > 1} />
-                    <div className="flex-1 h-px bg-white/8" />
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {group.map(player => {
-                      const pts = roundScores[player.name] ?? 0
-                      const isTalpaSurvivor = player.role === 'talpa' && !player.eliminated
-                      const isCamaleonteCorrect = player.role === 'camaleonte' && camaleonteCorrectIds.includes(player.id)
-                      const idx = chipIndex++
-                      return (
-                        <motion.div
-                          key={player.id}
-                          className={`flex items-center gap-2 glass rounded-xl px-3 py-2 ${player.eliminated ? 'opacity-50' : ''}`}
-                          initial={{ opacity: 0, x: -12 }}
-                          animate={{ opacity: player.eliminated ? 0.5 : 1, x: 0 }}
-                          transition={{ delay: gi * 0.08 + idx * 0.03 }}
-                        >
-                          {player.eliminated && <span className="text-slate-400 text-xs">✕</span>}
-                          {player.specialRole === 'buffone' && <span className="text-red-400 text-xs">🃏</span>}
-                          {player.specialRole === 'eterno' && <span className="text-cyan-400 text-xs">🎐</span>}
-                          {player.specialRole === 'duellante' && <span className="text-blue-400 text-xs">⚔️</span>}
-                          {(player.specialRole === 'romeo' || player.specialRole === 'giulietta') && <span className="text-rose-300 text-xs">💕</span>}
-                          {player.specialRole === 'riccio' && <span className="text-yellow-400 text-xs">🦔</span>}
-                          {player.specialRole === 'oracolo' && <span className="text-purple-400 text-xs">🔮</span>}
-                          <span className={`font-medium text-sm ${player.eliminated ? 'line-through text-slate-400' : 'text-white'}`}>
-                            {player.name}
-                          </span>
-                          {isTalpaSurvivor && (isTalpaSurvived || isBothSurvived) && (
-                            <span className="text-orange-500 text-[11px] shrink-0">sopravvissuta!</span>
-                          )}
-                          {player.role === 'camaleonte' && !player.eliminated && isCamaleonteSurvived && (
-                            <span className="text-teal-400 text-[11px] shrink-0">sopravvissuto!</span>
-                          )}
-                          {player.role === 'talpa' && player.eliminated && pts > 0 && (
-                            <span className="text-orange-500/70 text-[11px] shrink-0">parziale</span>
-                          )}
-                          {isCamaleonteCorrect && (
-                            <span className="text-emerald-400 text-[11px] shrink-0">ha indovinato!</span>
-                          )}
-                          {player.specialRole === 'buffone' && player.eliminatedInTurno === 1 && (
-                            <span className="text-red-400 text-[11px] shrink-0">bonus buffone!</span>
-                          )}
-                          {player.specialRole === 'duellante' && (() => {
-                            const result = duelResult(player.id)
-                            if (result === 'won') return <span className="text-blue-400 text-[11px] shrink-0">duello vinto!</span>
-                            if (result === 'lost') return <span className="text-rose-400 text-[11px] shrink-0">duello perso!</span>
-                            if (result === 'draw') return <span className="text-slate-400 text-[11px] shrink-0">duello pari</span>
-                            return null
-                          })()}
-                          <span className={`text-xs font-bold ${pts > 0 ? 'text-emerald-400' : pts < 0 ? 'text-rose-400' : 'text-slate-400'}`}>
-                            <AnimatedCounter value={pts} />
-                          </span>
-                        </motion.div>
-                      )
-                    })}
-                  </div>
-                </motion.div>
-              )
-            })
-          })()}
-        </div>
-      </div>
-
-      <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
 
       {/* Points legend (collapsible) */}
       <div className="shrink-0 rounded-xl overflow-hidden bg-teal-400/[0.07] border border-teal-400/25">
