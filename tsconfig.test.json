@@ -18,6 +18,7 @@
     "src/utils/matchWord.ts",
     "src/data/wordAliases.ts",
     "src/data/wordPairs.ts",
-    "src/utils/pickWordPair.ts"
+    "src/utils/pickWordPair.ts",
+    "src/utils/roundReveal.ts"
   ]
 }

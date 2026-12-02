@@ -140,7 +140,10 @@ export default function FinalResultScreen() {
         </div>
       </motion.div>
 
-      <RoundReveal title="Ultima manche" className="relative z-10 mt-5" />
+      <section aria-label="Ultima manche" className="relative z-10 mt-5 rounded-2xl border border-white/10 bg-slate-950/75 px-3 pt-3.5 pb-3">
+        <h3 className="px-1 text-base font-black text-white">Ultima manche</h3>
+        <RoundReveal className="mt-2.5" />
+      </section>
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
