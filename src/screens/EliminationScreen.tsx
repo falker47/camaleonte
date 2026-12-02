@@ -55,7 +55,7 @@ export default function EliminationScreen() {
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
         >
-          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-16 w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-14 w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : '😇'}
+          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block h-28 w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block h-24 w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : '😇'}
         </motion.div>
         <p className="text-slate-400 text-sm uppercase tracking-widest">
           {postRiccioStrike ? '🦔 Colpito dal Riccio' : 'Fuori dal gioco'}
