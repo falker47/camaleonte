@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion'
+import { useDialog } from '../hooks/useDialog'
 
 export default function SupportOverlay({ onClose }: { onClose: () => void }) {
+  const { ref, titleId } = useDialog(true, onClose)
+
   return (
     <motion.div
       className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center px-5"
@@ -10,7 +13,12 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <motion.div
-        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[85vh] flex flex-col overflow-hidden"
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[85vh] flex flex-col overflow-hidden focus:outline-none"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
@@ -18,7 +26,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <h2 className="text-white font-bold text-lg">Perché è gratis?</h2>
+          <h2 id={titleId} className="text-white font-bold text-lg">Perché è gratis?</h2>
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"

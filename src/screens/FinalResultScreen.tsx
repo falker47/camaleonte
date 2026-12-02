@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import Particles from '../components/Particles'
+import RoundReveal from '../components/RoundReveal'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 
@@ -14,6 +15,7 @@ export default function FinalResultScreen() {
   const scores = useGameStore(s => s.scores)
   const manche = useGameStore(s => s.manche)
   const resetGame = useGameStore(s => s.resetGame)
+  const replayWithSameGroup = useGameStore(s => s.replayWithSameGroup)
 
   const leaderboard = Object.entries(scores).sort(([, a], [, b]) => b - a)
   const topScore = leaderboard[0]?.[1] ?? 0
@@ -124,7 +126,7 @@ export default function FinalResultScreen() {
                     <p className={`font-bold truncate ${isLeader ? 'text-white' : 'text-slate-200'}`}>{name}</p>
                     {isLeader && (
                       <p className="text-[10px] uppercase tracking-wide text-amber-300/75">
-                        {isTie ? 'Primo posto a pari merito' : 'Vincitore'}
+                        {isTie ? 'Primo posto a pari merito' : 'Primo posto'}
                       </p>
                     )}
                   </div>
@@ -138,6 +140,11 @@ export default function FinalResultScreen() {
         </div>
       </motion.div>
 
+      <section aria-label="Ultima manche" className="relative z-10 mt-5 rounded-2xl border border-white/10 bg-slate-950/75 px-3 pt-3.5 pb-3">
+        <h3 className="px-1 text-base font-black text-white">Ultima manche</h3>
+        <RoundReveal className="mt-2.5" />
+      </section>
+
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -145,15 +152,19 @@ export default function FinalResultScreen() {
         className="relative z-10 mt-auto pt-6"
       >
         <motion.button
-          onClick={resetGame}
+          onClick={replayWithSameGroup}
           className="w-full glass-button font-black py-5 rounded-2xl text-lg"
           {...springTap}
         >
-          Fine partita
+          Rigioca con questo gruppo
         </motion.button>
-        <p className="text-center text-slate-600 text-[11px] mt-2">
+        <motion.button
+          onClick={resetGame}
+          className="w-full glass-button-secondary font-semibold py-3.5 rounded-2xl mt-2"
+          {...springTap}
+        >
           Torna alla Home
-        </p>
+        </motion.button>
       </motion.div>
     </div>
   )

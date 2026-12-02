@@ -1,20 +1,31 @@
 import { useGameStore } from './gameStore'
+import type { GameConfig } from './types'
 import {
   createGameSnapshot,
   getSavedGameSummary,
   parseGameSnapshot,
+  parseLastGroup,
+  parseSeenPairs,
   serializeGameSnapshot,
+  serializeLastGroup,
+  serializeSeenPairs,
   type PersistedGameState,
   type SavedGameSummary,
 } from './gameSnapshot'
 import {
   clearStoredGameSnapshot,
   readStoredGameSnapshot,
+  readStoredLastGroup,
+  readStoredSeenPairs,
   writeStoredGameSnapshot,
+  writeStoredLastGroup,
+  writeStoredSeenPairs,
 } from './gameStorage'
 
 let persistenceStarted = false
 let restoringSnapshot = false
+// Until the stored memory has been read, saving would overwrite it with a shorter list.
+let seenPairsRestored = false
 
 function isPersistableGameState(state: ReturnType<typeof useGameStore.getState>): boolean {
   return state.screen !== 'home'
@@ -51,7 +62,6 @@ function toPersistedGameState(state: ReturnType<typeof useGameStore.getState>): 
     postRiccioStrike: state.postRiccioStrike,
     oracoloRevealActive: state.oracoloRevealActive,
     oracoloRevealedIds: [...state.oracoloRevealedIds],
-    usedPairIndices: [...state.usedPairIndices],
     voteSession: {
       votes: { ...state.voteSession.votes },
       voteHistory: [...state.voteSession.voteHistory],
@@ -93,6 +103,50 @@ export function startGamePersistence(): void {
       console.error('Unable to save game snapshot', error)
     })
   })
+
+  useGameStore.subscribe((state, previous) => {
+    if (!seenPairsRestored || state.seenPairKeys === previous.seenPairKeys) return
+    saveSeenPairs(state.seenPairKeys)
+  })
+
+  void restoreLastGroup().catch(error => {
+    console.error('Unable to restore last group', error)
+  })
+
+  void restoreSeenPairs().catch(error => {
+    console.error('Unable to restore dealt pairs', error)
+  })
+}
+
+function saveSeenPairs(keys: string[]): void {
+  void writeStoredSeenPairs(serializeSeenPairs(keys)).catch(error => {
+    console.error('Unable to save dealt pairs', error)
+  })
+}
+
+/** Brings back the pairs dealt in earlier launches, so they are not dealt again soon. */
+async function restoreSeenPairs(): Promise<void> {
+  const stored = parseSeenPairs(await readStoredSeenPairs())
+  // A game started before the read finished keeps its pair, as the most recent one.
+  const current = useGameStore.getState().seenPairKeys
+  const merged = [...stored.filter(key => !current.includes(key)), ...current]
+  useGameStore.setState({ seenPairKeys: merged })
+  seenPairsRestored = true
+  if (current.length > 0) saveSeenPairs(merged)
+}
+
+/** Remembers who played last, so Setup can start from the same group next time. */
+export function rememberLastGroup(names: string[], config: GameConfig): void {
+  void writeStoredLastGroup(serializeLastGroup({ names, config })).catch(error => {
+    console.error('Unable to save last group', error)
+  })
+}
+
+async function restoreLastGroup(): Promise<void> {
+  const group = parseLastGroup(await readStoredLastGroup())
+  // A game restored or started meanwhile already owns the store.
+  if (!group || useGameStore.getState().playerNames.length > 0) return
+  useGameStore.setState({ playerNames: group.names, config: group.config })
 }
 
 export async function flushGamePersistence(): Promise<void> {
@@ -143,7 +197,6 @@ export async function restoreSavedGame(): Promise<boolean> {
       postRiccioStrike: persisted.postRiccioStrike,
       oracoloRevealActive: persisted.oracoloRevealActive,
       oracoloRevealedIds: [...persisted.oracoloRevealedIds],
-      usedPairIndices: [...persisted.usedPairIndices],
       voteSession: {
         votes: { ...persisted.voteSession.votes },
         voteHistory: [...persisted.voteSession.voteHistory],

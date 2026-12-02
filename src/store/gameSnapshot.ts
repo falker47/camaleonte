@@ -38,7 +38,6 @@ export interface PersistedGameState {
   postRiccioStrike: boolean
   oracoloRevealActive: boolean
   oracoloRevealedIds: string[]
-  usedPairIndices: number[]
   voteSession: VoteSession
   guessSession: GuessSession
   oracoloPendingRevealId: string | null
@@ -83,6 +82,33 @@ export function createInitialVoteSession(): VoteSession {
     pendingDrawIds: null,
     randomPickId: null,
   }
+}
+
+/** One more vote for `targetId`, remembered in order so it can be undone. */
+export function addVote(session: VoteSession, targetId: string): VoteSession {
+  return {
+    ...session,
+    votes: { ...session.votes, [targetId]: (session.votes[targetId] ?? 0) + 1 },
+    voteHistory: [...session.voteHistory, targetId],
+  }
+}
+
+/** Takes back only the last vote cast; the rest of the session stays as it is. */
+export function undoLastVote(session: VoteSession): VoteSession {
+  const lastId = session.voteHistory[session.voteHistory.length - 1]
+  if (lastId === undefined) return session
+
+  const votes = { ...session.votes }
+  const remaining = (votes[lastId] ?? 1) - 1
+  if (remaining > 0) votes[lastId] = remaining
+  else delete votes[lastId]
+
+  return { ...session, votes, voteHistory: session.voteHistory.slice(0, -1) }
+}
+
+/** A tie-break (re-vote or draw) must not be undone by going back to the round. */
+export function isTieBreakInProgress(session: VoteSession): boolean {
+  return session.tieBreakIds !== null || session.pendingDrawIds !== null || session.randomPickId !== null
 }
 
 export function createInitialGuessSession(): GuessSession {
@@ -179,6 +205,8 @@ export function migrateGameSnapshot(input: unknown): GameSnapshotV1 | null {
     config: normalizedConfig,
     manche: normalizedManche,
   }
+  // Older saves listed the dealt pairs by index: that memory now lives apart, by stable key.
+  delete normalizedState.usedPairIndices
 
   if (!isPersistedGameState(normalizedState)) return null
 
@@ -197,6 +225,65 @@ export function migrateGameSnapshot(input: unknown): GameSnapshotV1 | null {
   }
 
   return snapshot
+}
+
+/** The last group that started a game, kept apart from the active-game snapshot. */
+export interface LastGroup {
+  names: string[]
+  config: GameConfig
+}
+
+export function serializeLastGroup(group: LastGroup): string {
+  return JSON.stringify({ version: 1, names: group.names, config: group.config })
+}
+
+export function parseLastGroup(raw: string | null): LastGroup | null {
+  if (raw === null) return null
+  try {
+    const input: unknown = JSON.parse(raw)
+    if (!isRecord(input) || input.version !== 1) return null
+    if (!isStringArray(input.names) || !isGameConfig(input.config)) return null
+
+    const seen = new Set<string>()
+    const names: string[] = []
+    for (const name of input.names) {
+      const trimmed = name.trim()
+      const key = trimmed.toLowerCase()
+      if (trimmed.length === 0 || seen.has(key)) continue
+      seen.add(key)
+      names.push(trimmed)
+    }
+
+    return {
+      names,
+      config: {
+        ...input.config,
+        specialRoles: input.config.specialRoles ? { ...input.config.specialRoles } : undefined,
+      },
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Word entries already dealt on this device, by stable key (see getPairKey),
+ * oldest first. Kept apart from the game so it survives new games and launches.
+ */
+export function serializeSeenPairs(keys: readonly string[]): string {
+  return JSON.stringify({ version: 1, keys })
+}
+
+/** Missing, corrupted or foreign data means an empty memory. */
+export function parseSeenPairs(raw: string | null): string[] {
+  if (raw === null) return []
+  try {
+    const input: unknown = JSON.parse(raw)
+    if (!isRecord(input) || input.version !== 1 || !isStringArray(input.keys)) return []
+    return [...new Set(input.keys.filter(key => key.length > 0))]
+  } catch {
+    return []
+  }
 }
 
 function isPersistedGameState(value: unknown): value is PersistedGameState {
@@ -225,7 +312,6 @@ function isPersistedGameState(value: unknown): value is PersistedGameState {
   if (typeof value.postRiccioStrike !== 'boolean') return false
   if (typeof value.oracoloRevealActive !== 'boolean') return false
   if (!isPlayerIdArray(value.oracoloRevealedIds, playerIds)) return false
-  if (!Array.isArray(value.usedPairIndices) || !value.usedPairIndices.every(index => isIntegerInRange(index, 0, Number.MAX_SAFE_INTEGER))) return false
 
   if (!isVoteSession(value.voteSession, playerIds)) return false
   if (!isGuessSession(value.guessSession)) return false
@@ -258,6 +344,7 @@ function isGameConfig(value: unknown): value is GameConfig {
   if (!isIntegerInRange(value.camaleonteCount, 0, 12)) return false
   if (!isIntegerInRange(value.talpaCount, 0, 12)) return false
   if (value.duration !== 'unlimited' && value.duration !== 1 && value.duration !== 2 && value.duration !== 3) return false
+  if (value.familyMode !== undefined && typeof value.familyMode !== 'boolean') return false
 
   if (value.specialRoles !== undefined) {
     if (!isRecord(value.specialRoles)) return false

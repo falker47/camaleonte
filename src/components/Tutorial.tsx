@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import camaleontePng from '../assets/camaleonte.png'
+// The Home logo's chameleon without the lettering, so the rules match the brand.
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import ScoreReference from './ScoreReference'
+import { useDialog } from '../hooks/useDialog'
 
 const STEPS: { emoji?: string; image?: string; title: string; text: string }[] = [
   { emoji: '🎭', title: 'I tre ruoli', text: 'I ruoli sono Civili, Talpa e Camaleonte. I Civili ricevono una parola, la Talpa una simile ma diversa, e il Camaleonte non riceve nulla! Con 3 o 4 giocatori il setup propone solo la Talpa, con 5 solo il Camaleonte, da 6 in su entrambi.' },
   { emoji: '🔤', title: 'Le parole', text: 'Civili e Talpa ricevono parole della stessa categoria (es. Pizza e Focaccia), ma non sanno quale delle due hanno. Il Camaleonte deve bluffare senza parola.' },
-  { emoji: '💬', title: 'Dai un indizio', text: 'A turno, ognuno dice una parola o frase breve per descrivere la propria parola. Attenti a non rivelare troppo... e a non tradirvi!' },
+  { emoji: '💬', title: 'Dai un indizio', text: 'Il gioco indica chi inizia, poi a turno ognuno dice una parola o frase breve per descrivere la propria parola. Attenti a non rivelare troppo... e a non tradirvi!' },
   { emoji: '🗳️', title: 'Votate', text: 'Dopo il giro di indizi, votate chi eliminare. In caso di parità si rivota o si procede con eliminazione casuale.' },
   { emoji: '🎯', title: 'Obiettivi', text: 'I Civili devono eliminare tutti gli impostori. La Talpa e il Camaleonte vincono se sopravvivono abbastanza a lungo \u2014 più siete, più turni dovranno resistere!' },
-  { image: camaleontePng, title: 'L\'ultima chance', text: 'Se il Camaleonte viene eliminato, può tentare di indovinare la parola dei Civili. Se ci riesce, vince comunque!' },
-  { emoji: '⭐', title: 'Ruoli Speciali', text: 'Nel setup puoi attivare ruoli speciali pensati per giocatori già rodati che vogliono aggiungere un tocco di pepe in più alle loro partite!' },
+  { image: camaleonteMascotte, title: 'L\'ultima chance', text: 'Se il Camaleonte viene eliminato, può tentare di indovinare la parola dei Civili. Se ci riesce, vince comunque!' },
+  { emoji: '⭐', title: 'Ruoli speciali', text: 'Nel setup puoi attivare ruoli speciali pensati per giocatori già rodati che vogliono aggiungere un tocco di pepe in più alle loro partite!' },
   { emoji: '🏆', title: 'Punteggi', text: 'Ogni round assegna punti in base al ruolo e all\'esito della partita. I Civili guadagnano eliminando gli impostori, il Camaleonte e la Talpa puntano a sopravvivere o a sfruttare le loro abilità speciali. I punti variano in base al numero di giocatori.' },
 ]
 
@@ -32,6 +34,8 @@ const slideVariants = {
 }
 
 export default function Tutorial({ onClose }: { onClose: () => void }) {
+  const { ref } = useDialog(true, onClose)
+
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(0)
   const [showScoreRef, setShowScoreRef] = useState(false)
@@ -50,7 +54,12 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
       exit={{ opacity: 0 }}
     >
       <motion.div
-        className="relative glass-strong rounded-3xl w-full max-w-xs flex flex-col overflow-hidden"
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Come si gioca"
+        tabIndex={-1}
+        className="relative glass-strong rounded-3xl w-full max-w-xs flex flex-col overflow-hidden focus:outline-none"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
@@ -94,7 +103,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
               className="flex flex-col items-center text-center gap-3 w-full"
             >
               {STEPS[step].image
-                ? <img src={STEPS[step].image} alt={STEPS[step].title} className="w-16 h-16 object-contain" />
+                ? <img src={STEPS[step].image} alt="" width={357} height={270} className="h-20 w-auto" />
                 : <div className="text-6xl">{STEPS[step].emoji}</div>
               }
               <h3 className="text-white font-bold text-lg">{STEPS[step].title}</h3>
@@ -119,7 +128,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
               onClick={() => go(i)}
               className={`w-2 h-2 rounded-full transition-all ${i === step ? 'bg-teal-400 w-4' : 'bg-slate-600'
                 }`}
-              aria-label={`Step ${i + 1}`}
+              aria-label={`Passo ${i + 1}`}
             />
           ))}
         </div>

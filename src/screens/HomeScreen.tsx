@@ -28,6 +28,7 @@ export default function HomeScreen() {
   const [savedGame, setSavedGame] = useState<SavedGameSummary | null>(null)
   const [resumingSavedGame, setResumingSavedGame] = useState(false)
   const [showDiscardSaved, setShowDiscardSaved] = useState(false)
+  const [showReplaceSaved, setShowReplaceSaved] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -102,8 +103,7 @@ export default function HomeScreen() {
 
         {/* Tagline */}
         <motion.p
-          className="home-tagline text-teal-100 tracking-[2px] text-base z-10 mt-2"
-          style={{ fontFamily: "'Permanent Marker', cursive" }}
+          className="home-tagline font-marker text-teal-100 tracking-[2px] text-base z-10 mt-2"
         >
           Chi si mimetizza fra voi?
         </motion.p>
@@ -123,12 +123,12 @@ export default function HomeScreen() {
           <div className="w-px bg-white/10 self-stretch" />
           <div className="text-center">
             <div className="text-xl font-extrabold text-white">5-15</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Minuti</div>
+            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Min a manche</div>
           </div>
           <div className="w-px bg-white/10 self-stretch" />
           <div className="text-center">
             <div className="text-xl font-extrabold text-white">1</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Device</div>
+            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Telefono</div>
           </div>
         </motion.div>
 
@@ -195,7 +195,7 @@ export default function HomeScreen() {
         )}
 
         <motion.button
-          onClick={() => goTo('setup')}
+          onClick={() => (savedGame ? setShowReplaceSaved(true) : goTo('setup'))}
           className={`z-10 ${savedGame ? 'mt-3 w-full max-w-sm py-3.5 px-10 text-base' : 'mt-7 py-4 px-14 text-lg'} rounded-2xl font-bold transition-colors text-white`}
           style={savedGame ? {
             background: 'rgba(255,255,255,0.06)',
@@ -207,7 +207,7 @@ export default function HomeScreen() {
           }}
           {...springTap}
         >
-          {savedGame ? 'Nuova partita' : 'Gioca Ora'}
+          {savedGame ? 'Nuova partita' : 'Gioca ora'}
         </motion.button>
 
         {/* Secondary buttons */}
@@ -226,7 +226,7 @@ export default function HomeScreen() {
               className="glass-button-secondary py-2.5 px-5 rounded-xl text-sm transition-colors"
               {...springTap}
             >
-              Installa App
+              Installa l'app
             </motion.button>
           )}
         </motion.div>
@@ -258,7 +258,7 @@ export default function HomeScreen() {
             onClick={() => setShowPrivacy(true)}
             className="hover:text-slate-300 transition-colors tracking-wide"
           >
-            Privacy Policy
+            Privacy
           </button>
         </div>
       </motion.div>
@@ -286,6 +286,15 @@ export default function HomeScreen() {
         confirmLabel="Abbandona"
         onConfirm={() => { void handleDiscardSavedGame() }}
         onCancel={() => setShowDiscardSaved(false)}
+      />
+      <ConfirmDialog
+        open={showReplaceSaved}
+        title="Iniziare una nuova partita?"
+        description="Quando la avvierai, la partita salvata verrà sostituita."
+        confirmLabel="Nuova partita"
+        variant="warning"
+        onConfirm={() => { setShowReplaceSaved(false); goTo('setup') }}
+        onCancel={() => setShowReplaceSaved(false)}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useMemo } from 'react'
 import { MAX_PARTICLES } from '../constants/gameConfig'
 
@@ -38,6 +38,10 @@ export default function Particles({ count = 20, colors, origin = 'center', style
     }))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count, colors.join(','), origin, style])
+  const reduceMotion = useReducedMotion()
+
+  // Decorative only: skipped when the device asks for reduced motion.
+  if (reduceMotion) return null
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-50">

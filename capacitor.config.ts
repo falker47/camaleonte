@@ -19,6 +19,10 @@ const config: CapacitorConfig = {
       showSpinner: false,
     },
     StatusBar: {
+      // Below Android 15 keep the WebView under the status bar natively, so the
+      // layout never depends on env(safe-area-inset-*) there. Android 15+ is
+      // always edge-to-edge and is handled by the safe-area CSS variables.
+      overlaysWebView: false,
       style: 'DARK',
       backgroundColor: '#0f0a1e',
     },

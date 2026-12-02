@@ -63,7 +63,12 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: max(24px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+        /* Android WebViews may report env() as 0: Capacitor also injects --safe-area-inset-*. */
+        padding:
+          max(24px, var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))
+          max(20px, var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))
+          max(28px, var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))
+          max(20px, var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px));
       }
       .launch-brand {
         display: block;
@@ -126,7 +131,7 @@
       #app-launch[data-failed] .launch-track { display: none; }
       .launch-noscript {
         position: fixed;
-        inset: auto 24px max(24px, env(safe-area-inset-bottom, 0px));
+        inset: auto 24px max(24px, var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
         z-index: 1001;
         color: #fff;
         font: 14px/1.5 system-ui, sans-serif;

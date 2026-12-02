@@ -44,7 +44,7 @@ export function assignRoles(
     }
   }
 
-  if (config.specialRoles?.eterno) {
+  if (config.specialRoles?.eterno && names.length >= 4) {
     const eligible = result
       .map((p, i) => ({ p, i }))
       .filter(({ p }) => !p.specialRole)

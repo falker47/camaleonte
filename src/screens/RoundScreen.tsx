@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
+import { addVote, undoLastVote } from '../store/gameSnapshot'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { springTap } from '../constants/animations'
 import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
@@ -8,8 +9,10 @@ import { getSurvivalThreshold } from '../utils/winCondition'
 import { formatMancheProgress } from '../utils/gameDuration'
 import { vibrate } from '../utils/vibrate'
 import LastChanceOverlay from '../components/LastChanceOverlay'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import DiscussionTimer from '../components/DiscussionTimer'
+import { VoteCorrections } from '../components/VoteGrid'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
 export default function RoundScreen() {
   const players = useGameStore(s => s.players)
@@ -23,6 +26,8 @@ export default function RoundScreen() {
   const oracoloRevealedIds = useGameStore(s => s.oracoloRevealedIds)
 
   const active = players.filter(p => !p.eliminated)
+  // Clues follow the deal order: the first player still in game always starts.
+  const starter = active[0]
   const eliminated = players.filter(p => p.eliminated)
   const eliminatedEterno = players.find(p => p.eliminated && p.specialRole === 'eterno')
   const voterCount = active.length + (eliminatedEterno ? 1 : 0)
@@ -42,11 +47,7 @@ export default function RoundScreen() {
   const handleVote = (targetId: string) => {
     if (votersLeft <= 0) return
     vibrate()
-    setVoteSession(session => ({
-      ...session,
-      votes: { ...session.votes, [targetId]: (session.votes[targetId] ?? 0) + 1 },
-      voteHistory: [...session.voteHistory, targetId],
-    }))
+    setVoteSession(session => addVote(session, targetId))
   }
 
   const resolveVotes = () => {
@@ -80,9 +81,18 @@ export default function RoundScreen() {
       </AnimatePresence>
 
       <div>
-        <p className="text-teal-400/80 text-xs font-semibold mb-1">{formatMancheProgress(manche, players.length, config.duration)}</p>
-        <h2 className="text-2xl font-black text-white">Turno {turno}</h2>
-        <p className="text-slate-400 text-sm">Ogni giocatore dà un indizio</p>
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-teal-400/80 text-xs font-semibold mb-1">{formatMancheProgress(manche, players.length, config.duration)}</p>
+            <h2 className="text-2xl font-black text-white">Turno {turno}</h2>
+          </div>
+          <DiscussionTimer />
+        </div>
+        {starter && (
+          <p className="mt-1 text-sm text-slate-400">
+            Inizia <span className="font-bold text-white">{starter.name}</span>, poi un indizio a testa seguendo i numeri
+          </p>
+        )}
       </div>
 
       {turno === 1 && players.some(p => p.specialRole === 'romeo' || p.specialRole === 'giulietta') && (
@@ -127,25 +137,25 @@ export default function RoundScreen() {
       <div className="flex gap-2">
         <div className="glass rounded-xl px-3 py-2 text-center flex-1">
           <p className="text-indigo-400 font-bold text-lg">{civili}</p>
-          <p className="text-slate-500 text-xs">civili</p>
+          <p className="text-slate-400 text-xs">civili</p>
         </div>
         {camaleonti > 0 && (
           <div className="glass rounded-xl px-3 py-2 text-center flex-1">
             <p className="text-teal-400 font-bold text-lg">{camaleonti}</p>
-            <p className="text-slate-500 text-xs">camaleont{camaleonti === 1 ? 'e' : 'i'}</p>
+            <p className="text-slate-400 text-xs">camaleont{camaleonti === 1 ? 'e' : 'i'}</p>
           </div>
         )}
         {talpe > 0 && (
           <div className="glass rounded-xl px-3 py-2 text-center flex-1">
             <p className="text-orange-500 font-bold text-lg">{talpe}</p>
-            <p className="text-slate-500 text-xs">talp{talpe === 1 ? 'a' : 'e'}</p>
+            <p className="text-slate-400 text-xs">talp{talpe === 1 ? 'a' : 'e'}</p>
           </div>
         )}
       </div>
 
       {/* Active players — the first vote now happens directly here. */}
       <div>
-        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
           Giocatori in gioco
         </p>
         <div className="mt-3 mb-3 flex flex-wrap items-center justify-center gap-2.5">
@@ -156,16 +166,11 @@ export default function RoundScreen() {
           }`}>
             {totalVotesCast} / {voterCount} voti
           </span>
-          {voteHistory.length > 0 && (
-            <button
-              onClick={() => setVoteSession({ votes: {}, voteHistory: [] })}
-              aria-label="Azzera votazione corrente"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/10"
-            >
-              <span aria-hidden="true">↶</span>
-              Azzera
-            </button>
-          )}
+          <VoteCorrections
+            hasVotes={voteHistory.length > 0}
+            onUndo={() => setVoteSession(undoLastVote)}
+            onReset={() => setVoteSession({ votes: {}, voteHistory: [] })}
+          />
         </div>
         <div className="grid grid-cols-2 gap-2">
           {active.map((player) => {
@@ -185,9 +190,9 @@ export default function RoundScreen() {
                 {isRevealed ? (
                   <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${ROLE_AVATAR_BG[player.role]} flex items-center justify-center shrink-0`}>
                     {player.role === 'camaleonte' ? (
-                      <img src={camaleontePng} alt="" className="w-5 h-5" />
+                      <img src={camaleonteAvatar} alt="" className="h-full w-full rounded-full" />
                     ) : player.role === 'talpa' ? (
-                      <img src={talpaPng} alt="" className="w-5 h-5" />
+                      <img src={talpaAvatar} alt="" className="h-full w-full rounded-full" />
                     ) : (
                       <span className="text-sm">😇</span>
                     )}
@@ -212,18 +217,18 @@ export default function RoundScreen() {
       {/* Eliminated */}
       {eliminated.length > 0 && (
         <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-wrap">
-          <span className="text-slate-500 text-xs font-semibold uppercase tracking-wide">
+          <span className="text-slate-400 text-xs font-semibold uppercase tracking-wide">
             Eliminati ({eliminated.length})
           </span>
           <span className="text-slate-600">·</span>
           {eliminated.map((player, i) => (
             <span key={player.id} className={`flex items-center gap-1 text-sm ${
-              player.specialRole === 'eterno' ? 'text-cyan-400' : 'text-slate-500'
+              player.specialRole === 'eterno' ? 'text-cyan-400' : 'text-slate-400'
             }`}>
               {player.specialRole !== 'eterno' && <span className="text-xs">✕</span>}
               {player.specialRole === 'eterno' && <span className="text-xs">🎐</span>}
               <span className={player.specialRole === 'eterno' ? '' : 'line-through'}>{player.name}</span>
-              {player.specialRole === 'eterno' && <span className="text-[10px] text-cyan-400/70">vota ancora</span>}
+              {player.specialRole === 'eterno' && <span className="text-[11px] text-cyan-400/70">vota ancora</span>}
               {i < eliminated.length - 1 && <span className="text-slate-700">,</span>}
             </span>
           ))}

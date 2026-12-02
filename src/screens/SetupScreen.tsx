@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
-import type { GameDuration } from '../store/types'
+import { rememberLastGroup } from '../store/gamePersistence'
+import type { GameConfig, GameDuration } from '../store/types'
 import BackButton from '../components/BackButton'
 import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
 import { springTap } from '../constants/animations'
-import { MAX_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, SUGGESTED_ROLES } from '../constants/gameConfig'
+import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES } from '../constants/gameConfig'
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
+import { wordPairs } from '../data/wordPairs'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
   { value: 1, valueLabel: '1', unitLabel: 'giro' },
@@ -15,7 +17,31 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
   { value: 'unlimited', valueLabel: '∞', unitLabel: 'senza limite' },
 ]
 
+const FAMILY_EXCLUDED_COUNT = wordPairs.filter(pair => pair.notForFamily === true).length
+
 interface Slot { id: number; name: string }
+
+/**
+ * Setup reopens on the group that played last (same session or a previous one):
+ * names, roles, special roles, duration and Family mode. Choices that differ from the
+ * suggestions stay marked as manual, so the auto-suggest effects keep them.
+ */
+function getInitialSetup(playerNames: string[], config: GameConfig) {
+  const names = playerNames
+    .map(name => name.trim().slice(0, MAX_PLAYER_NAME_LENGTH))
+    .filter(name => name.length > 0)
+    .slice(0, MAX_PLAYERS)
+  const hasGroup = names.length >= MIN_PLAYERS
+  const suggestion = SUGGESTED_ROLES[names.length]
+
+  return {
+    slots: (hasGroup ? names : ['', '', '']).map((name, id) => ({ id, name })),
+    rolesManualOverride: hasGroup && suggestion != null
+      && (config.camaleonteCount !== suggestion[0] || config.talpaCount !== suggestion[1]),
+    durationManualOverride: hasGroup && config.duration !== getSuggestedGameDuration(names.length),
+    specialRoles: hasGroup ? config.specialRoles ?? {} : {},
+  }
+}
 
 export default function SetupScreen() {
   const config = useGameStore(s => s.config)
@@ -24,26 +50,32 @@ export default function SetupScreen() {
   const startGame = useGameStore(s => s.startGame)
   const goTo = useGameStore(s => s.goTo)
 
-  const nextSlotId = useRef(3)
-  const [slots, setSlots] = useState<Slot[]>([{ id: 0, name: '' }, { id: 1, name: '' }, { id: 2, name: '' }])
+  const [initial] = useState(() => {
+    const { playerNames, config: storedConfig } = useGameStore.getState()
+    return getInitialSetup(playerNames, storedConfig)
+  })
+  const nextSlotId = useRef(initial.slots.length)
+  const [slots, setSlots] = useState<Slot[]>(initial.slots)
   const [camaleonteCount, setCamaleonteCount] = useState(config.camaleonteCount)
   const [talpaCount, setTalpaCount] = useState(config.talpaCount)
-  const [rolesManualOverride, setRolesManualOverride] = useState(false)
+  const [rolesManualOverride, setRolesManualOverride] = useState(initial.rolesManualOverride)
   const [duration, setDuration] = useState<GameDuration>(config.duration)
-  const [durationManualOverride, setDurationManualOverride] = useState(false)
+  const [durationManualOverride, setDurationManualOverride] = useState(initial.durationManualOverride)
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const pendingFocus = useRef<number | null>(null)
   const ctaInputRef = useRef<HTMLInputElement | null>(null)
   const [ctaValue, setCtaValue] = useState('')
   const [ctaError, setCtaError] = useState('')
-  const [buffoneEnabled, setBuffoneEnabled] = useState(false)
-  const [eternoEnabled, setEternoEnabled] = useState(false)
-  const [duellantiEnabled, setDuellantiEnabled] = useState(false)
-  const [romeoGiuliettaEnabled, setRomeoGiuliettaEnabled] = useState(false)
-  const [riccioEnabled, setRiccioEnabled] = useState(false)
-  const [oracoloEnabled, setOracoloEnabled] = useState(false)
+  const [buffoneEnabled, setBuffoneEnabled] = useState(initial.specialRoles.buffone === true)
+  const [eternoEnabled, setEternoEnabled] = useState(initial.specialRoles.eterno === true)
+  const [duellantiEnabled, setDuellantiEnabled] = useState(initial.specialRoles.duellanti === true)
+  const [romeoGiuliettaEnabled, setRomeoGiuliettaEnabled] = useState(initial.specialRoles.romeoGiulietta === true)
+  const [riccioEnabled, setRiccioEnabled] = useState(initial.specialRoles.riccio === true)
+  const [oracoloEnabled, setOracoloEnabled] = useState(initial.specialRoles.oracolo === true)
   const [showSpecialRoles, setShowSpecialRoles] = useState(false)
+  // A household choice rather than a group one: kept even when the names change.
+  const [familyMode, setFamilyMode] = useState(config.familyMode === true)
 
   // Auto-focus new field after adding
   useEffect(() => {
@@ -92,6 +124,11 @@ export default function SetupScreen() {
     if (validNames.length < 5) setRomeoGiuliettaEnabled(false)
   }, [validNames.length])
 
+  // Auto-disable Eterno if not enough players: with 3 there is a single elimination.
+  useEffect(() => {
+    if (validNames.length < 4) setEternoEnabled(false)
+  }, [validNames.length])
+
   // Auto-disable Duellanti if not enough players
   useEffect(() => {
     if (validNames.length < 4) setDuellantiEnabled(false)
@@ -110,7 +147,7 @@ export default function SetupScreen() {
   const specialRoleSlotsUsed = useMemo(() => {
     let slots = 0
     if (buffoneEnabled && validNames.length >= 5) slots += 1
-    if (eternoEnabled) slots += 1
+    if (eternoEnabled && validNames.length >= 4) slots += 1
     if (duellantiEnabled && validNames.length >= 4) slots += 2
     if (romeoGiuliettaEnabled && validNames.length >= 5) slots += 2
     if (riccioEnabled && validNames.length >= 5) slots += 1
@@ -260,8 +297,10 @@ export default function SetupScreen() {
 
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
+    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, familyMode }
     setPlayerNames(filtered)
-    setConfig({ camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 } })
+    setConfig(nextConfig)
+    rememberLastGroup(filtered, nextConfig)
     startGame()
   }
 
@@ -269,7 +308,7 @@ export default function SetupScreen() {
     <div className="flex flex-col flex-1 min-h-0 px-4 py-4 gap-4 overflow-y-auto">
       <div className="flex items-center gap-3">
         <BackButton onClick={() => goTo('home')} />
-        <h2 className="text-xl font-bold text-white">Nuova Partita</h2>
+        <h2 className="text-xl font-bold text-white">Nuova partita</h2>
       </div>
 
       {/* CTA Input */}
@@ -284,10 +323,11 @@ export default function SetupScreen() {
             onKeyDown={handleCtaKeyDown}
             enterKeyHint="send"
             placeholder="Aggiungi giocatore..."
+            aria-label="Aggiungi giocatore"
             disabled={slots.length >= MAX_PLAYERS}
             className="w-full rounded-2xl pl-10 pr-12 py-3 text-base bg-teal-500/8 border-2 border-teal-400/45 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/70 focus:shadow-[0_0_30px_rgba(20,184,166,0.12)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             style={{ userSelect: 'text', touchAction: 'auto' }}
-            maxLength={20}
+            maxLength={MAX_PLAYER_NAME_LENGTH}
           />
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 text-[10px] border border-white/10 rounded px-1.5 py-0.5 font-mono pointer-events-none">⏎</span>
         </div>
@@ -319,8 +359,8 @@ export default function SetupScreen() {
                   {slots.length > 3 && (
                     <button
                       onClick={() => removePlayer(i)}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-rose-400 text-xs z-10 w-4 h-4 flex items-center justify-center"
-                      aria-label="Rimuovi"
+                      className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-400 text-sm z-10 w-9 h-9 flex items-center justify-center rounded-lg"
+                      aria-label={`Rimuovi ${slot.name.trim() || `giocatore ${i + 1}`}`}
                     >
                       ✕
                     </button>
@@ -332,17 +372,18 @@ export default function SetupScreen() {
                     onChange={e => updateName(i, e.target.value)}
                     onKeyDown={e => handleKeyDown(i, e)}
                     placeholder={`Gioc. ${i + 1}`}
+                    aria-label={`Nome giocatore ${i + 1}`}
                     aria-invalid={duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0)}
-                    className={`w-full glass-input rounded-lg pl-6 pr-2.5 py-2 text-sm ${duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0) ? 'border-rose-500/60' : ''}`}
+                    className={`w-full glass-input rounded-lg pl-6 ${slots.length > 3 ? 'pr-8' : 'pr-2.5'} py-2 text-sm ${duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0) ? 'border-rose-500/60' : ''}`}
                     style={{ userSelect: 'text', touchAction: 'auto' }}
-                    maxLength={20}
+                    maxLength={MAX_PLAYER_NAME_LENGTH}
                   />
                 </div>
                 {duplicateIndices.has(i) && (
-                  <p className="text-rose-400 text-[10px] mt-0.5 ml-1">Duplicato</p>
+                  <p className="text-rose-400 text-[11px] mt-0.5 ml-1">Duplicato</p>
                 )}
                 {showEmptySlotErrors && slot.name.trim().length === 0 && (
-                  <p className="text-rose-400 text-[10px] mt-0.5 ml-1">Nome mancante</p>
+                  <p className="text-rose-400 text-[11px] mt-0.5 ml-1">Nome mancante</p>
                 )}
               </motion.div>
             ))}
@@ -369,18 +410,18 @@ export default function SetupScreen() {
                 className={`relative min-w-0 flex-1 rounded-xl py-2.5 px-1 flex flex-col items-center justify-center transition-colors ${
                   selected
                     ? 'bg-teal-500/18 text-white border border-teal-400/35 shadow-[0_4px_18px_rgba(20,184,166,0.12)]'
-                    : 'text-slate-500 border border-transparent hover:bg-white/[0.04] hover:text-slate-300'
+                    : 'text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-300'
                 }`}
                 {...springTap}
               >
                 <span className={`font-black leading-none ${option.value === 'unlimited' ? 'text-2xl' : 'text-lg'}`}>
                   {option.valueLabel}
                 </span>
-                <span className="text-[9px] leading-none mt-1 whitespace-nowrap">
+                <span className="text-[11px] leading-none mt-1 whitespace-nowrap">
                   {option.unitLabel}
                 </span>
                 {recommended && (
-                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)] backdrop-blur-sm">
+                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)] backdrop-blur-sm">
                     Consigliato
                   </span>
                 )}
@@ -441,7 +482,7 @@ export default function SetupScreen() {
         )}
         {showEmptySlotErrors && (
           <p className="text-rose-400 text-xs mt-2">
-            {emptySlotCount === 1 ? 'Completa o rimuovi lo slot vuoto' : 'Completa o rimuovi gli slot vuoti'}
+            {emptySlotCount === 1 ? 'Completa o rimuovi il nome mancante' : 'Completa o rimuovi i nomi mancanti'}
           </p>
         )}
 
@@ -476,18 +517,18 @@ export default function SetupScreen() {
             <div className="flex items-center gap-3">
               <span className="text-lg">⭐</span>
               <div className="text-left">
-                <p className="text-white text-sm font-semibold">Ruoli Speciali</p>
+                <p className="text-white text-sm font-semibold">Ruoli speciali</p>
                 {(() => {
-                  const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
+                  const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled && validNames.length >= 4, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
                   return active > 0
                     ? <p className="text-teal-400 text-xs">{active} attiv{active === 1 ? 'o' : 'i'}</p>
-                    : <p className="text-slate-500 text-xs">Nessuno attivo</p>
+                    : <p className="text-slate-400 text-xs">Nessuno attivo</p>
                 })()}
               </div>
             </div>
             <span className="text-slate-500 text-sm">›</span>
           </motion.button>
-          {(oracoloEnabled && validNames.length >= 4 || riccioEnabled && validNames.length >= 5 || duellantiEnabled || buffoneEnabled && validNames.length >= 5 || eternoEnabled || romeoGiuliettaEnabled && validNames.length >= 5) && (
+          {(oracoloEnabled && validNames.length >= 4 || riccioEnabled && validNames.length >= 5 || duellantiEnabled || buffoneEnabled && validNames.length >= 5 || eternoEnabled && validNames.length >= 4 || romeoGiuliettaEnabled && validNames.length >= 5) && (
             <div className="flex flex-wrap gap-1.5 px-4 pb-3">
               {oracoloEnabled && validNames.length >= 4 && (
                 <span className="inline-block rounded-full bg-purple-900/20 border border-purple-700/30 text-purple-400 text-xs font-bold px-2.5 py-0.5">
@@ -509,19 +550,47 @@ export default function SetupScreen() {
                   🃏 Buffone
                 </span>
               )}
-              {eternoEnabled && (
+              {eternoEnabled && validNames.length >= 4 && (
                 <span className="inline-block rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-400 text-xs font-bold px-2.5 py-0.5">
                   🎐 L'Eterno
                 </span>
               )}
               {romeoGiuliettaEnabled && validNames.length >= 5 && (
                 <span className="inline-block rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-300 text-xs font-bold px-2.5 py-0.5">
-                  💕 R&G
+                  💕 Romeo e Giulietta
                 </span>
               )}
             </div>
           )}
         </div>
+
+        {/* Family mode: leaves out the word sets not suited to children. */}
+        <motion.button
+          type="button"
+          role="switch"
+          aria-checked={familyMode}
+          onClick={() => setFamilyMode(on => !on)}
+          className="glass rounded-2xl mt-3 w-full px-4 py-3 flex items-center justify-between gap-3"
+          {...springTap}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-lg" aria-hidden="true">👪</span>
+            <div className="text-left">
+              <p className="text-white text-sm font-semibold">Modalità Famiglia</p>
+              {familyMode
+                ? <p className="text-teal-400 text-xs">Attiva · {FAMILY_EXCLUDED_COUNT} voci escluse</p>
+                : <p className="text-slate-400 text-xs">Per giocare con i bambini</p>}
+            </div>
+          </div>
+          <div aria-hidden="true" className={`flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${familyMode ? 'bg-teal-500' : 'bg-slate-400/25'}`}>
+            <motion.div
+              className="h-5 w-5 rounded-full bg-white shadow-md"
+              initial={false}
+              animate={{ x: familyMode ? 22 : 3 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            />
+          </div>
+        </motion.button>
       </div>
 
       <motion.button
@@ -536,7 +605,7 @@ export default function SetupScreen() {
         whileTap={canStart ? springTap.whileTap : {}}
         transition={springTap.transition}
       >
-        Inizia Partita
+        Inizia partita
       </motion.button>
 
       <AnimatePresence>
@@ -547,7 +616,7 @@ export default function SetupScreen() {
                 id: 'oracolo',
                 label: 'L\'Oracolo',
                 emoji: '🔮',
-                description: 'Se eliminato, svela il ruolo di un giocatore a sua scelta.',
+                description: 'Se eliminato, svela il ruolo di un giocatore a scelta.',
                 bgBase: 'bg-purple-900/10',
                 bgActive: 'bg-purple-900/25',
                 borderBase: 'border-purple-700/20',
@@ -561,7 +630,7 @@ export default function SetupScreen() {
                 id: 'riccio',
                 label: 'Il Riccio',
                 emoji: '🦔',
-                description: 'Se eliminato, trascina un altro giocatore con sé.',
+                description: 'Se eliminato, trascina con sé un altro giocatore.',
                 bgBase: 'bg-yellow-500/10',
                 bgActive: 'bg-yellow-500/25',
                 borderBase: 'border-yellow-400/20',
@@ -575,7 +644,7 @@ export default function SetupScreen() {
                 id: 'duellanti',
                 label: 'I Duellanti',
                 emoji: '⚔️',
-                description: 'Due nemici: chi viene eliminato per primo cede 1 punto all\'altro.',
+                description: 'Due nemici: il primo eliminato cede 1 punto all\'altro.',
                 bgBase: 'bg-blue-900/10',
                 bgActive: 'bg-blue-900/25',
                 borderBase: 'border-blue-700/20',
@@ -589,7 +658,7 @@ export default function SetupScreen() {
                 id: 'buffone',
                 label: 'Il Buffone',
                 emoji: '🃏',
-                description: 'Un civile che guadagna 2 punti bonus se si fa eliminare al primo turno.',
+                description: 'Civile: +2 punti se si fa eliminare al primo turno.',
                 bgBase: 'bg-red-500/10',
                 bgActive: 'bg-red-500/25',
                 borderBase: 'border-red-400/20',
@@ -603,14 +672,14 @@ export default function SetupScreen() {
                 id: 'eterno',
                 label: 'L\'Eterno',
                 emoji: '🎐',
-                description: 'Vota anche se viene eliminato; in parità decide chi eliminare.',
+                description: 'Vota anche da eliminato; in parità decide chi esce.',
                 bgBase: 'bg-cyan-500/10',
                 bgActive: 'bg-cyan-500/25',
                 borderBase: 'border-cyan-400/20',
                 borderActive: 'border-cyan-400/50',
                 toggleColor: 'bg-cyan-500',
                 enabled: eternoEnabled,
-                minPlayers: 3,
+                minPlayers: 4,
                 slotCost: 1,
               },
               {
@@ -673,23 +742,25 @@ function RoleCounter({ label, description, value, min, max, color, onChange }: R
         <div className={`w-3 h-3 rounded-full ${dotColor}`} />
         <div>
           <p className="text-white text-sm font-semibold">{label}</p>
-          <p className="text-slate-500 text-xs whitespace-pre-line">{description}</p>
+          <p className="text-slate-400 text-xs whitespace-pre-line">{description}</p>
         </div>
       </div>
       <div className="flex items-center gap-3">
         <button
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
+          aria-label={`${label}: uno in meno`}
           className={`w-9 h-9 rounded-full border border-white/10 font-bold flex items-center justify-center transition-colors ${
             value <= min ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
           }`}
         >
           −
         </button>
-        <span className="text-white font-bold w-4 text-center">{value}</span>
+        <span className="text-white font-bold w-4 text-center" aria-live="polite">{value}</span>
         <button
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
+          aria-label={`${label}: uno in più`}
           className={`w-9 h-9 rounded-full border border-white/10 font-bold flex items-center justify-center transition-colors ${
             value >= max ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
           }`}

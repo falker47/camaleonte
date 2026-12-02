@@ -1,9 +1,9 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import type { Player } from '../store/types'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
-import talpaPng from '../assets/talpa.png'
-import camaleontePng from '../assets/camaleonte.png'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
 interface Props {
   players: Player[]
@@ -15,6 +15,7 @@ interface Props {
 }
 
 export default function VoteGrid({ players, votes, voterCount, onVote, disabled, revealedIds = [] }: Props) {
+  const reduceMotion = useReducedMotion()
   const maxVotes = Math.max(0, ...Object.values(votes))
 
   return (
@@ -41,14 +42,14 @@ export default function VoteGrid({ players, votes, voterCount, onVote, disabled,
               ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
             `}
             whileTap={disabled ? {} : { scale: 0.95 }}
-            animate={isLeading ? {
+            animate={isLeading && !reduceMotion ? {
               boxShadow: [
                 '0 0 16px rgba(244,63,94,0.2)',
                 '0 0 24px rgba(244,63,94,0.4)',
                 '0 0 16px rgba(244,63,94,0.2)',
               ],
             } : {}}
-            transition={isLeading ? { duration: 1.5, repeat: Infinity } : { type: 'spring', stiffness: 400, damping: 25 }}
+            transition={isLeading && !reduceMotion ? { duration: 1.5, repeat: Infinity } : { type: 'spring', stiffness: 400, damping: 25 }}
           >
             {/* Vote fill bar — from bottom */}
             {voteCount > 0 && (
@@ -74,9 +75,9 @@ export default function VoteGrid({ players, votes, voterCount, onVote, disabled,
             {isRevealed ? (
               <div className={`relative w-10 h-10 rounded-full bg-gradient-to-br ${ROLE_AVATAR_BG[player.role]} flex items-center justify-center shrink-0 shadow-md`}>
                 {player.role === 'camaleonte' ? (
-                  <img src={camaleontePng} alt="" className="w-6 h-6" />
+                  <img src={camaleonteAvatar} alt="" className="h-full w-full rounded-full" />
                 ) : player.role === 'talpa' ? (
-                  <img src={talpaPng} alt="" className="w-6 h-6" />
+                  <img src={talpaAvatar} alt="" className="h-full w-full rounded-full" />
                 ) : (
                   <span className="text-lg">😇</span>
                 )}
@@ -110,5 +111,38 @@ export default function VoteGrid({ players, votes, voterCount, onVote, disabled,
         )
       })}
     </div>
+  )
+}
+
+interface CorrectionsProps {
+  hasVotes: boolean
+  onUndo: () => void
+  onReset: () => void
+}
+
+/** Fixes a wrong tap: "Annulla" takes back the last vote, "Azzera" all of them. */
+export function VoteCorrections({ hasVotes, onUndo, onReset }: CorrectionsProps) {
+  if (!hasVotes) return null
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onUndo}
+        aria-label="Annulla l'ultimo voto"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-4 py-2 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-300/10"
+      >
+        <span aria-hidden="true">↶</span>
+        Annulla
+      </button>
+      <button
+        type="button"
+        onClick={onReset}
+        aria-label="Azzera tutti i voti"
+        className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.035] px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06]"
+      >
+        Azzera
+      </button>
+    </>
   )
 }

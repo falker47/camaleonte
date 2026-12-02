@@ -1,93 +1,25 @@
-/** Decorative SVG elements for the HomeScreen: bunting garlands + tropical foliage */
+/** Brand decorations: the festoon of flags used on in-game surfaces + Home foliage */
 
-/* ── Bunting garlands ─────────────────────────────────────────────── */
+/* ── Festoon ──────────────────────────────────────────────────────── */
 
-const flagColors = [
-  '#4ade80', // green
-  '#a78bfa', // violet
-  '#fbbf24', // amber
-  '#22d3ee', // cyan
-  '#f472b6', // pink
-  '#4ade80',
-  '#a78bfa',
-  '#fbbf24',
-  '#22d3ee',
-  '#f472b6',
-]
+/** Flag colours of the brand festoon, also used for celebration particles. */
+export const BUNTING_COLORS = ['#4ade80', '#fbbf24', '#a78bfa', '#22d3ee', '#f472b6']
 
-/**
- * Point along a quadratic Bézier  Q(t) = (1-t)²·P0 + 2(1-t)t·P1 + t²·P2
- */
-function quadBezier(
-  t: number,
-  p0: [number, number],
-  p1: [number, number],
-  p2: [number, number],
-): [number, number] {
-  const u = 1 - t
-  return [
-    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
-    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
-  ]
-}
-
-export function Bunting() {
-  // Left garland: center-top → deep droop → bottom-left
-  const lP0: [number, number] = [200, 2]
-  const lP1: [number, number] = [85, 140]
-  const lP2: [number, number] = [-20, 65]
-
-  // Right garland: center-top → deep droop → bottom-right
-  const rP0: [number, number] = [200, 2]
-  const rP1: [number, number] = [315, 140]
-  const rP2: [number, number] = [420, 65]
-
-  const flagCount = 10
-  const flagH = 22
-  const flagW = 14
-
-  const makeFlags = (
-    p0: [number, number],
-    p1: [number, number],
-    p2: [number, number],
-    prefix: string,
-  ) =>
-    Array.from({ length: flagCount }, (_, i) => {
-      const t = (i + 0.5) / flagCount
-      const [cx, cy] = quadBezier(t, p0, p1, p2)
-      return (
-        <polygon
-          key={`${prefix}${i}`}
-          points={`${cx - flagW / 2},${cy} ${cx + flagW / 2},${cy} ${cx},${cy + flagH}`}
-          fill={flagColors[i % flagColors.length]}
-          opacity={0.55}
-        />
-      )
-    })
-
+/** Small festoon along the top edge of a brand surface (role card, outcome banner, dialogs). */
+export function MiniBunting({ className = '' }: { className?: string }) {
   return (
     <svg
-      className="absolute top-0 left-0 w-full pointer-events-none"
-      style={{ zIndex: 5, height: 140 }}
-      viewBox="0 0 400 160"
-      preserveAspectRatio="xMidYMin slice"
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-x-0 top-0 w-full ${className}`}
+      viewBox="0 0 400 72"
+      preserveAspectRatio="none"
     >
-      {/* Strings */}
-      <path
-        d={`M${lP0[0]},${lP0[1]} Q${lP1[0]},${lP1[1]} ${lP2[0]},${lP2[1]}`}
-        fill="none"
-        stroke="rgba(255,255,255,0.12)"
-        strokeWidth="1.5"
-      />
-      <path
-        d={`M${rP0[0]},${rP0[1]} Q${rP1[0]},${rP1[1]} ${rP2[0]},${rP2[1]}`}
-        fill="none"
-        stroke="rgba(255,255,255,0.12)"
-        strokeWidth="1.5"
-      />
-      {/* Flags */}
-      {makeFlags(lP0, lP1, lP2, 'l')}
-      {makeFlags(rP0, rP1, rP2, 'r')}
+      <path d="M-20 0 Q200 82 420 0" fill="none" stroke="#a7f3d0" strokeWidth="1.5" />
+      <path d="M34 15l18 5-12 22z" fill={BUNTING_COLORS[0]} />
+      <path d="M105 32l18 3-11 23z" fill={BUNTING_COLORS[1]} />
+      <path d="M183 39l18 0-9 24z" fill={BUNTING_COLORS[2]} />
+      <path d="M270 30l19-4-4 25z" fill={BUNTING_COLORS[3]} />
+      <path d="M350 13l19-6-2 25z" fill={BUNTING_COLORS[4]} />
     </svg>
   )
 }
