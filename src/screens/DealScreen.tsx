@@ -21,7 +21,7 @@ export default function DealScreen() {
   if (!current) return null
 
   return (
-    <div className="flex flex-col items-center flex-1 px-5 pt-14 pb-8 gap-6">
+    <div className="flex flex-col items-center flex-1 px-5 pt-14 pb-6 gap-6">
       <p className="text-teal-400/80 text-xs font-semibold">{formatMancheProgress(manche, players.length, config.duration)}</p>
 
       {/* Deal progress: the text under the name says the same for screen readers */}
@@ -32,7 +32,7 @@ export default function DealScreen() {
               key={i}
               animate={{
                 width: i === dealIndex ? 24 : 16,
-                backgroundColor: i < dealIndex ? '#818cf8' : i === dealIndex ? '#ffffff' : 'rgba(255,255,255,0.1)',
+                backgroundColor: i < dealIndex ? '#5eead4' : i === dealIndex ? '#ffffff' : 'rgba(255,255,255,0.1)',
               }}
               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
               className="h-1.5 rounded-full"

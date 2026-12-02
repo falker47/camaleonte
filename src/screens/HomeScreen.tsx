@@ -103,8 +103,7 @@ export default function HomeScreen() {
 
         {/* Tagline */}
         <motion.p
-          className="home-tagline text-teal-100 tracking-[2px] text-base z-10 mt-2"
-          style={{ fontFamily: "'Permanent Marker', cursive" }}
+          className="home-tagline font-marker text-teal-100 tracking-[2px] text-base z-10 mt-2"
         >
           Chi si mimetizza fra voi?
         </motion.p>

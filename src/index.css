@@ -24,6 +24,12 @@
   src: url('./assets/fonts/LuckiestGuy.woff2') format('woff2');
 }
 
+@theme {
+  /* Brand lettering: cartoon display for words and titles, marker for short asides. */
+  --font-brand: 'Luckiest Guy', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-marker: 'Permanent Marker', cursive;
+}
+
 @layer base {
   /* Safe area for status bar, 3-button/gesture navigation and cutouts.
      Capacitor's SystemBars injects --safe-area-inset-* on Android 15+, because
@@ -114,6 +120,32 @@
 
   .app-stage[data-screen='home'] .home-tagline {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Jungle card: the in-game brand surface (role card, round outcome).
+     Opaque, so it needs no backdrop blur; --jungle-glow tints the top light. */
+  .jungle-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 75% at 50% 0%, var(--jungle-glow, rgba(45, 212, 191, 0.18)), transparent 62%),
+      linear-gradient(180deg, #17303f, #0f1f2b);
+    border: 1px solid rgba(153, 246, 228, 0.24);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Inner frame, like the printed border of a playing card. */
+  .jungle-card::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(153, 246, 228, 0.12);
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
   }
 
   .glass {

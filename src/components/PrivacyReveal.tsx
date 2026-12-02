@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import type { Role, SpecialRole } from '../store/types'
 import Particles from './Particles'
+import { MiniBunting, BUNTING_COLORS } from './HomeDecorations'
 import { vibrate } from '../utils/vibrate'
 import { springTap } from '../constants/animations'
-import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
 interface Props {
   playerName: string
@@ -18,15 +19,52 @@ interface Props {
 
 type Phase = 'waiting' | 'revealed' | 'hidden'
 
-// Stessa carta per tutti i ruoli: la Talpa non deve capire di esserlo e chi
-// guarda di lato non deve riconoscere il Camaleonte dal colore.
-const CARD_COLOR = 'from-indigo-700 to-indigo-900'
-const REVEAL_PARTICLE_COLORS = ['#818cf8', '#6366f1', '#a5b4fc']
+// One card for every role: same surface, same three lines in the same place.
+// The Talpa must not guess it is one, and whoever glances from the side must
+// not spot the Camaleonte by colour, picture or layout.
+const SPECIAL_ROLE_CARD: Record<SpecialRole, { badge: string; chip: string; text: (extra?: string) => ReactNode }> = {
+  buffone: {
+    badge: '🃏 Il Buffone',
+    chip: 'bg-red-500/20 border-red-400/35 text-red-300',
+    text: () => 'Se vieni eliminato al turno 1, guadagni +2 pt bonus!',
+  },
+  eterno: {
+    badge: "🎐 L'Eterno",
+    chip: 'bg-cyan-500/20 border-cyan-400/35 text-cyan-300',
+    text: () => "Vota anche dopo l'eliminazione; in parità decide chi eliminare.",
+  },
+  duellante: {
+    badge: '⚔️ Il Duellante',
+    chip: 'bg-blue-500/20 border-blue-400/35 text-blue-300',
+    text: extra => <>Sfidi <span className="font-bold">{extra}</span>! Eliminalo per rubargli 1 pt.</>,
+  },
+  romeo: {
+    badge: '💕 Romeo',
+    chip: 'bg-rose-400/20 border-rose-300/35 text-rose-300',
+    text: () => "Il tuo destino è legato a Giulietta: se uno di voi esce, esce anche l'altro.",
+  },
+  giulietta: {
+    badge: '💕 Giulietta',
+    chip: 'bg-rose-400/20 border-rose-300/35 text-rose-300',
+    text: () => "Il tuo destino è legato a Romeo: se uno di voi esce, esce anche l'altro.",
+  },
+  riccio: {
+    badge: '🦔 Il Riccio',
+    chip: 'bg-yellow-500/20 border-yellow-400/35 text-yellow-300',
+    text: () => 'Se vieni eliminato, potrai scegliere un giocatore da eliminare con te.',
+  },
+  oracolo: {
+    badge: "🔮 L'Oracolo",
+    chip: 'bg-purple-500/20 border-purple-400/35 text-purple-300',
+    text: () => 'Se vieni eliminato, potrai svelare il ruolo di un giocatore a tua scelta.',
+  },
+}
 
-const ROLE_TEXT_COLORS: Record<Role, string> = {
-  civile: 'text-white',
-  talpa: 'text-white',
-  camaleonte: 'text-white',
+/** Keeps the longest single word on one line; longer phrases wrap on two. */
+function headlineSize(text: string): number {
+  const longest = Math.max(...text.split(/\s+/).map(part => part.length))
+  const fit = Math.floor(270 / (longest * 0.64))
+  return Math.max(22, Math.min(text.length > 14 ? 30 : 40, fit))
 }
 
 export default function PrivacyReveal({ playerName, word, role, specialRole, specialRoleExtra, onDone, isLast }: Props) {
@@ -73,7 +111,11 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
     setPhase('hidden')
   }
 
-  const textColor = ROLE_TEXT_COLORS[role]
+  const isCamaleonte = role === 'camaleonte'
+  const label = isCamaleonte ? 'Sei il' : 'La tua parola'
+  const headline = isCamaleonte ? 'Camaleonte' : (word ?? '')
+  const hint = isCamaleonte ? 'Non hai nessuna parola. Bluffa!' : 'Dai un indizio, senza dirla!'
+  const special = specialRole ? SPECIAL_ROLE_CARD[specialRole] : null
 
   return (
     <AnimatePresence mode="wait">
@@ -87,8 +129,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
     >
       {/* Card */}
       <div
-        className={`relative perspective-1000 w-full max-w-xs rounded-3xl ${phase === 'waiting' ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300' : ''}`}
-        style={{ height: '220px' }}
+        className={`relative perspective-1000 w-full max-w-xs h-[264px] [@media(max-height:700px)]:h-[240px] rounded-3xl ${phase === 'waiting' ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300' : ''}`}
         onClick={handleCardTap}
         role={phase === 'waiting' ? 'button' : undefined}
         tabIndex={phase === 'waiting' ? 0 : undefined}
@@ -103,201 +144,84 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
         <div
           className={`relative w-full h-full transform-style-3d transition-transform duration-500 motion-reduce:transition-none ${phase === 'revealed' ? 'rotate-y-180' : ''}`}
         >
-          {/* Back — privacy */}
+          {/* Back — the same for everyone */}
           <motion.div
             aria-hidden={phase !== 'hidden'}
-            className="absolute inset-0 backface-hidden rounded-3xl glass flex flex-col items-center justify-center gap-3 shadow-2xl"
-            style={{ borderColor: 'rgba(255,255,255,0.15)' }}
+            className="jungle-card absolute inset-0 backface-hidden rounded-3xl flex flex-col items-center justify-center gap-3 pt-6"
             animate={phase === 'waiting' && !reduceMotion ? {
               borderColor: [
-                'rgba(255,255,255,0.12)',
-                'rgba(99,102,241,0.6)',
-                'rgba(255,255,255,0.12)',
+                'rgba(153,246,228,0.24)',
+                'rgba(94,234,212,0.75)',
+                'rgba(153,246,228,0.24)',
               ],
             } : {}}
             transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
           >
+            <MiniBunting className="h-12 opacity-45" />
             {phase === 'hidden' ? (
               <>
-                <div className="text-5xl">✓</div>
-                <p className="text-slate-300 text-sm">Parola vista</p>
+                <span className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-teal-300/45 bg-teal-400/10 text-teal-200">
+                  <svg aria-hidden="true" className="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+                <p className="font-marker text-teal-100 text-lg">Parola vista</p>
               </>
             ) : (
               <>
-                <div className="text-5xl">👁️</div>
-                <p className="text-slate-300 text-sm">Tocca per rivelare</p>
+                <img
+                  src={camaleonteAvatar}
+                  alt=""
+                  width={128}
+                  height={128}
+                  className="h-20 w-20 rounded-full ring-2 ring-teal-300/45 shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
+                />
+                <p className="font-marker text-teal-100 text-lg">Tocca per rivelare</p>
               </>
             )}
           </motion.div>
-          {/* Front — word */}
+          {/* Front — word or role, always in the same three lines */}
           <div
             ref={frontRef}
             tabIndex={-1}
             aria-hidden={phase !== 'revealed'}
-            className={`absolute inset-0 backface-hidden rotate-y-180 rounded-3xl focus:outline-none bg-gradient-to-br ${CARD_COLOR} border border-white/10 flex flex-col items-center justify-center gap-3 shadow-2xl px-6`}
+            className="jungle-card absolute inset-0 backface-hidden rotate-y-180 rounded-3xl focus:outline-none flex flex-col items-center justify-center px-6 pt-7 pb-4 text-center"
           >
-            {role === 'camaleonte' ? (
-              <>
-                <img src={camaleonteMascotte} alt="" width={357} height={270} className="h-16 w-auto" />
-                <p className={`text-2xl font-black ${textColor}`}>Sei il Camaleonte</p>
-                <p className={`text-sm text-center ${textColor} opacity-80`}>Non hai nessuna parola. Bluffa!</p>
-                {specialRole === 'eterno' && (
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <span className="inline-block rounded-full bg-cyan-800/30 border border-cyan-600/30 text-cyan-200 text-sm font-bold px-4 py-1">
-                      🎐 L'Eterno
-                    </span>
-                    <p className={`text-[13px] leading-snug text-center ${textColor} opacity-80`}>
-                      Vota anche dopo l'eliminazione; in parità decide chi eliminare.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'duellante' && (
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <span className="inline-block rounded-full bg-blue-800/30 border border-blue-600/30 text-blue-200 text-sm font-bold px-4 py-1">
-                      ⚔️ Il Duellante
-                    </span>
-                    <p className={`text-xs text-center ${textColor} opacity-60`}>
-                      Il tuo nemico è <span className="font-bold">{specialRoleExtra}</span>
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'romeo' && (
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <span className="inline-block rounded-full bg-rose-600/30 border border-rose-400/30 text-rose-200 text-sm font-bold px-4 py-1">
-                      💕 Romeo
-                    </span>
-                    <p className={`text-xs text-center ${textColor} opacity-60`}>
-                      Il tuo destino è legato a Giulietta.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'giulietta' && (
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <span className="inline-block rounded-full bg-rose-600/30 border border-rose-400/30 text-rose-200 text-sm font-bold px-4 py-1">
-                      💕 Giulietta
-                    </span>
-                    <p className={`text-xs text-center ${textColor} opacity-60`}>
-                      Il tuo destino è legato a Romeo.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'riccio' && (
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <span className="inline-block rounded-full bg-yellow-800/30 border border-yellow-600/30 text-yellow-200 text-sm font-bold px-4 py-1">
-                      🦔 Il Riccio
-                    </span>
-                    <p className={`text-xs text-center ${textColor} opacity-60`}>
-                      Se eliminato, trascini qualcuno con te.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'oracolo' && (
-                  <div className="flex flex-col items-center justify-center gap-1">
-                    <span className="inline-block rounded-full bg-purple-950/40 border border-purple-700/30 text-purple-300 text-sm font-bold px-4 py-1">
-                      🔮 L'Oracolo
-                    </span>
-                    <p className={`text-xs text-center ${textColor} opacity-60`}>
-                      Se eliminato, sveli il ruolo di un giocatore.
-                    </p>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <p className={`text-xs uppercase tracking-widest ${textColor} opacity-70`}>
-                  La tua parola
+            <MiniBunting className="h-12 opacity-45" />
+            <p className="font-marker text-teal-200 text-[15px] leading-tight">{label}</p>
+            <p
+              className="font-brand uppercase text-white leading-[1.05] mt-2 [text-wrap:balance] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]"
+              style={{ fontSize: headlineSize(headline) }}
+            >
+              {headline}
+            </p>
+            <p className="mt-2 text-sm text-teal-50/85">{hint}</p>
+            {special && (
+              <div className="mt-2.5 flex flex-col items-center gap-1.5">
+                <span className={`inline-block rounded-full border text-sm font-bold px-4 py-1 ${special.chip}`}>
+                  {special.badge}
+                </span>
+                <p className="text-[13px] leading-snug text-teal-50/80">
+                  {special.text(specialRoleExtra)}
                 </p>
-                <p className={`text-3xl font-black text-center ${textColor}`}>{word}</p>
-                {specialRole === 'buffone' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-red-500/20 border border-red-400/30 text-red-400 text-sm font-bold px-4 py-1">
-                      🃏 Il Buffone
-                    </span>
-                    <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Se vieni eliminato al turno 1, guadagni +2 pt bonus!
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'eterno' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-400 text-sm font-bold px-4 py-1">
-                      🎐 L'Eterno
-                    </span>
-                    <p className={`text-[13px] leading-snug text-center ${textColor} opacity-80`}>
-                      Vota anche dopo l'eliminazione; in parità decide chi eliminare.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'duellante' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-blue-900/20 border border-blue-700/30 text-blue-400 text-sm font-bold px-4 py-1">
-                      ⚔️ Il Duellante
-                    </span>
-                    <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Sfidi <span className="font-bold">{specialRoleExtra}</span>! Eliminalo per rubargli 1 pt.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'romeo' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-300 text-sm font-bold px-4 py-1">
-                      💕 Romeo
-                    </span>
-                    <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Il tuo destino è legato a Giulietta: se uno di voi esce, esce anche l'altro.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'giulietta' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-300 text-sm font-bold px-4 py-1">
-                      💕 Giulietta
-                    </span>
-                    <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Il tuo destino è legato a Romeo: se uno di voi esce, esce anche l'altro.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'riccio' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-yellow-500/20 border border-yellow-400/30 text-yellow-400 text-sm font-bold px-4 py-1">
-                      🦔 Il Riccio
-                    </span>
-                    <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Se vieni eliminato, potrai scegliere un giocatore da eliminare con te.
-                    </p>
-                  </div>
-                )}
-                {specialRole === 'oracolo' && (
-                  <div className="flex flex-col items-center justify-center gap-1.5">
-                    <span className="inline-block rounded-full bg-purple-900/20 border border-purple-700/30 text-purple-400 text-sm font-bold px-4 py-1">
-                      🔮 L'Oracolo
-                    </span>
-                    <p className={`text-sm text-center ${textColor} opacity-60`}>
-                      Se vieni eliminato, potrai svelare il ruolo di un giocatore a tua scelta.
-                    </p>
-                  </div>
-                )}
-              </>
+              </div>
             )}
           </div>
         </div>
 
         {/* Particles on reveal */}
         {showParticles && (
-          <>
-            <Particles
-              colors={REVEAL_PARTICLE_COLORS}
-              style="burst"
-              origin="center"
-            />
-          </>
+          <Particles
+            colors={BUNTING_COLORS}
+            style="burst"
+            origin="center"
+          />
         )}
       </div>
 
       {/* Buttons */}
       {phase === 'waiting' && (
-        <p className="text-slate-400 text-sm">Tocca la carta per vedere la tua parola</p>
+        <p className="text-slate-300 text-sm">Tocca la carta per vedere la tua parola</p>
       )}
 
       {phase === 'revealed' && showHide && (
@@ -313,12 +237,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
       {phase === 'hidden' && (
         <motion.button
           onClick={onDone}
-          className="w-full max-w-xs font-semibold py-4 rounded-2xl text-white"
-          style={{
-            background: 'linear-gradient(135deg, rgba(99,102,241,0.8), rgba(79,70,229,0.9))',
-            border: '1px solid rgba(99,102,241,0.4)',
-            boxShadow: '0 8px 32px rgba(99,102,241,0.3), inset 0 1px 0 rgba(255,255,255,0.15)',
-          }}
+          className="w-full max-w-xs glass-button py-4 rounded-2xl"
           {...springTap}
         >
           {isLast ? 'Tutti pronti — Inizia!' : 'Prossimo giocatore →'}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { springTap } from '../constants/animations'
 import { useDialog } from '../hooks/useDialog'
+import { MiniBunting } from './HomeDecorations'
 
 interface SpecialRoleConfig {
   id: string
@@ -90,14 +91,7 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
       >
         {/* Lightweight, static tropical accents; no fullscreen filters or scaling. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-teal-400/15 via-cyan-300/[0.04] to-transparent" />
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 w-full opacity-30" viewBox="0 0 400 72" preserveAspectRatio="none">
-          <path d="M-20 0 Q200 82 420 0" fill="none" stroke="#a7f3d0" strokeWidth="1.5" />
-          <path d="M34 15l18 5-12 22z" fill="#4ade80" />
-          <path d="M105 32l18 3-11 23z" fill="#fbbf24" />
-          <path d="M183 39l18 0-9 24z" fill="#a78bfa" />
-          <path d="M270 30l19-4-4 25z" fill="#22d3ee" />
-          <path d="M350 13l19-6-2 25z" fill="#f472b6" />
-        </svg>
+        <MiniBunting className="h-16 opacity-30" />
         {/* Header */}
         <div className="relative z-10 flex items-center justify-between border-b border-white/10 px-5 pb-2.5 pt-5">
           <div>

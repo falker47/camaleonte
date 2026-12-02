@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { getSurvivalThreshold } from '../utils/winCondition'
@@ -6,6 +6,7 @@ import RoleTag from '../components/RoleTag'
 import Particles from '../components/Particles'
 import ConfirmDialog from '../components/ConfirmDialog'
 import RoundReveal from '../components/RoundReveal'
+import { MiniBunting, BUNTING_COLORS } from '../components/HomeDecorations'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 import { formatMancheProgress } from '../utils/gameDuration'
@@ -22,6 +23,40 @@ function AnimatedCounter({ value }: { value: number }) {
 function AnimatedScore({ value }: { value: number }) {
   const displayValue = useAnimatedValue(value)
   return <span>{displayValue} pt</span>
+}
+
+type OutcomeKind = 'civili' | 'camaleonte' | 'talpa' | 'impostori'
+
+// Same jungle card for every outcome: only the top light, particles and mascots change.
+const OUTCOME_STYLE: Record<OutcomeKind, { glow: string; accent: string; flash: string; burst: string[]; fall: string[] }> = {
+  civili: {
+    glow: 'rgba(167, 139, 250, 0.22)',
+    accent: 'text-indigo-200',
+    flash: 'bg-teal-300',
+    burst: BUNTING_COLORS,
+    fall: BUNTING_COLORS,
+  },
+  camaleonte: {
+    glow: 'rgba(45, 212, 191, 0.3)',
+    accent: 'text-teal-200',
+    flash: 'bg-teal-400',
+    burst: ['#2dd4bf', '#14b8a6', '#0d9488'],
+    fall: ['#2dd4bf', '#5eead4', '#99f6e4'],
+  },
+  talpa: {
+    glow: 'rgba(251, 146, 60, 0.28)',
+    accent: 'text-orange-200',
+    flash: 'bg-orange-500',
+    burst: ['#ea580c', '#c2410c', '#9a3412'],
+    fall: ['#fb923c', '#ea580c', '#fdba74'],
+  },
+  impostori: {
+    glow: 'rgba(251, 191, 36, 0.24)',
+    accent: 'text-amber-100',
+    flash: 'bg-amber-500',
+    burst: ['#14b8a6', '#ea580c', '#0d9488', '#c2410c'],
+    fall: ['#2dd4bf', '#fb923c', '#5eead4', '#fdba74'],
+  },
 }
 
 export default function ResultScreen() {
@@ -59,6 +94,16 @@ export default function ResultScreen() {
   const isTalpaSurvived = winner === 'last_two' && hasTalpaSurvivor && !hasCamaleonteSurvivor && !camaleontePoisoned
   const isBothSurvived = winner === 'last_two' && hasCamaleonteSurvivor && hasTalpaSurvivor
 
+  const outcome: { kind: OutcomeKind; title: string; text: string } | null =
+    isCiviliansWin ? { kind: 'civili', title: 'I Civili vincono!', text: 'Tutti gli impostori sono stati eliminati.' }
+    : hasCamaleonte && isPoisoned ? { kind: 'camaleonte', title: 'Il Camaleonte vince!', text: 'Ha indovinato la parola dei civili.' }
+    : hasCamaleonte && isCamaleonteSurvived ? { kind: 'camaleonte', title: 'Il Camaleonte vince!', text: 'È sopravvissuto fino alla fine.' }
+    : hasTalpa && isTalpaSurvived ? { kind: 'talpa', title: 'La Talpa vince!', text: 'È sopravvissuta fino alla fine.' }
+    : hasCamaleonte && hasTalpa && isBothSurvived ? { kind: 'impostori', title: 'Gli impostori vincono!', text: 'Sono sopravvissuti fino alla fine.' }
+    : hasCamaleonte && hasTalpa && isTalpaSurvivedAndPoisoned ? { kind: 'impostori', title: 'Gli impostori vincono!', text: 'La Talpa è sopravvissuta e il Camaleonte ha indovinato la parola.' }
+    : null
+  const outcomeStyle = outcome ? OUTCOME_STYLE[outcome.kind] : null
+
   // Leaderboard sorted by cumulative score
   const leaderboard = Object.entries(scores)
     .sort(([, a], [, b]) => b - a)
@@ -87,132 +132,12 @@ export default function ResultScreen() {
   return (
     <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden">
       {/* Confetti / Particles */}
-      {isCiviliansWin && (
+      {outcomeStyle && (
         <>
-          <Particles
-            count={20}
-            colors={['#6366f1', '#818cf8', '#a5b4fc']}
-            style="burst"
-            origin="center"
-          />
-          <Particles
-            count={20}
-            colors={['#fbbf24', '#6366f1', '#34d399', '#818cf8', '#22d3ee']}
-            style="fall"
-            origin="top"
-          />
+          <Particles count={20} colors={outcomeStyle.burst} style="burst" origin="center" />
+          <Particles count={15} colors={outcomeStyle.fall} style="fall" origin="top" />
           <motion.div
-            className="absolute inset-0 bg-indigo-400 pointer-events-none z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.12, 0] }}
-            transition={{ duration: 0.5 }}
-          />
-        </>
-      )}
-      {hasCamaleonte && isCamaleonteSurvived && (
-        <>
-          <Particles
-            count={20}
-            colors={['#2dd4bf', '#14b8a6', '#0d9488']}
-            style="burst"
-            origin="center"
-          />
-          <Particles
-            count={15}
-            colors={['#2dd4bf', '#5eead4', '#99f6e4']}
-            style="fall"
-            origin="top"
-          />
-          <motion.div
-            className="absolute inset-0 bg-teal-400 pointer-events-none z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.15, 0] }}
-            transition={{ duration: 0.6 }}
-          />
-        </>
-      )}
-      {hasTalpa && isTalpaSurvived && (
-        <>
-          <Particles
-            count={20}
-            colors={['#ea580c', '#c2410c', '#9a3412']}
-            style="burst"
-            origin="center"
-          />
-          <Particles
-            count={15}
-            colors={['#fb923c', '#ea580c', '#fdba74']}
-            style="fall"
-            origin="top"
-          />
-          <motion.div
-            className="absolute inset-0 bg-orange-500 pointer-events-none z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.15, 0] }}
-            transition={{ duration: 0.6 }}
-          />
-        </>
-      )}
-      {hasCamaleonte && hasTalpa && isBothSurvived && (
-        <>
-          <Particles
-            count={20}
-            colors={['#14b8a6', '#ea580c', '#0d9488', '#c2410c']}
-            style="burst"
-            origin="center"
-          />
-          <Particles
-            count={15}
-            colors={['#2dd4bf', '#fb923c', '#5eead4', '#fdba74']}
-            style="fall"
-            origin="top"
-          />
-          <motion.div
-            className="absolute inset-0 bg-amber-500 pointer-events-none z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.15, 0] }}
-            transition={{ duration: 0.6 }}
-          />
-        </>
-      )}
-      {hasCamaleonte && isPoisoned && (
-        <>
-          <Particles
-            count={20}
-            colors={['#2dd4bf', '#14b8a6', '#0d9488']}
-            style="burst"
-            origin="center"
-          />
-          <Particles
-            count={15}
-            colors={['#5eead4', '#2dd4bf', '#99f6e4']}
-            style="fall"
-            origin="top"
-          />
-          <motion.div
-            className="absolute inset-0 bg-teal-400 pointer-events-none z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.22, 0] }}
-            transition={{ duration: 0.6 }}
-          />
-        </>
-      )}
-      {hasCamaleonte && hasTalpa && isTalpaSurvivedAndPoisoned && (
-        <>
-          <Particles
-            count={20}
-            colors={['#14b8a6', '#ea580c', '#0d9488', '#c2410c']}
-            style="burst"
-            origin="center"
-          />
-          <Particles
-            count={15}
-            colors={['#2dd4bf', '#fb923c', '#5eead4', '#fdba74']}
-            style="fall"
-            origin="top"
-          />
-          <motion.div
-            className="absolute inset-0 bg-amber-500 pointer-events-none z-40"
+            className={`absolute inset-0 ${outcomeStyle.flash} pointer-events-none z-40`}
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.15, 0] }}
             transition={{ duration: 0.6 }}
@@ -224,97 +149,29 @@ export default function ResultScreen() {
         <p className="text-center text-slate-400 text-xs font-semibold">{mancheProgress}</p>
 
       {/* Winner banner */}
-      {isCiviliansWin && (
+      {outcome && outcomeStyle && (
         <motion.div
-          className="rounded-2xl px-4 py-4 text-center bg-gradient-to-br from-indigo-700 to-indigo-900 border border-white/10"
+          className={`jungle-card shrink-0 rounded-2xl px-4 pb-4 text-center ${outcome.kind === 'civili' ? 'pt-12' : 'pt-6'}`}
+          style={{ '--jungle-glow': outcomeStyle.glow } as CSSProperties}
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <div className="text-4xl mb-1.5">🎉</div>
-          <h2 className="text-xl font-black text-white">I Civili vincono!</h2>
-          <p className="text-indigo-200 text-sm mt-1">Tutti gli impostori sono stati eliminati.</p>
-        </motion.div>
-      )}
-
-      {hasCamaleonte && isPoisoned && (
-        <motion.div
-          className="rounded-2xl px-4 py-4 text-center bg-gradient-to-br from-teal-600 to-teal-800 border border-white/10"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        >
-          <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto mx-auto mb-1.5" />
-          <h2 className="text-xl font-black text-white">Il Camaleonte vince!</h2>
-          <p className="text-teal-200 text-sm mt-1">
-            Ha indovinato la parola dei civili.
-          </p>
-        </motion.div>
-      )}
-
-      {hasCamaleonte && isCamaleonteSurvived && (
-        <motion.div
-          className="rounded-2xl px-4 py-4 text-center bg-gradient-to-br from-teal-600 to-teal-800 border border-white/10"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        >
-          <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto mx-auto mb-1.5" />
-          <h2 className="text-xl font-black text-white">Il Camaleonte vince!</h2>
-          <p className="text-teal-200 text-sm mt-1">
-            È sopravvissuto fino alla fine.
-          </p>
-        </motion.div>
-      )}
-
-      {hasTalpa && isTalpaSurvived && (
-        <motion.div
-          className="rounded-2xl px-4 py-4 text-center bg-gradient-to-br from-orange-800 to-orange-950 border border-white/10"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        >
-          <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-10 w-auto mx-auto mb-1.5" />
-          <h2 className="text-xl font-black text-white">La Talpa vince!</h2>
-          <p className="text-orange-300 text-sm mt-1">
-            È sopravvissuta fino alla fine.
-          </p>
-        </motion.div>
-      )}
-
-      {hasCamaleonte && hasTalpa && isBothSurvived && (
-        <motion.div
-          className="rounded-2xl px-4 py-4 text-center bg-gradient-to-br from-teal-700 to-orange-800 border border-white/10"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        >
-          <div className="flex items-center justify-center gap-2 mb-1.5">
-            <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto" />
-            <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-10 w-auto" />
-          </div>
-          <h2 className="text-xl font-black text-white">Gli impostori vincono!</h2>
-          <p className="text-amber-100 text-sm mt-1">
-            Sono sopravvissuti fino alla fine.
-          </p>
-        </motion.div>
-      )}
-
-      {hasCamaleonte && hasTalpa && isTalpaSurvivedAndPoisoned && (
-        <motion.div
-          className="rounded-2xl px-4 py-4 text-center bg-gradient-to-br from-teal-700 to-orange-800 border border-white/10"
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        >
-          <div className="flex items-center justify-center gap-2 mb-1.5">
-            <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-12 w-auto" />
-            <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-10 w-auto" />
-          </div>
-          <h2 className="text-xl font-black text-white">Gli impostori vincono!</h2>
-          <p className="text-amber-100 text-sm mt-1">
-            La Talpa è sopravvissuta e il Camaleonte ha indovinato la parola.
-          </p>
+          <MiniBunting className={outcome.kind === 'civili' ? 'h-14 opacity-95' : 'h-12 opacity-40'} />
+          {outcome.kind !== 'civili' && (
+            <div className="flex items-end justify-center gap-2 mb-2">
+              {(outcome.kind === 'camaleonte' || outcome.kind === 'impostori') && (
+                <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" />
+              )}
+              {(outcome.kind === 'talpa' || outcome.kind === 'impostori') && (
+                <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" />
+              )}
+            </div>
+          )}
+          <h2 className="font-brand uppercase text-white text-[clamp(20px,6.2vw,26px)] leading-none [text-wrap:balance] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
+            {outcome.title}
+          </h2>
+          <p className={`${outcomeStyle.accent} text-sm mt-1.5`}>{outcome.text}</p>
         </motion.div>
       )}
 
@@ -537,7 +394,7 @@ export default function ResultScreen() {
       </div>
 
       {/* Points legend (collapsible) */}
-      <div className="shrink-0 rounded-xl overflow-hidden bg-white/[0.07] border border-white/10 border-l-2 border-l-teal-500">
+      <div className="shrink-0 rounded-xl overflow-hidden bg-teal-400/[0.07] border border-teal-400/25">
         <button
           type="button"
           aria-expanded={showLegend}
