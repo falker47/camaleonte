@@ -8,6 +8,7 @@ import { MiniBunting } from './HomeDecorations'
 import ScoreReference from './ScoreReference'
 import { useDialog } from '../hooks/useDialog'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
+import { AgeSteps } from './CategoriesOverlay'
 
 type Role = 'civile' | 'talpa' | 'camaleonte'
 
@@ -52,12 +53,12 @@ function MiniCard({ label, word, role, tone, i, tilt = 0 }: { label: string; wor
 const SCENE_ZOOM = 1.2
 
 /** Every scene sits on the same brand surface as the cards in game. */
-function Stage({ children }: { children: ReactNode }) {
+function Stage({ children, zoom = SCENE_ZOOM }: { children: ReactNode; zoom?: number }) {
   return (
     <div className="jungle-card relative w-full h-[184px] rounded-2xl flex items-center justify-center overflow-hidden">
       <MiniBunting className="h-8 opacity-35" />
       <div className="relative z-10 flex items-center justify-center w-full h-full pt-4">
-        <div className="flex w-full items-center justify-center" style={{ zoom: SCENE_ZOOM }}>{children}</div>
+        <div className="flex w-full items-center justify-center" style={{ zoom }}>{children}</div>
       </div>
     </div>
   )
@@ -228,6 +229,7 @@ function WinScene() {
   )
 }
 
+/** The lobby's own age steps, moving from one band to the next by themselves. */
 function CustomScene() {
   const [age, setAge] = useState(0)
   useEffect(() => {
@@ -235,39 +237,11 @@ function CustomScene() {
     return () => clearInterval(timer)
   }, [])
 
+  // At its real size the panel fills the scene: the category chips that sat above it no longer fit.
   return (
-    <div className="flex flex-col items-center gap-2.5">
-      <div className="flex justify-center gap-1">
-        {['Natura', 'Oggetti', 'Cibo', 'Luoghi'].map((name, i) => (
-          <motion.span key={name} {...pop(i, 0.1)} className={`rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ring-1 ${name === 'Luoghi' ? 'text-slate-500 ring-white/10 line-through' : 'bg-teal-400/15 text-teal-100 ring-teal-300/30'}`}>{name}</motion.span>
-        ))}
-      </div>
-      <div className="relative flex rounded-xl bg-white/6 p-0.5 ring-1 ring-white/10">
-        <motion.span
-          className="absolute top-0.5 bottom-0.5 left-0.5 w-12 rounded-lg bg-teal-500/30 ring-1 ring-teal-300/50"
-          initial={false}
-          animate={{ x: age * 48 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-        />
-        {AGE_BAND_OPTIONS.map(({ label }) => (
-          <span key={label} className="relative w-12 py-1 text-center text-sm font-black text-white">{label}</span>
-        ))}
-      </div>
-      <div className="h-4">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={age}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2 }}
-            className="block text-[10px] font-semibold text-teal-100/80 whitespace-nowrap"
-          >
-            {AGE_BAND_OPTIONS[age].description}
-          </motion.span>
-        </AnimatePresence>
-      </div>
-    </div>
+    <motion.div {...pop(0, 0.1)} className="w-full max-w-[300px] text-left">
+      <AgeSteps demo ageBand={AGE_BAND_OPTIONS[age].value} labelId="tutorial-age" />
+    </motion.div>
   )
 }
 
@@ -295,7 +269,7 @@ function SpecialScene() {
 
 /* ── Steps, in the order a game goes ──────────────────────────────── */
 
-const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: boolean }[] = [
+const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: boolean; zoom?: number }[] = [
   {
     title: 'Un telefono per tutti',
     text: 'Si gioca da 3 a 12 con un solo telefono. A turno ognuno lo prende, guarda la sua carta senza farla vedere e lo passa al vicino. Una manche dura dai 5 ai 15 minuti.',
@@ -336,6 +310,8 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
     title: 'Parole su misura',
     text: 'Nel setup scegli le categorie di parole e l\'età del più giovane. A 6+ escono parole semplici, adatte anche ai bambini; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano temi delicati come alcol, violenza e gioco d\'azzardo.',
     Scene: CustomScene,
+    // The lobby's age steps at their real size.
+    zoom: 1,
   },
   {
     title: 'Ruoli speciali',
@@ -358,7 +334,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(0)
   const [showScoreRef, setShowScoreRef] = useState(false)
-  const { title, text, Scene, scoreLink } = STEPS[step]
+  const { title, text, Scene, scoreLink, zoom } = STEPS[step]
 
   const go = (next: number) => {
     if (next < 0 || next >= STEPS.length) return
@@ -410,12 +386,14 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
             window.addEventListener('pointerup', onUp)
           }}
         >
-          <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+          {/* The first step does not slide in, but its scene must still play: initial={false}
+              on AnimatePresence would freeze every animation inside it at its last frame. */}
+          <AnimatePresence mode="popLayout" custom={direction}>
             <motion.div
               key={step}
               custom={direction}
               variants={slideVariants}
-              initial="enter"
+              initial={direction === 0 ? false : 'enter'}
               animate="center"
               exit="exit"
               transition={{
@@ -424,7 +402,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
               }}
               className="flex flex-col items-center text-center gap-2.5 w-full"
             >
-              <div aria-hidden="true" className="w-full"><Stage><Scene /></Stage></div>
+              <div aria-hidden="true" className="w-full"><Stage zoom={zoom}><Scene /></Stage></div>
               <h3 className="mt-0.5 text-white font-bold text-xl leading-tight">{title}</h3>
               <p className="text-slate-300 text-[15px] leading-relaxed">{text}</p>
               {scoreLink && (
