@@ -348,12 +348,12 @@ export default function SetupScreen() {
 
   // Special roles that will really be dealt: most need a minimum of players.
   const activeSpecialRoles = [
-    { on: oracoloEnabled && validNames.length >= 4, label: '🔮 Oracolo', tint: 'bg-purple-900/20 border-purple-700/30 text-purple-400' },
-    { on: riccioEnabled && validNames.length >= 5, label: '🦔 Riccio', tint: 'bg-yellow-500/20 border-yellow-400/30 text-yellow-400' },
-    { on: duellantiEnabled, label: '⚔️ Duellanti', tint: 'bg-blue-900/20 border-blue-700/30 text-blue-400' },
-    { on: buffoneEnabled && validNames.length >= 5, label: '🃏 Buffone', tint: 'bg-red-500/20 border-red-400/30 text-red-400' },
-    { on: eternoEnabled && validNames.length >= 4, label: '🎐 L\'Eterno', tint: 'bg-cyan-500/20 border-cyan-400/30 text-cyan-400' },
-    { on: romeoGiuliettaEnabled && validNames.length >= 5, label: '💕 Romeo e Giulietta', tint: 'bg-rose-400/20 border-rose-300/30 text-rose-300' },
+    { on: oracoloEnabled && validNames.length >= 4, emoji: '🔮', name: 'Oracolo' },
+    { on: riccioEnabled && validNames.length >= 5, emoji: '🦔', name: 'Riccio' },
+    { on: duellantiEnabled, emoji: '⚔️', name: 'Duellanti' },
+    { on: buffoneEnabled && validNames.length >= 5, emoji: '🃏', name: 'Buffone' },
+    { on: eternoEnabled && validNames.length >= 4, emoji: '🎐', name: 'L\'Eterno' },
+    { on: romeoGiuliettaEnabled && validNames.length >= 5, emoji: '💕', name: 'Romeo e Giulietta' },
   ].filter(role => role.on)
 
   return (
@@ -445,8 +445,14 @@ export default function SetupScreen() {
 
       {/* Game duration */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
+        {/* The selected button already says how many rounds: the header adds the manche. */}
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5 flex items-baseline justify-between gap-2">
           Durata partita
+          {totalManche !== null && duration !== 'unlimited' && (
+            <span className="normal-case tracking-normal text-xs font-medium">
+              <span className="text-white font-bold">{totalManche}</span> manche
+            </span>
+          )}
         </h3>
         <div className="glass rounded-2xl p-1 flex gap-1">
           {DURATION_OPTIONS.map(option => {
@@ -481,19 +487,15 @@ export default function SetupScreen() {
             )
           })}
         </div>
-        <p className="mt-2.5 text-teal-300 text-xs font-semibold">
-          {duration === 'unlimited'
-            ? 'Partita senza limite'
-            : validNames.length >= 3
-              ? `${duration} ${duration === 1 ? 'giro' : 'giri'} · ${totalManche} manche`
-              : `${duration} ${duration === 1 ? 'giro' : 'giri'}`}
-        </p>
       </div>
 
       {/* Role counts */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5 flex items-baseline justify-between gap-2">
           Ruoli
+          {validNames.length >= 3 && impostorCount >= 1 && (
+            <RoleCounts civili={civilianCount} camaleonti={camaleonteCount} talpe={talpaCount} />
+          )}
         </h3>
         <div className="grid grid-cols-2 gap-2">
           <RoleCounter
@@ -518,7 +520,7 @@ export default function SetupScreen() {
 
         {isCustomRoles && (
           <p className="text-amber-400/80 text-xs mt-2">
-            ⚠️ I valori predefiniti sono quelli consigliati per un gioco bilanciato. Modificarli potrebbe sbilanciare la partita.
+            I valori predefiniti sono quelli consigliati per un gioco bilanciato. Modificarli potrebbe sbilanciare la partita.
           </p>
         )}
 
@@ -538,29 +540,8 @@ export default function SetupScreen() {
           </p>
         )}
 
-        {/* Info box */}
-        {validNames.length >= 3 && impostorCount >= 1 && (
-          <div className="glass rounded-2xl px-4 py-2 mt-2">
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-              <span className="text-indigo-400">{civilianCount} Civili</span>
-              {camaleonteCount > 0 && (
-                <>
-                  <span className="text-slate-600">·</span>
-                  <span className="text-teal-400">{camaleonteCount} Camaleont{camaleonteCount === 1 ? 'e' : 'i'}</span>
-                </>
-              )}
-              {talpaCount > 0 && (
-                <>
-                  <span className="text-slate-600">·</span>
-                  <span className="text-orange-500">{talpaCount} Talp{talpaCount === 1 ? 'a' : 'e'}</span>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
         {/* Special roles and word deck side by side, like the role counters.
-            Half a card is too narrow for the badges: they go below both. */}
+            What is active shows inside each button: role emoji, age badge. */}
         <div className="grid grid-cols-2 gap-2 mt-3">
           <motion.button
             type="button"
@@ -573,7 +554,12 @@ export default function SetupScreen() {
               <div className="text-left min-w-0">
                 <p className="text-white text-sm font-semibold truncate">Ruoli speciali</p>
                 {activeSpecialRoles.length > 0
-                  ? <p className="text-teal-400 text-xs">{activeSpecialRoles.length} attiv{activeSpecialRoles.length === 1 ? 'o' : 'i'}</p>
+                  ? (
+                    <p className="text-sm leading-4 tracking-[0.15em] truncate">
+                      <span aria-hidden="true">{activeSpecialRoles.map(role => role.emoji).join('')}</span>
+                      <span className="sr-only">{activeSpecialRoles.map(role => role.name).join(', ')}</span>
+                    </p>
+                  )
                   : <p className="text-slate-400 text-xs">Nessuno attivo</p>}
               </div>
             </div>
@@ -590,7 +576,14 @@ export default function SetupScreen() {
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-lg" aria-hidden="true">🗂️</span>
               <div className="text-left min-w-0">
-                <p className="text-white text-sm font-semibold truncate">Categorie</p>
+                <p className="text-white text-sm font-semibold truncate flex items-center gap-1.5">
+                  Categorie
+                  {ageBand < 14 && (
+                    <span className="rounded-md border border-teal-400/30 bg-teal-500/15 px-1 py-px text-[10px] font-bold leading-none text-teal-200">
+                      {ageBand}+<span className="sr-only"> anni</span>
+                    </span>
+                  )}
+                </p>
                 {disabledCategoryNames.length === 0
                   ? <p className="text-slate-400 text-xs">Tutte accese</p>
                   : <p className="text-teal-400 text-xs">{deck.enabledNames.length} di {WORD_CATEGORIES.length} accese</p>}
@@ -599,20 +592,6 @@ export default function SetupScreen() {
             <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
         </div>
-        {(activeSpecialRoles.length > 0 || ageBand < 14) && (
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {activeSpecialRoles.map(role => (
-              <span key={role.label} className={`inline-block rounded-full border text-xs font-bold px-2.5 py-0.5 ${role.tint}`}>
-                {role.label}
-              </span>
-            ))}
-            {ageBand < 14 && (
-              <span className="inline-block rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold px-2.5 py-0.5">
-                👪 Parole dai {ageBand} anni
-              </span>
-            )}
-          </div>
-        )}
         {deck.size === 0 && (
           <p className="text-rose-400 text-xs mt-2">Nessuna parola disponibile con queste categorie: accendine altre</p>
         )}
@@ -758,6 +737,25 @@ export default function SetupScreen() {
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+/** How the group splits, next to the "Ruoli" header: the number in the role colour. */
+function RoleCounts({ civili, camaleonti, talpe }: { civili: number; camaleonti: number; talpe: number }) {
+  const parts = [
+    { n: civili, word: civili === 1 ? 'civile' : 'civili', color: 'text-indigo-300' },
+    { n: camaleonti, word: camaleonti === 1 ? 'camaleonte' : 'camaleonti', color: 'text-teal-300' },
+    { n: talpe, word: talpe === 1 ? 'talpa' : 'talpe', color: 'text-orange-400' },
+  ].filter(part => part.n > 0)
+  return (
+    <span className="normal-case tracking-normal text-xs font-medium">
+      {parts.map((part, i) => (
+        <span key={part.word}>
+          {i > 0 && <span className="text-slate-600" aria-hidden="true"> · </span>}
+          <span className={`${part.color} font-bold`}>{part.n}</span> {part.word}
+        </span>
+      ))}
+    </span>
   )
 }
 

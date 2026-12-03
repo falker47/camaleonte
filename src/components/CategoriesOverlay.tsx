@@ -5,7 +5,69 @@ import { springTap } from '../constants/animations'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
 import type { AgeBand } from '../store/types'
 import { useDialog } from '../hooks/useDialog'
-import { MiniBunting } from './HomeDecorations'
+import { BUNTING_COLORS, MiniBunting } from './HomeDecorations'
+
+/** One step per age band: taller, with a bigger number, as it adds words; in a festoon colour
+ *  (green, cyan, violet: no amber, since dark letters on amber recall a well-known adult logo). */
+const AGE_STEPS: Record<AgeBand, { height: string; size: number; color: string; deep: string; soft: string; ring: string }> = {
+  6: { height: 'h-[60px]', size: 26, color: BUNTING_COLORS[0], deep: '#16a34a', soft: 'rgba(74,222,128,0.12)', ring: 'rgba(74,222,128,0.45)' },
+  10: { height: 'h-[70px]', size: 31, color: BUNTING_COLORS[3], deep: '#0891b2', soft: 'rgba(34,211,238,0.12)', ring: 'rgba(34,211,238,0.45)' },
+  14: { height: 'h-[80px]', size: 36, color: BUNTING_COLORS[2], deep: '#7c3aed', soft: 'rgba(167,139,250,0.12)', ring: 'rgba(167,139,250,0.45)' },
+}
+// Dark letters on the bright chosen step look thinner than bright ones on dark: they get a bit bigger.
+const CHOSEN_GROWTH = 2
+
+/** Age of the youngest player: words too hard or too delicate for it are not dealt.
+ *  The steps grow with the age, since each band adds words to the one before. */
+export function AgeSteps({ ageBand, deckSize, labelId, onChange }: { ageBand: AgeBand; deckSize: number; labelId: string; onChange: (ageBand: AgeBand) => void }) {
+  const reduceMotion = useReducedMotion()
+  return (
+    <div role="group" aria-labelledby={labelId} className="mb-1 shrink-0 rounded-2xl border border-white/10 bg-slate-950/55 px-3 pb-3 pt-2.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span id={labelId} className="text-sm font-semibold leading-tight text-white">Età del più giovane</span>
+        <span className="text-[11px] font-medium tabular-nums text-slate-400">{deckSize} {deckSize === 1 ? 'voce' : 'voci'}</span>
+      </div>
+      <div className="mt-2 flex items-end gap-1.5">
+        {AGE_BAND_OPTIONS.map(option => {
+          const selected = option.value === ageBand
+          const step = AGE_STEPS[option.value]
+          return (
+            <motion.button
+              key={option.value}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(option.value)}
+              whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+              className={`flex ${step.height} flex-1 flex-col items-center justify-center rounded-xl pt-px transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300`}
+              style={{
+                background: selected ? `linear-gradient(180deg, ${step.color}, ${step.deep})` : step.soft,
+                boxShadow: selected ? `0 6px 18px ${step.ring}` : `inset 0 0 0 1px ${step.ring}`,
+              }}
+            >
+              {/* Number and group trimmed to their letters, so together they sit exactly in the middle. */}
+              <span
+                className="font-brand leading-none [text-box:trim-both_cap_alphabetic]"
+                style={{ fontSize: step.size + (selected ? CHOSEN_GROWTH : 0), color: selected ? '#0b1220' : step.color }}
+              >
+                {option.label}
+              </span>
+              <span
+                className={`mt-2 pl-[0.05em] uppercase leading-none tracking-wider [text-box:trim-both_cap_alphabetic] ${selected ? 'text-[11px] font-extrabold' : 'text-[10px] font-bold'}`}
+                style={{ color: selected ? '#0b1220' : '#cbd5e1' }}
+              >
+                {option.group}
+              </span>
+            </motion.button>
+          )
+        })}
+      </div>
+      <p className="mt-2 flex items-center gap-2 whitespace-nowrap text-xs leading-tight text-slate-200" aria-live="polite">
+        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: AGE_STEPS[ageBand].color }} />
+        {AGE_BAND_OPTIONS.find(option => option.value === ageBand)?.description}
+      </p>
+    </div>
+  )
+}
 
 export interface CategoryOption {
   name: string
@@ -35,6 +97,8 @@ export default function CategoriesOverlay({ categories, ageBand, onChangeAgeBand
   const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const enabledCount = categories.filter(category => category.enabled).length
+  // Sets this game can deal: the categories turned on, at this age.
+  const deckSize = categories.reduce((sum, category) => sum + (category.enabled ? category.count : 0), 0)
 
   useEffect(() => () => {
     if (feedbackTimeout.current !== null) clearTimeout(feedbackTimeout.current)
@@ -90,42 +154,7 @@ export default function CategoriesOverlay({ categories, ageBand, onChangeAgeBand
         </div>
 
         <div className="relative z-10 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3">
-          {/* Age of the youngest player: words too hard or too delicate for it are not dealt. */}
-          <div
-            role="group"
-            aria-labelledby={`${titleId}-age`}
-            className={`mb-1 shrink-0 rounded-2xl border px-3 py-2.5 transition-colors duration-150 ${ageBand < 14
-              ? 'border-teal-300/45 bg-teal-500/20'
-              : 'border-white/10 bg-slate-800/85'
-              }`}
-          >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <span className="text-xl leading-none" aria-hidden="true">👪</span>
-              <span id={`${titleId}-age`} className="text-sm font-semibold leading-tight text-white">Età del più giovane</span>
-            </span>
-            <div className="mt-2 flex gap-1.5">
-              {AGE_BAND_OPTIONS.map(option => {
-                const selected = option.value === ageBand
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => onChangeAgeBand(option.value)}
-                    className={`h-10 flex-1 rounded-xl border text-sm font-bold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${selected
-                      ? 'border-teal-300/70 bg-teal-500 text-slate-950'
-                      : 'border-white/10 bg-white/5 text-slate-300 hover:border-teal-200/30 hover:text-white'
-                      }`}
-                  >
-                    {option.label}
-                  </button>
-                )
-              })}
-            </div>
-            <p className={`mt-1.5 text-xs leading-tight ${ageBand < 14 ? 'text-teal-300' : 'text-slate-400'}`} aria-live="polite">
-              {AGE_BAND_OPTIONS.find(option => option.value === ageBand)?.description}
-            </p>
-          </div>
+          <AgeSteps ageBand={ageBand} deckSize={deckSize} labelId={`${titleId}-age`} onChange={onChangeAgeBand} />
 
           {categories.map(category => (
             <button
