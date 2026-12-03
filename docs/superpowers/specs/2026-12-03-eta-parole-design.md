@@ -8,7 +8,7 @@ scritto: piano e realizzazione dopo il merge dei branch indicati in
 
 Con i bambini oggi possono uscire parole che non conoscono o non sanno
 descrivere (Karma, Confucio, Sommelier). La Modalità Famiglia toglie solo
-i temi delicati (18 voci sul branch delle parole: morte, droghe, alcol,
+i temi delicati (17 voci sul branch delle parole: morte, droghe, alcol,
 azzardo), non le parole
 difficili. In ogni manche le parole di una voce vengono mescolate e ognuna
 può diventare la parola dei Civili, che il Camaleonte eliminato deve

@@ -109,6 +109,9 @@ Quando si aggiunge o cambia un ruolo speciale, controllare almeno:
   aiuta il guess del Camaleonte.
 - Evitare duplicati evidenti o coppie troppo sbilanciate.
 - Se `wordC` e' assente, quella voce non puo' supportare piu' di una Talpa.
+- Ogni parola nuova va aggiunta anche in `src/data/wordAges.ts` con la sua eta'
+  minima (6, 10 o 14): un test fallisce se manca. Una voce e' giocabile solo
+  con almeno 2 parole entro la fascia (3 con piu' Talpe).
 
 ## Verifica
 

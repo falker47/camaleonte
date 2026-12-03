@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { springTap } from '../constants/animations'
+import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
+import type { AgeBand } from '../store/types'
 import { useDialog } from '../hooks/useDialog'
 import { MiniBunting } from './HomeDecorations'
 
@@ -11,7 +13,7 @@ export interface CategoryOption {
   description: string | null
   /** Illustration behind the row, already blurred; null when it has none. */
   image: string | null
-  /** Sets this category can deal in this game (Family mode and Talpe considered). */
+  /** Sets this category can deal in this game (age band and Talpe considered). */
   count: number
   enabled: boolean
   /** Why it cannot be turned off now; null when it can. */
@@ -20,15 +22,13 @@ export interface CategoryOption {
 
 interface Props {
   categories: CategoryOption[]
-  familyMode: boolean
-  /** Sets Family mode leaves out, shown while it is on. */
-  familyExcludedCount: number
-  onToggleFamily: () => void
+  ageBand: AgeBand
+  onChangeAgeBand: (ageBand: AgeBand) => void
   onToggle: (name: string) => void
   onClose: () => void
 }
 
-export default function CategoriesOverlay({ categories, familyMode, familyExcludedCount, onToggleFamily, onToggle, onClose }: Props) {
+export default function CategoriesOverlay({ categories, ageBand, onChangeAgeBand, onToggle, onClose }: Props) {
   const { ref, titleId } = useDialog<HTMLElement>(true, onClose)
   const reduceMotion = useReducedMotion()
   const [feedback, setFeedback] = useState<string | null>(null)
@@ -90,35 +90,42 @@ export default function CategoriesOverlay({ categories, familyMode, familyExclud
         </div>
 
         <div className="relative z-10 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3">
-          {/* Family mode: leaves out the word sets not suited to children. */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={familyMode}
-            onClick={onToggleFamily}
-            className={`mb-1 flex w-full shrink-0 items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${familyMode
+          {/* Age of the youngest player: words too hard or too delicate for it are not dealt. */}
+          <div
+            role="group"
+            aria-labelledby={`${titleId}-age`}
+            className={`mb-1 shrink-0 rounded-2xl border px-3 py-2.5 transition-colors duration-150 ${ageBand < 14
               ? 'border-teal-300/45 bg-teal-500/20'
-              : 'border-white/10 bg-slate-800/85 hover:border-teal-200/30'
+              : 'border-white/10 bg-slate-800/85'
               }`}
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <span className="text-xl leading-none" aria-hidden="true">👪</span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold leading-tight text-white">Modalità Famiglia</span>
-                <span className={`block text-xs leading-tight ${familyMode ? 'text-teal-300' : 'text-slate-400'}`}>
-                  {familyMode ? `Attiva · ${familyExcludedCount} voci escluse` : 'Per giocare con i bambini'}
-                </span>
-              </span>
+              <span id={`${titleId}-age`} className="text-sm font-semibold leading-tight text-white">Età del più giovane</span>
             </span>
-            <span aria-hidden="true" className={`flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${familyMode ? 'bg-teal-500' : 'bg-slate-400/25'}`}>
-              <motion.span
-                className="block h-5 w-5 rounded-full bg-white shadow-md"
-                initial={false}
-                animate={{ x: familyMode ? 22 : 3 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-              />
-            </span>
-          </button>
+            <div className="mt-2 flex gap-1.5">
+              {AGE_BAND_OPTIONS.map(option => {
+                const selected = option.value === ageBand
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => onChangeAgeBand(option.value)}
+                    className={`h-10 flex-1 rounded-xl border text-sm font-bold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${selected
+                      ? 'border-teal-300/70 bg-teal-500 text-slate-950'
+                      : 'border-white/10 bg-white/5 text-slate-300 hover:border-teal-200/30 hover:text-white'
+                      }`}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className={`mt-1.5 text-xs leading-tight ${ageBand < 14 ? 'text-teal-300' : 'text-slate-400'}`} aria-live="polite">
+              {AGE_BAND_OPTIONS.find(option => option.value === ageBand)?.description}
+            </p>
+          </div>
 
           {categories.map(category => (
             <button

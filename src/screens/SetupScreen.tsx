@@ -11,7 +11,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LE
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
 import { wordPairs } from '../data/wordPairs'
 import { WORD_CATEGORY_INFO } from '../data/wordCategories'
-import { getExcludedCategories, getWordCategories, isPairAllowed } from '../utils/pickWordPair'
+import { getAgeBand, getExcludedCategories, getWordCategories, isPairAllowed } from '../utils/pickWordPair'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
   { value: 1, valueLabel: '1', unitLabel: 'giro' },
@@ -20,7 +20,6 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
   { value: 'unlimited', valueLabel: '∞', unitLabel: 'senza limite' },
 ]
 
-const FAMILY_EXCLUDED_COUNT = wordPairs.filter(pair => pair.notForFamily === true).length
 const WORD_CATEGORIES = getWordCategories(wordPairs, WORD_CATEGORY_INFO.map(category => category.name))
 const CATEGORY_INFO = new Map(WORD_CATEGORY_INFO.map(category => [category.name, category]))
 
@@ -28,7 +27,7 @@ interface Slot { id: number; name: string }
 
 /**
  * Setup reopens on the group that played last (same session or a previous one):
- * names, roles, special roles, duration and Family mode. Choices that differ from the
+ * names, roles, special roles, duration and age band. Choices that differ from the
  * suggestions stay marked as manual, so the auto-suggest effects keep them.
  */
 function getInitialSetup(playerNames: string[], config: GameConfig) {
@@ -80,7 +79,7 @@ export default function SetupScreen() {
   const [oracoloEnabled, setOracoloEnabled] = useState(initial.specialRoles.oracolo === true)
   const [showSpecialRoles, setShowSpecialRoles] = useState(false)
   // A household choice rather than a group one: kept even when the names change.
-  const [familyMode, setFamilyMode] = useState(config.familyMode === true)
+  const [ageBand, setAgeBand] = useState(() => getAgeBand(config))
   // Same for the word categories. Only the excluded ones are kept, so a category
   // added in a later version starts on.
   const [excludedCategories, setExcludedCategories] = useState(() => getExcludedCategories(config))
@@ -243,10 +242,10 @@ export default function SetupScreen() {
   const hasEmptySlots = emptySlotCount > 0
   const showEmptySlotErrors = validNames.length >= 3 && hasEmptySlots
 
-  // The deck this setup would play: categories turned on, Family mode and, with
-  // more than one Talpa, only sets with a third word.
+  // The deck this setup would play: categories turned on, the youngest player's
+  // age and, with more than one Talpa, only sets with three words for that age.
   const deck = useMemo(() => {
-    const filter = { needsTriple: talpaCount > 1, familyMode, excludedCategories: [] }
+    const filter = { needsTriple: talpaCount > 1, ageBand, excludedCategories: [] }
     const counts = new Map<string, number>()
     let uncategorized = 0
     for (const pair of wordPairs) {
@@ -266,7 +265,7 @@ export default function SetupScreen() {
       return { name, description: info?.description ?? null, image: info?.image ?? null, count, enabled, lockedReason }
     })
     return { size, options, enabledNames }
-  }, [talpaCount, familyMode, excludedCategories])
+  }, [talpaCount, ageBand, excludedCategories])
   const disabledCategoryNames = WORD_CATEGORIES.filter(name => !deck.enabledNames.includes(name))
 
   const toggleCategory = (name: string) => {
@@ -340,7 +339,7 @@ export default function SetupScreen() {
 
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
-    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, familyMode, excludedCategories }
+    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, ageBand, excludedCategories }
     setPlayerNames(filtered)
     setConfig(nextConfig)
     rememberLastGroup(filtered, nextConfig)
@@ -607,7 +606,7 @@ export default function SetupScreen() {
           )}
         </div>
 
-        {/* Word categories and Family mode: what the deck draws from. */}
+        {/* Word categories and age band: what the deck draws from. */}
         <div className="glass rounded-2xl overflow-hidden mt-3">
           <motion.button
             type="button"
@@ -631,10 +630,10 @@ export default function SetupScreen() {
             </div>
             <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
-          {familyMode && (
+          {ageBand < 14 && (
             <div className="flex flex-wrap gap-1.5 px-4 pb-3">
               <span className="inline-block rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold px-2.5 py-0.5">
-                👪 Modalità Famiglia
+                👪 Parole dai {ageBand} anni
               </span>
             </div>
           )}
@@ -776,9 +775,8 @@ export default function SetupScreen() {
         {showCategories && (
           <CategoriesOverlay
             categories={deck.options}
-            familyMode={familyMode}
-            familyExcludedCount={FAMILY_EXCLUDED_COUNT}
-            onToggleFamily={() => setFamilyMode(on => !on)}
+            ageBand={ageBand}
+            onChangeAgeBand={setAgeBand}
             onToggle={toggleCategory}
             onClose={() => setShowCategories(false)}
           />

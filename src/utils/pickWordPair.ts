@@ -1,10 +1,12 @@
-import type { GameConfig, WordPairEntry } from '../store/types'
+import type { AgeBand, GameConfig, WordPair, WordPairEntry } from '../store/types'
+// With the extension: the test build runs this file in Node, which needs it.
+import { WORD_AGES, WORD_AGE_EXCEPTIONS } from '../data/wordAges.js'
 
 export interface PairFilter {
   /** More than one Talpa: only entries with a third word can be dealt. */
   needsTriple: boolean
-  /** Family mode: entries marked notForFamily are left out. */
-  familyMode: boolean
+  /** Age of the youngest player: only words that suit it count, and are dealt. */
+  ageBand: AgeBand
   /** Categories turned off in Setup. Entries without a category are always allowed. */
   excludedCategories: readonly string[]
 }
@@ -23,10 +25,37 @@ export interface PairPick {
 export function getPairKey(pair: Pick<WordPairEntry, 'wordA' | 'wordB' | 'wordC'>): string {
   return [pair.wordA, pair.wordB, pair.wordC]
     .filter((word): word is string => typeof word === 'string')
-    .map(word => word.trim().replace(/\s+/g, ' ').toLocaleLowerCase('it'))
+    .map(normalizeWord)
     .filter(word => word.length > 0)
     .sort()
     .join('|')
+}
+
+/** A word as compared across the app: case and spacing do not matter. */
+export function normalizeWord(word: string): string {
+  return word.trim().replace(/\s+/g, ' ').toLocaleLowerCase('it')
+}
+
+const ageByWord = new Map(Object.entries(WORD_AGES).map(([word, age]) => [normalizeWord(word), age]))
+const agesByEntry = new Map(Object.entries(WORD_AGE_EXCEPTIONS).map(([entryKey, words]) => [
+  entryKey,
+  new Map(Object.entries(words).map(([word, age]) => [normalizeWord(word), age])),
+]))
+
+/**
+ * The youngest age a word of this entry suits: the entry's own exception, then
+ * the word list's age, and 14 for a word nobody rated (safest with children).
+ */
+export function getWordAge(word: string, pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>): AgeBand {
+  const key = normalizeWord(word)
+  return agesByEntry.get(getPairKey(pair))?.get(key) ?? ageByWord.get(key) ?? 14
+}
+
+/** The words of an entry that suit the age band, in list order. Only these are dealt. */
+export function getWordsForAge(pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>, ageBand: AgeBand): string[] {
+  return [pair.wordA, pair.wordB, pair.wordC]
+    .filter((word): word is string => typeof word === 'string')
+    .filter(word => getWordAge(word, pair) <= ageBand)
 }
 
 /**
@@ -52,11 +81,19 @@ export function getExcludedCategories(config: Pick<GameConfig, 'excludedCategori
   return [...(config.excludedCategories ?? [])]
 }
 
+/**
+ * The age band of a config; 14 when none was chosen. Saves from before the age
+ * bands had Family mode instead: on becomes 10+.
+ */
+export function getAgeBand(config: Pick<GameConfig, 'ageBand' | 'familyMode'>): AgeBand {
+  if (config.ageBand !== undefined) return config.ageBand
+  return config.familyMode === true ? 10 : 14
+}
+
 export function isPairAllowed(pair: WordPairEntry, filter: PairFilter): boolean {
-  if (filter.needsTriple && pair.wordC == null) return false
-  if (filter.familyMode && pair.notForFamily === true) return false
   if (pair.category !== undefined && filter.excludedCategories.includes(pair.category)) return false
-  return true
+  // A triple with one word too hard for the band is still played, as a pair.
+  return getWordsForAge(pair, filter.ageBand).length >= (filter.needsTriple ? 3 : 2)
 }
 
 /**
@@ -86,7 +123,8 @@ export function pickWordPair(
   if (available.length === 0) {
     // Only the current deck starts over: entries of excluded categories stay seen.
     const poolKeys = new Set(pool.map(entry => entry.key))
-    const lastKey = memory[memory.length - 1]
+    // The last entry of this deck, even if one from another deck was dealt after it.
+    const lastKey = [...memory].reverse().find(key => poolKeys.has(key))
     memory = memory.filter(key => !poolKeys.has(key))
     available = pool.length > 1 ? pool.filter(entry => entry.key !== lastKey) : pool
   }

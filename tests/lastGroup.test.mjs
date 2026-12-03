@@ -5,6 +5,7 @@ import {
   parseLastGroup,
   serializeLastGroup,
 } from '../.test-build/store/gameSnapshot.js'
+import { getAgeBand } from '../.test-build/utils/pickWordPair.js'
 
 const config = {
   camaleonteCount: 1,
@@ -18,12 +19,24 @@ test('last group survives a serialize/parse round trip', () => {
   assert.deepEqual(parseLastGroup(serializeLastGroup(group)), group)
 })
 
-test('Family mode is remembered with the group and must be a boolean', () => {
-  const group = { names: ['Anna', 'Bruno', 'Carla'], config: { ...config, familyMode: true } }
-  assert.equal(parseLastGroup(serializeLastGroup(group))?.config.familyMode, true)
+test('the age band is remembered with the group and must be 6, 10 or 14', () => {
+  const group = { names: ['Anna', 'Bruno', 'Carla'], config: { ...config, ageBand: 6 } }
+  assert.equal(parseLastGroup(serializeLastGroup(group))?.config.ageBand, 6)
 
   const legacy = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config })
-  assert.equal(parseLastGroup(legacy)?.config.familyMode, undefined)
+  assert.equal(parseLastGroup(legacy)?.config.ageBand, undefined)
+
+  for (const broken of [8, '10', null]) {
+    const raw = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config: { ...config, ageBand: broken } })
+    assert.equal(parseLastGroup(raw), null, String(broken))
+  }
+})
+
+test('an old group with Family mode still reads, as 10+', () => {
+  const raw = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config: { ...config, familyMode: true } })
+  const group = parseLastGroup(raw)
+  assert.ok(group)
+  assert.equal(getAgeBand(group.config), 10)
 
   const broken = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config: { ...config, familyMode: 'sì' } })
   assert.equal(parseLastGroup(broken), null)

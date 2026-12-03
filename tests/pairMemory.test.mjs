@@ -3,15 +3,17 @@ import assert from 'node:assert/strict'
 
 import { parseSeenPairs, serializeSeenPairs } from '../.test-build/store/gameSnapshot.js'
 import {
+  getAgeBand,
   getExcludedCategories,
   getPairKey,
   getWordCategories,
+  getWordsForAge,
   isPairAllowed,
   pickWordPair,
 } from '../.test-build/utils/pickWordPair.js'
 import { wordPairs } from '../.test-build/data/wordPairs.js'
 
-const ALL = { needsTriple: false, familyMode: false, excludedCategories: [] }
+const ALL = { needsTriple: false, ageBand: 14, excludedCategories: [] }
 
 // mulberry32: a small deterministic random source for repeatable runs.
 function seeded(seed = 7) {
@@ -25,10 +27,17 @@ function seeded(seed = 7) {
   }
 }
 
+const findEntry = (...words) => {
+  const key = getPairKey({ wordA: words[0], wordB: words[1], wordC: words[2] })
+  const entry = wordPairs.find(pair => getPairKey(pair) === key)
+  assert.ok(entry, `entry ${words.join(' / ')} not in the list`)
+  return entry
+}
+
 const deck = [
   { wordA: 'Mare', wordB: 'Lago', wordC: 'Fiume', category: 'Luoghi' },
   { wordA: 'Gatto', wordB: 'Cane', category: 'Animali' },
-  { wordA: 'Birra', wordB: 'Vino', wordC: 'Grappa', category: 'Bevande', notForFamily: true },
+  { wordA: 'Birra', wordB: 'Vino', wordC: 'Grappa', category: 'Bevande' },
   { wordA: 'Pizza', wordB: 'Focaccia', wordC: 'Piadina', category: 'Cibo' },
 ]
 
@@ -106,12 +115,37 @@ test('keys of entries removed in a newer version are forgotten', () => {
   assert.deepEqual(pick.seenKeys, [getPairKey(deck[0]), getPairKey(pick.pair)])
 })
 
-test('Family mode and the third word filter combine', () => {
-  assert.equal(isPairAllowed(deck[0], { ...ALL, needsTriple: true, familyMode: true }), true)
-  assert.equal(isPairAllowed(deck[1], { ...ALL, needsTriple: true, familyMode: true }), false)
-  assert.equal(isPairAllowed(deck[2], { ...ALL, needsTriple: true, familyMode: true }), false)
-  assert.equal(isPairAllowed(deck[2], { ...ALL, needsTriple: true, familyMode: false }), true)
-  assert.equal(isPairAllowed(deck[1], { ...ALL, needsTriple: false, familyMode: true }), true)
+test('the age band and the third word filter combine', () => {
+  const zanzara = findEntry('Zanzara', 'Mosca', 'Tafano')
+  // Tafano is for 14+: below it the entry is played as a pair.
+  assert.equal(isPairAllowed(zanzara, { ...ALL, ageBand: 6 }), true)
+  assert.equal(isPairAllowed(zanzara, { ...ALL, ageBand: 6, needsTriple: true }), false)
+  assert.equal(isPairAllowed(zanzara, { ...ALL, ageBand: 14, needsTriple: true }), true)
+  // Limoncello is for 14+: Sorbetto alone is not enough.
+  assert.equal(isPairAllowed(findEntry('Sorbetto', 'Limoncello'), { ...ALL, ageBand: 6 }), false)
+
+  assert.equal(isPairAllowed(deck[0], { ...ALL, needsTriple: true, ageBand: 6 }), true)
+  assert.equal(isPairAllowed(deck[1], { ...ALL, needsTriple: true, ageBand: 6 }), false)
+  assert.equal(isPairAllowed(deck[2], { ...ALL, needsTriple: false, ageBand: 10 }), false)
+  assert.equal(isPairAllowed(deck[2], { ...ALL, needsTriple: true, ageBand: 14 }), true)
+})
+
+test('the memory keeps the whole entry when the band drops a word', () => {
+  const zanzara = findEntry('Zanzara', 'Mosca', 'Tafano')
+  const pick = pickWordPair([zanzara], [], { ...ALL, ageBand: 6 }, () => 0)
+  assert.deepEqual(pick.seenKeys, ['mosca|tafano|zanzara'])
+})
+
+test('changing band starts the smaller deck over and keeps what was dealt outside it', () => {
+  const [mare, gatto, birra, pizza] = deck.map(getPairKey)
+  // Several games at 14+, Pizza then Birra last; then the youngest player is 6.
+  // Birra is not in the 6+ deck: the entry to avoid is Pizza, the last one of it.
+  for (const roll of [0, 0.5, 0.99]) {
+    const pick = pickWordPair(deck, [mare, gatto, pizza, birra], { ...ALL, ageBand: 6 }, () => roll)
+    assert.ok(pick)
+    assert.notEqual(getPairKey(pick.pair), pizza)
+    assert.deepEqual(pick.seenKeys, [birra, getPairKey(pick.pair)])
+  }
 })
 
 test('a category turned off is never dealt; entries without a category always are', () => {
@@ -130,9 +164,9 @@ test('a category turned off is never dealt; entries without a category always ar
   }
 })
 
-test('the categories combine with Family mode and the third word filter', () => {
-  // Bevande is left out by Family mode, Animali has no third word: only Luoghi remains.
-  const filter = { needsTriple: true, familyMode: true, excludedCategories: ['Cibo'] }
+test('the categories combine with the age band and the third word filter', () => {
+  // Bevande is only for 14+, Animali has no third word: only Luoghi remains.
+  const filter = { needsTriple: true, ageBand: 10, excludedCategories: ['Cibo'] }
   assert.deepEqual(deck.filter(pair => isPairAllowed(pair, filter)).map(pair => pair.category), ['Luoghi'])
 })
 
@@ -140,7 +174,7 @@ test('when the filters leave no entry nothing is dealt, instead of the whole dec
   const allOff = { ...ALL, excludedCategories: ['Luoghi', 'Animali', 'Bevande', 'Cibo'] }
   assert.equal(pickWordPair(deck, [], allOff, () => 0), null)
 
-  const noTriple = { needsTriple: true, familyMode: true, excludedCategories: ['Luoghi', 'Cibo'] }
+  const noTriple = { needsTriple: true, ageBand: 10, excludedCategories: ['Luoghi', 'Cibo'] }
   assert.equal(pickWordPair(deck, [getPairKey(deck[0])], noTriple, () => 0), null)
 })
 
@@ -175,30 +209,49 @@ test('every category starts on; a saved choice is kept as a copy', () => {
   assert.deepEqual(saved.excludedCategories, ['Natura'])
 })
 
+test('the age band of a saved config', () => {
+  assert.equal(getAgeBand({}), 14)
+  assert.equal(getAgeBand({ familyMode: false }), 14)
+  // Saves from before the age bands: Family mode on becomes 10+.
+  assert.equal(getAgeBand({ familyMode: true }), 10)
+  assert.equal(getAgeBand({ ageBand: 6 }), 6)
+  assert.equal(getAgeBand({ ageBand: 14, familyMode: true }), 14)
+})
+
 test('with the real list, each category on its own still deals words in every setup', () => {
   const categories = getWordCategories(wordPairs)
   for (const needsTriple of [false, true]) {
-    for (const familyMode of [false, true]) {
+    for (const ageBand of [6, 10, 14]) {
       for (const category of categories) {
-        const filter = { needsTriple, familyMode, excludedCategories: categories.filter(name => name !== category) }
+        const filter = { needsTriple, ageBand, excludedCategories: categories.filter(name => name !== category) }
         assert.ok(wordPairs.some(pair => pair.category === category && isPairAllowed(pair, filter)), category)
       }
     }
   }
 })
 
-test('with the real list, a full Family deck with several Talpe never breaks the filters', () => {
-  const filter = { needsTriple: true, familyMode: true, excludedCategories: [] }
+test('with the real list, every band deals enough words', () => {
+  for (const ageBand of [6, 10, 14]) {
+    for (const needsTriple of [false, true]) {
+      const filter = { needsTriple, ageBand, excludedCategories: [] }
+      for (const pair of wordPairs.filter(entry => isPairAllowed(entry, filter))) {
+        assert.ok(getWordsForAge(pair, ageBand).length >= (needsTriple ? 3 : 2), getPairKey(pair))
+      }
+    }
+  }
+})
+
+test('with the real list, a full 6+ deck with several Talpe never breaks the filters', () => {
+  const filter = { needsTriple: true, ageBand: 6, excludedCategories: [] }
   const poolSize = wordPairs.filter(pair => isPairAllowed(pair, filter)).length
-  assert.ok(poolSize > 400)
+  assert.ok(poolSize > 100)
 
   const random = seeded()
   let seenKeys = []
   const dealt = new Set()
   for (let i = 0; i < poolSize; i++) {
     const pick = pickWordPair(wordPairs, seenKeys, filter, random)
-    assert.ok(pick.pair.wordC != null)
-    assert.notEqual(pick.pair.notForFamily, true)
+    assert.ok(getWordsForAge(pick.pair, 6).length >= 3)
     dealt.add(getPairKey(pick.pair))
     seenKeys = pick.seenKeys
   }
@@ -207,13 +260,4 @@ test('with the real list, a full Family deck with several Talpe never breaks the
   const restart = pickWordPair(wordPairs, seenKeys, filter, random)
   assert.equal(restart.seenKeys.length, 1)
   assert.notEqual(restart.seenKeys[0], seenKeys[seenKeys.length - 1])
-})
-
-test('Family mode leaves out exactly the entries approved for exclusion', () => {
-  const excluded = wordPairs.filter(pair => pair.notForFamily === true).map(pair => pair.wordA).sort()
-  assert.deepEqual(excluded, [
-    'Birra', 'Bomba atomica', 'Cimitero', 'Guerra', 'Guerra', 'Hiroshima',
-    'Hitler', 'Joker', 'Pazzo', 'Poker', 'Prosecco', 'Roulette', 'Russare',
-    'Sakè', 'Sbornia', 'Sorbetto', 'Whisky',
-  ])
 })

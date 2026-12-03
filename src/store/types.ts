@@ -4,6 +4,9 @@ export type SpecialRole = 'buffone' | 'eterno' | 'duellante' | 'romeo' | 'giulie
 
 export type GameDuration = 1 | 2 | 3 | 'unlimited'
 
+/** Age of the youngest player: a word is dealt only if it suits that age. */
+export type AgeBand = 6 | 10 | 14
+
 export type Screen =
   | 'home'
   | 'setup'
@@ -35,18 +38,20 @@ export interface WordPair {
   category?: string
 }
 
-/** An entry of the word list: a pair or triple plus how it may be dealt. */
-export interface WordPairEntry extends WordPair {
-  /** Left out when Family mode is on. */
-  notForFamily?: true
-}
+/** An entry of the word list: a pair or triple. Word ages are in wordAges.ts. */
+export type WordPairEntry = WordPair
 
 export interface GameConfig {
   camaleonteCount: number
   talpaCount: number
   duration: GameDuration
   specialRoles?: { buffone?: boolean; eterno?: boolean; duellanti?: boolean; romeoGiulietta?: boolean; riccio?: boolean; oracolo?: boolean }
-  /** Family mode: the entries marked notForFamily are never dealt. Missing means off. */
+  /** Age of the youngest player: only words that suit it are dealt. Missing means 14. */
+  ageBand?: AgeBand
+  /**
+   * @deprecated Read only from saves made before the age bands (on means 10+);
+   * never written. Use getAgeBand.
+   */
   familyMode?: boolean
   /** Word categories turned off in Setup. Missing means none. */
   excludedCategories?: string[]

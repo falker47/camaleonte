@@ -1,9 +1,19 @@
+import type { AgeBand } from '../store/types'
+
 export const MAX_PLAYERS = 12
 export const MIN_PLAYERS = 3
 export const MAX_PLAYER_NAME_LENGTH = 20
 export const MAX_CAMALEONTE = 2
 export const MAX_TALPE = 2
 export const MAX_PARTICLES = 20
+
+// --- Age of the youngest player: which words can be dealt ---
+
+export const AGE_BAND_OPTIONS: { value: AgeBand; label: string; description: string }[] = [
+  { value: 6, label: '6+', description: 'Parole semplici, facili da leggere da soli' },
+  { value: 10, label: '10+', description: 'Più parole, ancora senza alcol, morte e azzardo' },
+  { value: 14, label: '14+', description: 'Tutte le parole, anche alcol, morte e azzardo' },
+]
 
 // --- Suggested roles: [camaleonti, talpe] per player count ---
 

@@ -344,6 +344,8 @@ function isGameConfig(value: unknown): value is GameConfig {
   if (!isIntegerInRange(value.camaleonteCount, 0, 12)) return false
   if (!isIntegerInRange(value.talpaCount, 0, 12)) return false
   if (value.duration !== 'unlimited' && value.duration !== 1 && value.duration !== 2 && value.duration !== 3) return false
+  if (value.ageBand !== undefined && value.ageBand !== 6 && value.ageBand !== 10 && value.ageBand !== 14) return false
+  // Saves from before the age bands.
   if (value.familyMode !== undefined && typeof value.familyMode !== 'boolean') return false
   if (value.excludedCategories !== undefined && !isStringArray(value.excludedCategories)) return false
 
