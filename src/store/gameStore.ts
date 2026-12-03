@@ -2,10 +2,10 @@ import { create } from 'zustand'
 import type { Screen, Player, WordPair, GameConfig } from './types'
 import { wordPairs } from '../data/wordPairs'
 import { shuffle } from '../utils/shuffle'
-import { getAgeBand, getExcludedCategories, getWordsForAge, pickWordPair } from '../utils/pickWordPair'
+import { getAgeBand, getExcludedCategories, getWordsForAge, getWordsLeftOut, pickWordPair } from '../utils/pickWordPair'
 import { assignRoles } from '../utils/assignRoles'
 import { checkWinCondition } from '../utils/winCondition'
-import { isWordMatch } from '../utils/matchWord'
+import { isCamaleonteGuessRight } from '../utils/matchWord'
 import { getAliases } from '../data/wordAliases'
 import { canStartNextManche, getMancheNumberForStart, getSessionResultScreen, type MancheStartReason } from '../utils/gameDuration'
 import { clearStoredGameSnapshot } from './gameStorage'
@@ -231,9 +231,17 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
     const { pair: raw, seenKeys } = pick
     // Only the words that suit the youngest player are dealt: a word left out
-    // goes to nobody and is never the civilians' word to guess.
+    // goes to nobody and is never the civilians' word to guess. It is kept so
+    // that guessing it still counts as wrong.
     const words = shuffle(getWordsForAge(raw, ageBand))
-    const pair: WordPair = { wordA: words[0], wordB: words[1], wordC: words[2], category: raw.category }
+    const leftOutWords = getWordsLeftOut(raw, ageBand)
+    const pair: WordPair = {
+      wordA: words[0],
+      wordB: words[1],
+      wordC: words[2],
+      category: raw.category,
+      ...(leftOutWords.length > 0 && { leftOutWords }),
+    }
     const players = assignRoles(playerNames, config, pair)
     set({
       players,
@@ -449,8 +457,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const { wordPair, players, scores, camaleonteCorrectIds, eliminatedThisTurno, riccioStrikeActive } = get()
     if (!wordPair || !eliminatedThisTurno) return
 
-    const talpaWords = [wordPair.wordB, wordPair.wordC].filter((word): word is string => Boolean(word))
-    const isCorrect = isWordMatch(guess, wordPair.wordA, getAliases(wordPair.wordA), talpaWords)
+    const isCorrect = isCamaleonteGuessRight(guess, wordPair, getAliases(wordPair.wordA))
 
     if (isCorrect) {
       const camaleonteId = eliminatedThisTurno.id

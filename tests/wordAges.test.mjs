@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 
 import { WORD_AGES, WORD_AGE_EXCEPTIONS } from '../.test-build/data/wordAges.js'
 import { wordPairs } from '../.test-build/data/wordPairs.js'
+import { getAliases } from '../.test-build/data/wordAliases.js'
+import { isCamaleonteGuessRight } from '../.test-build/utils/matchWord.js'
 import {
   getPairKey,
   getWordAge,
   getWordsForAge,
+  getWordsLeftOut,
   normalizeWord,
 } from '../.test-build/utils/pickWordPair.js'
 
@@ -92,4 +95,33 @@ test('only words within the band are dealt', () => {
   assert.deepEqual(getWordsForAge(entry, 6), ['Zanzara', 'Mosca'])
   assert.deepEqual(getWordsForAge(entry, 10), ['Zanzara', 'Mosca'])
   assert.deepEqual(getWordsForAge(entry, 14), ['Zanzara', 'Mosca', 'Tafano'])
+})
+
+test('the words left out by the band are the ones not dealt', () => {
+  const entry = findEntry('Zanzara', 'Mosca', 'Tafano')
+  assert.deepEqual(getWordsLeftOut(entry, 6), ['Tafano'])
+  assert.deepEqual(getWordsLeftOut(entry, 14), [])
+})
+
+test('a guess that is a word left out by the band is still wrong', () => {
+  // At 6+ Sospirare (10+) is not dealt, but it is two letters from Respirare:
+  // without the left-out words it would pass as a typo.
+  const respirare = findEntry('Respirare', 'Sbadigliare', 'Sospirare')
+  const dealt = { wordA: 'Respirare', wordB: 'Sbadigliare', leftOutWords: getWordsLeftOut(respirare, 6) }
+  const guess = (text, pair) => isCamaleonteGuessRight(text, pair, getAliases(pair.wordA) ?? [])
+  assert.equal(guess('Sospirare', dealt), false)
+  assert.equal(guess('Respirare', dealt), true)
+  assert.equal(guess('respirre', dealt), true)
+
+  // Biliardo (10+) is two letters from Biliardino, an alias of Calciobalilla.
+  const calciobalilla = findEntry('Calciobalilla', 'Biliardo', 'Freccette')
+  const dealtCalcio = { wordA: 'Calciobalilla', wordB: 'Freccette', leftOutWords: getWordsLeftOut(calciobalilla, 6) }
+  assert.equal(guess('Biliardo', dealtCalcio), false)
+  assert.equal(guess('Biliardino', dealtCalcio), true)
+})
+
+test('the guess still checks the other words dealt, and works for saves without left-out words', () => {
+  const dealt = { wordA: 'Respirare', wordB: 'Sbadigliare', wordC: 'Sospirare' }
+  assert.equal(isCamaleonteGuessRight('Sospirare', dealt, getAliases('Respirare') ?? []), false)
+  assert.equal(isCamaleonteGuessRight('Respirare', dealt, getAliases('Respirare') ?? []), true)
 })

@@ -303,6 +303,20 @@ test('a game saved with Family mode on still restores', () => {
   assert.equal(getAgeBand(parsed.state.config), 10)
 })
 
+test('the words left out by the age band survive a snapshot; an invalid list is rejected', () => {
+  const state = persistedState()
+  state.wordPair = { wordA: 'Respirare', wordB: 'Sbadigliare', leftOutWords: ['Sospirare'] }
+  const parsed = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(state, 142)))
+  assert.ok(parsed)
+  assert.deepEqual(parsed.state.wordPair.leftOutWords, ['Sospirare'])
+
+  for (const bad of ['Sospirare', [3], null]) {
+    const broken = persistedState()
+    broken.wordPair = { wordA: 'Respirare', wordB: 'Sbadigliare', leftOutWords: bad }
+    assert.equal(parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(broken, 142))), null)
+  }
+})
+
 test('addVote counts the vote and remembers its order', () => {
   const start = createInitialVoteSession()
 
