@@ -64,7 +64,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[85vh] flex flex-col overflow-hidden focus:outline-none"
+        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[calc(100%-1.5rem)] flex flex-col overflow-hidden focus:outline-none"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
@@ -79,9 +79,11 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
           ✕
         </button>
 
-        <div className="overflow-y-auto flex flex-col">
+        {/* One card, no scrolling: on short screens the illustration gives up height first;
+            scrolling is left only as a last resort. */}
+        <div className="min-h-0 overflow-y-auto flex flex-col">
           {/* The illustration fades into the card, then the letter starts. */}
-          <div className="relative h-40 shrink-0 overflow-hidden" aria-hidden="true">
+          <div className="relative h-36 min-h-24 shrink overflow-hidden" aria-hidden="true">
             <img src={camaleonteBanner} alt="" width={700} height={335} className="absolute inset-0 h-full w-full object-cover" />
             <div
               className="absolute inset-0"
@@ -89,7 +91,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
             />
           </div>
 
-          <div className="relative -mt-1 px-5 pb-5 flex flex-col gap-3.5">
+          <div className="relative -mt-1 px-5 pb-4 flex shrink-0 flex-col gap-3">
             <h2 id={titleId} className="text-white font-bold text-xl text-center">Perché è gratis?</h2>
 
             <ul className="grid grid-cols-3 gap-2">
@@ -119,7 +121,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
                 href="https://www.paypal.com/paypalme/falker47"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 font-bold py-3 px-6 rounded-2xl text-base text-white"
+                className="flex items-center justify-center gap-2 font-bold py-2.5 px-6 rounded-2xl text-base text-white"
                 style={{
                   background: 'linear-gradient(135deg, rgba(20,184,166,0.85), rgba(16,185,129,0.9))',
                   border: '1px solid rgba(45,212,191,0.5)',

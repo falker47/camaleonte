@@ -18,14 +18,17 @@ const AGE_STEPS: Record<AgeBand, { height: string; size: number; color: string; 
 const CHOSEN_GROWTH = 2
 
 /** Age of the youngest player: words too hard or too delicate for it are not dealt.
- *  The steps grow with the age, since each band adds words to the one before. */
-export function AgeSteps({ ageBand, deckSize, labelId, onChange }: { ageBand: AgeBand; deckSize: number; labelId: string; onChange: (ageBand: AgeBand) => void }) {
+ *  The steps grow with the age, since each band adds words to the one before.
+ *  As a demo (the tutorial) it only shows: no count, no focus, no taps. */
+export function AgeSteps({ ageBand, deckSize, labelId, onChange, demo = false }: { ageBand: AgeBand; deckSize?: number; labelId: string; onChange?: (ageBand: AgeBand) => void; demo?: boolean }) {
   const reduceMotion = useReducedMotion()
   return (
-    <div role="group" aria-labelledby={labelId} className="mb-1 shrink-0 rounded-2xl border border-white/10 bg-slate-950/55 px-3 pb-3 pt-2.5">
+    <div role="group" aria-labelledby={labelId} className={`shrink-0 rounded-2xl border border-white/10 bg-slate-950/55 px-3 pb-3 pt-2.5 ${demo ? 'pointer-events-none' : 'mb-1'}`}>
       <div className="flex items-baseline justify-between gap-2">
         <span id={labelId} className="text-sm font-semibold leading-tight text-white">Età del più giovane</span>
-        <span className="text-[11px] font-medium tabular-nums text-slate-400">{deckSize} {deckSize === 1 ? 'voce' : 'voci'}</span>
+        {deckSize !== undefined && (
+          <span className="text-[11px] font-medium tabular-nums text-slate-400">{deckSize} {deckSize === 1 ? 'voce' : 'voci'}</span>
+        )}
       </div>
       <div className="mt-2 flex items-end gap-1.5">
         {AGE_BAND_OPTIONS.map(option => {
@@ -36,8 +39,9 @@ export function AgeSteps({ ageBand, deckSize, labelId, onChange }: { ageBand: Ag
               key={option.value}
               type="button"
               aria-pressed={selected}
-              onClick={() => onChange(option.value)}
-              whileTap={reduceMotion ? undefined : { scale: 0.96 }}
+              tabIndex={demo ? -1 : undefined}
+              onClick={() => onChange?.(option.value)}
+              whileTap={reduceMotion || demo ? undefined : { scale: 0.96 }}
               className={`flex ${step.height} flex-1 flex-col items-center justify-center rounded-xl pt-px transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300`}
               style={{
                 background: selected ? `linear-gradient(180deg, ${step.color}, ${step.deep})` : step.soft,

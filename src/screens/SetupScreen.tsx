@@ -518,12 +518,6 @@ export default function SetupScreen() {
           />
         </div>
 
-        {isCustomRoles && (
-          <p className="text-amber-400/80 text-xs mt-2">
-            I valori predefiniti sono quelli consigliati per un gioco bilanciato. Modificarli potrebbe sbilanciare la partita.
-          </p>
-        )}
-
         {/* Validation errors */}
         {validNames.length < 3 && (
           <p className="text-rose-400 text-xs mt-2">Servono almeno 3 giocatori</p>
@@ -592,6 +586,12 @@ export default function SetupScreen() {
             <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
         </div>
+        {/* Under the whole roles block, so it does not split the counters from the buttons. */}
+        {isCustomRoles && (
+          <p className="text-amber-400/80 text-xs mt-2">
+            I valori predefiniti sono quelli consigliati per un gioco bilanciato. Modificarli potrebbe sbilanciare la partita.
+          </p>
+        )}
         {deck.size === 0 && (
           <p className="text-rose-400 text-xs mt-2">Nessuna parola disponibile con queste categorie: accendine altre</p>
         )}
