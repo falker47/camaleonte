@@ -346,6 +346,16 @@ export default function SetupScreen() {
     startGame()
   }
 
+  // Special roles that will really be dealt: most need a minimum of players.
+  const activeSpecialRoles = [
+    { on: oracoloEnabled && validNames.length >= 4, label: '🔮 Oracolo', tint: 'bg-purple-900/20 border-purple-700/30 text-purple-400' },
+    { on: riccioEnabled && validNames.length >= 5, label: '🦔 Riccio', tint: 'bg-yellow-500/20 border-yellow-400/30 text-yellow-400' },
+    { on: duellantiEnabled, label: '⚔️ Duellanti', tint: 'bg-blue-900/20 border-blue-700/30 text-blue-400' },
+    { on: buffoneEnabled && validNames.length >= 5, label: '🃏 Buffone', tint: 'bg-red-500/20 border-red-400/30 text-red-400' },
+    { on: eternoEnabled && validNames.length >= 4, label: '🎐 L\'Eterno', tint: 'bg-cyan-500/20 border-cyan-400/30 text-cyan-400' },
+    { on: romeoGiuliettaEnabled && validNames.length >= 5, label: '💕 Romeo e Giulietta', tint: 'bg-rose-400/20 border-rose-300/30 text-rose-300' },
+  ].filter(role => role.on)
+
   return (
     <div className="flex flex-col flex-1 min-h-0 px-4 py-3 gap-3 overflow-y-auto">
       <div className="flex items-center gap-3">
@@ -549,95 +559,60 @@ export default function SetupScreen() {
           </div>
         )}
 
-        {/* Special roles button */}
-        <div className="glass rounded-2xl overflow-hidden mt-3">
-          <motion.button
-            onClick={() => setShowSpecialRoles(true)}
-            className="w-full px-4 py-3 flex items-center justify-between"
-            {...springTap}
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-lg">⭐</span>
-              <div className="text-left">
-                <p className="text-white text-sm font-semibold">Ruoli speciali</p>
-                {(() => {
-                  const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled && validNames.length >= 4, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
-                  return active > 0
-                    ? <p className="text-teal-400 text-xs">{active} attiv{active === 1 ? 'o' : 'i'}</p>
-                    : <p className="text-slate-400 text-xs">Nessuno attivo</p>
-                })()}
-              </div>
-            </div>
-            <span className="text-slate-500 text-sm">›</span>
-          </motion.button>
-          {(oracoloEnabled && validNames.length >= 4 || riccioEnabled && validNames.length >= 5 || duellantiEnabled || buffoneEnabled && validNames.length >= 5 || eternoEnabled && validNames.length >= 4 || romeoGiuliettaEnabled && validNames.length >= 5) && (
-            <div className="flex flex-wrap gap-1.5 px-4 pb-3">
-              {oracoloEnabled && validNames.length >= 4 && (
-                <span className="inline-block rounded-full bg-purple-900/20 border border-purple-700/30 text-purple-400 text-xs font-bold px-2.5 py-0.5">
-                  🔮 Oracolo
-                </span>
-              )}
-              {riccioEnabled && validNames.length >= 5 && (
-                <span className="inline-block rounded-full bg-yellow-500/20 border border-yellow-400/30 text-yellow-400 text-xs font-bold px-2.5 py-0.5">
-                  🦔 Riccio
-                </span>
-              )}
-              {duellantiEnabled && (
-                <span className="inline-block rounded-full bg-blue-900/20 border border-blue-700/30 text-blue-400 text-xs font-bold px-2.5 py-0.5">
-                  ⚔️ Duellanti
-                </span>
-              )}
-              {buffoneEnabled && validNames.length >= 5 && (
-                <span className="inline-block rounded-full bg-red-500/20 border border-red-400/30 text-red-400 text-xs font-bold px-2.5 py-0.5">
-                  🃏 Buffone
-                </span>
-              )}
-              {eternoEnabled && validNames.length >= 4 && (
-                <span className="inline-block rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-400 text-xs font-bold px-2.5 py-0.5">
-                  🎐 L'Eterno
-                </span>
-              )}
-              {romeoGiuliettaEnabled && validNames.length >= 5 && (
-                <span className="inline-block rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-300 text-xs font-bold px-2.5 py-0.5">
-                  💕 Romeo e Giulietta
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Word categories and age band: what the deck draws from. */}
-        <div className="glass rounded-2xl overflow-hidden mt-3">
+        {/* Special roles and word deck side by side, like the role counters.
+            Half a card is too narrow for the badges: they go below both. */}
+        <div className="grid grid-cols-2 gap-2 mt-3">
           <motion.button
             type="button"
-            onClick={() => setShowCategories(true)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-3"
+            onClick={() => setShowSpecialRoles(true)}
+            className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1.5 min-w-0"
             {...springTap}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="text-lg" aria-hidden="true">🗂️</span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-lg" aria-hidden="true">⭐</span>
               <div className="text-left min-w-0">
-                <p className="text-white text-sm font-semibold">Categorie</p>
-                {disabledCategoryNames.length === 0
-                  ? <p className="text-slate-400 text-xs">Tutte e {WORD_CATEGORIES.length} accese</p>
-                  : <p className="text-teal-400 text-xs truncate">
-                      {deck.enabledNames.length} di {WORD_CATEGORIES.length}
-                      {disabledCategoryNames.length <= 2
-                        ? ` · ${disabledCategoryNames.length === 1 ? 'esclusa' : 'escluse'} ${disabledCategoryNames.join(' e ')}`
-                        : ' accese'}
-                    </p>}
+                <p className="text-white text-sm font-semibold truncate">Ruoli speciali</p>
+                {activeSpecialRoles.length > 0
+                  ? <p className="text-teal-400 text-xs">{activeSpecialRoles.length} attiv{activeSpecialRoles.length === 1 ? 'o' : 'i'}</p>
+                  : <p className="text-slate-400 text-xs">Nessuno attivo</p>}
               </div>
             </div>
             <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
-          {ageBand < 14 && (
-            <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+
+          {/* Word categories and age band: what the deck draws from. */}
+          <motion.button
+            type="button"
+            onClick={() => setShowCategories(true)}
+            className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1.5 min-w-0"
+            {...springTap}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-lg" aria-hidden="true">🗂️</span>
+              <div className="text-left min-w-0">
+                <p className="text-white text-sm font-semibold truncate">Categorie</p>
+                {disabledCategoryNames.length === 0
+                  ? <p className="text-slate-400 text-xs">Tutte accese</p>
+                  : <p className="text-teal-400 text-xs">{deck.enabledNames.length} di {WORD_CATEGORIES.length} accese</p>}
+              </div>
+            </div>
+            <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
+          </motion.button>
+        </div>
+        {(activeSpecialRoles.length > 0 || ageBand < 14) && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {activeSpecialRoles.map(role => (
+              <span key={role.label} className={`inline-block rounded-full border text-xs font-bold px-2.5 py-0.5 ${role.tint}`}>
+                {role.label}
+              </span>
+            ))}
+            {ageBand < 14 && (
               <span className="inline-block rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold px-2.5 py-0.5">
                 👪 Parole dai {ageBand} anni
               </span>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
         {deck.size === 0 && (
           <p className="text-rose-400 text-xs mt-2">Nessuna parola disponibile con queste categorie: accendine altre</p>
         )}
