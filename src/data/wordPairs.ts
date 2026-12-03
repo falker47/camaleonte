@@ -66,12 +66,12 @@ export const wordPairs: WordPairEntry[] = [
   // ──── Bevande ────
   { wordA: 'Succo d\'arancia', wordB: 'Coca Cola', wordC: 'Limonata', category: 'Bevande' },
   { wordA: 'Caffè', wordB: 'Tè', wordC: 'Camomilla', category: 'Bevande' },
-  { wordA: 'Birra', wordB: 'Vino', wordC: 'Cocktail', category: 'Bevande' },
+  { wordA: 'Birra', wordB: 'Vino', wordC: 'Cocktail', category: 'Bevande', notForFamily: true },
   { wordA: 'Cappuccino', wordB: 'Cioccolata calda', wordC: 'Latte', category: 'Bevande' },
   { wordA: 'Spremuta', wordB: 'Frullato', wordC: 'Frappè', category: 'Bevande' },
   { wordA: 'Whisky', wordB: 'Rum', category: 'Bevande', notForFamily: true },
   { wordA: 'Sakè', wordB: 'Vodka', wordC: 'Grappa', category: 'Bevande', notForFamily: true },
-  { wordA: 'Prosecco', wordB: 'Champagne', wordC: 'Spritz', category: 'Bevande' },
+  { wordA: 'Prosecco', wordB: 'Champagne', wordC: 'Spritz', category: 'Bevande', notForFamily: true },
   { wordA: 'Sorbetto', wordB: 'Limoncello', category: 'Bevande' },
 
   // ──── Cibo ────
@@ -253,7 +253,7 @@ export const wordPairs: WordPairEntry[] = [
 
   // ──── Giochi ────
   { wordA: 'Risiko', wordB: 'Monopoly', wordC: 'Cluedo', category: 'Giochi' },
-  { wordA: 'Poker', wordB: 'Blackjack', wordC: 'Burraco', category: 'Giochi' },
+  { wordA: 'Poker', wordB: 'Blackjack', wordC: 'Burraco', category: 'Giochi', notForFamily: true },
   { wordA: 'Puzzle', wordB: 'Cruciverba', wordC: 'Sudoku', category: 'Giochi' },
   { wordA: 'Scacchi', wordB: 'Dama', wordC: 'Domino', category: 'Giochi' },
   { wordA: 'Roulette', wordB: 'Slot machine', wordC: 'Lotteria', category: 'Giochi', notForFamily: true },
