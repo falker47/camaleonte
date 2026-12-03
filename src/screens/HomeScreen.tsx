@@ -72,7 +72,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <div className="home-screen relative flex flex-col items-center flex-1 min-h-0 px-6 pb-4 overflow-y-auto overflow-x-hidden">
+    <div className={`home-screen${savedGame ? ' home-screen--saved' : ''} relative flex flex-col items-center flex-1 min-h-0 px-6 pb-4 short:pb-3 overflow-y-auto overflow-x-hidden`}>
 
       {/* Score reference button */}
       <motion.button
@@ -103,7 +103,7 @@ export default function HomeScreen() {
 
         {/* Tagline */}
         <motion.p
-          className="home-tagline font-marker text-teal-100 tracking-[2px] text-base z-10 mt-2"
+          className="home-tagline font-marker text-teal-100 tracking-[2px] text-base z-10 mt-2 short:mt-1"
         >
           Chi si mimetizza fra voi?
         </motion.p>
@@ -114,29 +114,11 @@ export default function HomeScreen() {
           style={{ background: 'linear-gradient(90deg, transparent, rgba(45,212,191,0.5), transparent)' }}
         />
 
-        {/* Stats row */}
-        <motion.div className="flex gap-6 z-10">
-          <div className="text-center">
-            <div className="text-xl font-extrabold text-white">3-12</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Giocatori</div>
-          </div>
-          <div className="w-px bg-white/10 self-stretch" />
-          <div className="text-center">
-            <div className="text-xl font-extrabold text-white">5-15</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Min a manche</div>
-          </div>
-          <div className="w-px bg-white/10 self-stretch" />
-          <div className="text-center">
-            <div className="text-xl font-extrabold text-white">1</div>
-            <div className="text-[10px] text-teal-400/70 uppercase tracking-[1.5px]">Telefono</div>
-          </div>
-        </motion.div>
-
         {/* Recovery card: show useful progress without growing the Home layout. */}
         {savedGame && (
-          <div className="relative z-10 mt-5 w-full max-w-sm overflow-hidden rounded-2xl border border-teal-300/30 bg-slate-950/80 p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <div className="relative z-10 mt-3 w-full max-w-sm overflow-hidden rounded-2xl border border-teal-300/30 bg-slate-950/80 p-3 short:p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]">
             <div className="flex items-center gap-2.5">
-              <div aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-teal-300/25 bg-teal-400/15 text-teal-200">
+              <div aria-hidden="true" className="flex h-9 w-9 short:h-8 short:w-8 shrink-0 items-center justify-center rounded-xl border border-teal-300/25 bg-teal-400/15 text-teal-200">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="9" />
                   <path d="m10 8 6 4-6 4V8Z" fill="currentColor" stroke="none" />
@@ -181,7 +163,7 @@ export default function HomeScreen() {
               type="button"
               onClick={() => { void handleContinueSavedGame() }}
               disabled={resumingSavedGame}
-              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal-200/35 bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2.5 text-base font-bold text-white shadow-[0_6px_18px_rgba(13,148,136,0.18)] transition-colors hover:from-teal-500 hover:to-emerald-500 disabled:cursor-wait disabled:opacity-60"
+              className="mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal-200/35 bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-2.5 text-base font-bold text-white shadow-[0_6px_18px_rgba(13,148,136,0.18)] transition-colors hover:from-teal-500 hover:to-emerald-500 disabled:cursor-wait disabled:opacity-60"
               {...springTap}
             >
               {resumingSavedGame ? 'Ripristino…' : 'Continua partita'}
@@ -196,7 +178,7 @@ export default function HomeScreen() {
 
         <motion.button
           onClick={() => (savedGame ? setShowReplaceSaved(true) : goTo('setup'))}
-          className={`z-10 ${savedGame ? 'mt-3 w-full max-w-sm py-3.5 px-10 text-base' : 'mt-7 py-4 px-14 text-lg'} rounded-2xl font-bold transition-colors text-white`}
+          className={`z-10 ${savedGame ? 'mt-2.5 w-full max-w-sm py-3 short:py-2.5 px-10 text-base' : 'mt-7 py-4 px-14 text-lg'} rounded-2xl font-bold transition-colors text-white`}
           style={savedGame ? {
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid rgba(255,255,255,0.12)',
@@ -211,10 +193,10 @@ export default function HomeScreen() {
         </motion.button>
 
         {/* Secondary buttons */}
-        <motion.div className="flex gap-3 mt-3.5 z-10">
+        <motion.div className={`flex gap-3 ${savedGame ? 'mt-2.5' : 'mt-3.5'} z-10`}>
           <motion.button
             onClick={() => setShowTutorial(true)}
-            className="glass-button-secondary py-2.5 px-5 rounded-xl text-sm transition-colors"
+            className="glass-button-secondary py-2.5 short:py-2 px-5 rounded-xl text-sm transition-colors"
             {...springTap}
           >
             Come si gioca
@@ -223,7 +205,7 @@ export default function HomeScreen() {
           {canInstall && (
             <motion.button
               onClick={install}
-              className="glass-button-secondary py-2.5 px-5 rounded-xl text-sm transition-colors"
+              className="glass-button-secondary py-2.5 short:py-2 px-5 rounded-xl text-sm transition-colors"
               {...springTap}
             >
               Installa l'app
@@ -236,7 +218,7 @@ export default function HomeScreen() {
 
       {/* Footer area */}
       <motion.div
-        className="home-footer z-10 flex flex-col items-center shrink-0 gap-1.5 mt-6 bg-black/50 backdrop-blur-sm rounded-xl px-4 py-2.5"
+        className="home-footer z-10 flex flex-col items-center shrink-0 gap-1.5 short:gap-1 mt-3 short:mt-2 bg-black/50 backdrop-blur-sm rounded-xl px-4 py-2.5 short:py-2"
       >
         <button
           onClick={() => setShowSupport(true)}

@@ -305,7 +305,7 @@ export default function SetupScreen() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-4 py-4 gap-4 overflow-y-auto">
+    <div className="flex flex-col flex-1 min-h-0 px-4 py-3 gap-3 overflow-y-auto">
       <div className="flex items-center gap-3">
         <BackButton onClick={() => goTo('home')} />
         <h2 className="text-xl font-bold text-white">Nuova partita</h2>
@@ -338,7 +338,7 @@ export default function SetupScreen() {
 
       {/* Player names */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
           Giocatori ({validNames.length})
         </h3>
         <div className="grid grid-cols-3 gap-2">
@@ -393,7 +393,7 @@ export default function SetupScreen() {
 
       {/* Game duration */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
           Durata partita
         </h3>
         <div className="glass rounded-2xl p-1 flex gap-1">
@@ -429,7 +429,7 @@ export default function SetupScreen() {
             )
           })}
         </div>
-        <p className="mt-3 text-teal-300 text-xs font-semibold">
+        <p className="mt-2.5 text-teal-300 text-xs font-semibold">
           {duration === 'unlimited'
             ? 'Partita senza limite'
             : validNames.length >= 3
@@ -440,10 +440,10 @@ export default function SetupScreen() {
 
       {/* Role counts */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
           Ruoli
         </h3>
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <RoleCounter
             label="Il Camaleonte"
             description={"Non ha nessuna parola.\nDeve bluffare e indovinarla!"}
@@ -488,7 +488,7 @@ export default function SetupScreen() {
 
         {/* Info box */}
         {validNames.length >= 3 && impostorCount >= 1 && (
-          <div className="glass rounded-2xl px-4 py-3 mt-3">
+          <div className="glass rounded-2xl px-4 py-2 mt-2">
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
               <span className="text-indigo-400">{civilianCount} Civili</span>
               {camaleonteCount > 0 && (
@@ -508,7 +508,7 @@ export default function SetupScreen() {
         )}
 
         {/* Special roles button */}
-        <div className="glass rounded-2xl overflow-hidden mt-4">
+        <div className="glass rounded-2xl overflow-hidden mt-3">
           <motion.button
             onClick={() => setShowSpecialRoles(true)}
             className="w-full px-4 py-3 flex items-center justify-between"
@@ -736,16 +736,15 @@ interface RoleCounterProps {
 
 function RoleCounter({ label, description, value, min, max, color, onChange }: RoleCounterProps) {
   const dotColor = color === 'teal' ? 'bg-teal-400' : 'bg-orange-600'
+  // Name on top, counter below: Camaleonte and Talpa sit side by side.
   return (
-    <div className="flex items-center justify-between glass rounded-2xl px-4 py-3">
-      <div className="flex items-center gap-3">
-        <div className={`w-3 h-3 rounded-full ${dotColor}`} />
-        <div>
-          <p className="text-white text-sm font-semibold">{label}</p>
-          <p className="text-slate-400 text-xs whitespace-pre-line">{description}</p>
-        </div>
+    <div className="flex flex-col glass rounded-2xl px-3 py-2.5">
+      <div className="flex items-center gap-2">
+        <div className={`w-2.5 h-2.5 shrink-0 rounded-full ${dotColor}`} />
+        <p className="text-white text-sm font-semibold">{label}</p>
       </div>
-      <div className="flex items-center gap-3">
+      <p className="text-slate-400 text-[11px] leading-snug mt-0.5 whitespace-pre-line">{description}</p>
+      <div className="flex items-center justify-center gap-3 mt-auto pt-2">
         <button
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
