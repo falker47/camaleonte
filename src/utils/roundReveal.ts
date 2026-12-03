@@ -91,8 +91,28 @@ export function fitsTile(name: string): boolean {
 /**
  * CSS font size that keeps the widest word of `text` on one line inside the
  * nearest size container (`@container`), between `minPx` and `maxPx`.
+ * With `wholeLine` the whole text is kept on one line, not just its widest word.
  * Below `minPx` the text is allowed to wrap instead of becoming unreadable.
  */
-export function fitFontSize(text: string, maxPx: number, minPx = 12): string {
-  return `clamp(${minPx}px, calc(100cqi / ${widestWordEm(text).toFixed(2)}), ${maxPx}px)`
+export function fitFontSize(text: string, maxPx: number, minPx = 12, wholeLine = false): string {
+  const em = wholeLine ? Math.max(0.6, textWidthEm(text)) * SAFETY : widestWordEm(text)
+  return `clamp(${minPx}px, calc(100cqi / ${em.toFixed(2)}), ${maxPx}px)`
+}
+
+// Glyph widths in em for regular/semibold UI text (measured on Segoe UI, Arial, Roboto).
+const MID = /[frt ]/
+const LINE_SAFETY = 1.05
+
+function lineWidthEm(text: string): number {
+  return [...text].reduce((sum, c) =>
+    sum + (EXTRA_WIDE.test(c) ? 0.84 : NARROW.test(c) ? 0.25 : MID.test(c) ? 0.33 : UPPER.test(c) ? 0.66 : 0.53), 0) * LINE_SAFETY
+}
+
+/**
+ * CSS font size that keeps the whole `text` (regular or semibold) on one line
+ * inside the nearest `@container`, between `minPx` and `maxPx`. Below `minPx`
+ * the line may wrap.
+ */
+export function fitLineFontSize(text: string, maxPx: number, minPx: number): string {
+  return `clamp(${minPx}px, calc(100cqi / ${lineWidthEm(text).toFixed(2)}), ${maxPx}px)`
 }
