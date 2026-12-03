@@ -11,6 +11,7 @@ import {
   serializeGameSnapshot,
   undoLastVote,
 } from '../.test-build/store/gameSnapshot.js'
+import { getAgeBand } from '../.test-build/utils/pickWordPair.js'
 
 function player(id, name, role, word) {
   return {
@@ -260,6 +261,46 @@ test('current Eterno settings win over a conflicting legacy key', () => {
   assert.deepEqual(parsed.state.config.specialRoles, { eterno: false })
   assert.equal(parsed.state.players[1].specialRole, 'eterno')
   assert.equal(serializeGameSnapshot(parsed).includes('"spettro"'), false)
+})
+
+test('the excluded categories survive a snapshot; older saves without them still restore', () => {
+  const state = persistedState()
+  state.config.excludedCategories = ['Concetti', 'Intrattenimento']
+  const parsed = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(state, 130)))
+  assert.deepEqual(parsed?.state.config.excludedCategories, ['Concetti', 'Intrattenimento'])
+
+  const legacy = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(persistedState(), 131)))
+  assert.ok(legacy)
+  assert.equal(legacy.state.config.excludedCategories, undefined)
+
+  for (const broken of ['Concetti', ['Concetti', 3], { Concetti: true }]) {
+    const invalid = persistedState()
+    invalid.config.excludedCategories = broken
+    assert.equal(parseGameSnapshot(JSON.stringify(createGameSnapshot(invalid, 132))), null)
+  }
+})
+
+test('the age band survives a snapshot; an invalid one is rejected', () => {
+  const state = persistedState()
+  state.config.ageBand = 10
+  const parsed = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(state, 140)))
+  assert.equal(parsed?.state.config.ageBand, 10)
+
+  for (const broken of [8, '10', true]) {
+    const invalid = persistedState()
+    invalid.config.ageBand = broken
+    assert.equal(parseGameSnapshot(JSON.stringify(createGameSnapshot(invalid, 141))), null, String(broken))
+  }
+})
+
+test('a game saved with Family mode on still restores', () => {
+  const state = persistedState()
+  state.config.familyMode = true
+  const parsed = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(state, 142)))
+  assert.ok(parsed)
+  assert.equal(parsed.state.config.familyMode, true)
+  assert.equal(parsed.state.config.ageBand, undefined)
+  assert.equal(getAgeBand(parsed.state.config), 10)
 })
 
 test('addVote counts the vote and remembers its order', () => {

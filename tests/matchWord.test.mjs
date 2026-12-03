@@ -28,6 +28,9 @@ test('accepts the new aliases', () => {
   assert.equal(guess('boxe', 'Pugilato'), true)
   assert.equal(guess('mucca', 'Vacca'), true)
   assert.equal(guess('macchina', 'Auto'), true)
+  assert.equal(guess('seoul', 'Seul'), true)
+  assert.equal(guess('filadelfia', 'Philadelphia'), true)
+  assert.equal(guess('thè', 'Tè'), true)
 })
 
 test('rejects common roots, fragments and short words', () => {

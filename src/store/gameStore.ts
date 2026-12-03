@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { Screen, Player, WordPair, GameConfig } from './types'
 import { wordPairs } from '../data/wordPairs'
 import { shuffle } from '../utils/shuffle'
-import { pickWordPair } from '../utils/pickWordPair'
+import { getAgeBand, getExcludedCategories, getWordsForAge, pickWordPair } from '../utils/pickWordPair'
 import { assignRoles } from '../utils/assignRoles'
 import { checkWinCondition } from '../utils/winCondition'
 import { isWordMatch } from '../utils/matchWord'
@@ -154,7 +154,7 @@ interface GameState {
 export const useGameStore = create<GameState>((set, get) => ({
   screen: 'home',
   playerNames: [],
-  config: { camaleonteCount: 1, talpaCount: 0, duration: 2, specialRoles: {}, familyMode: false },
+  config: { camaleonteCount: 1, talpaCount: 0, duration: 2, specialRoles: {}, ageBand: 14 },
   players: [],
   wordPair: null,
   dealIndex: 0,
@@ -216,13 +216,23 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (reason === 'continue' && !canStartNextManche(manche, playerNames.length, config.duration)) return
 
     const nextManche = getMancheNumberForStart(manche, reason)
-    const { pair: raw, seenKeys } = pickWordPair(wordPairs, seenPairKeys, {
+    const ageBand = getAgeBand(config)
+    const pick = pickWordPair(wordPairs, seenPairKeys, {
       needsTriple: config.talpaCount > 1,
-      familyMode: config.familyMode === true,
+      ageBand,
+      excludedCategories: getExcludedCategories(config),
     })
-    const words = raw.wordC != null
-      ? shuffle([raw.wordA, raw.wordB, raw.wordC])
-      : shuffle([raw.wordA, raw.wordB])
+    // No entry fits the chosen categories (Setup prevents it; only an old save can
+    // get here): back to Setup, which explains what to turn on, instead of
+    // dealing words from categories the players left out.
+    if (pick === null) {
+      set({ screen: 'setup' })
+      return
+    }
+    const { pair: raw, seenKeys } = pick
+    // Only the words that suit the youngest player are dealt: a word left out
+    // goes to nobody and is never the civilians' word to guess.
+    const words = shuffle(getWordsForAge(raw, ageBand))
     const pair: WordPair = { wordA: words[0], wordB: words[1], wordC: words[2], category: raw.category }
     const players = assignRoles(playerNames, config, pair)
     set({

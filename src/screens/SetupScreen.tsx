@@ -5,10 +5,13 @@ import { rememberLastGroup } from '../store/gamePersistence'
 import type { GameConfig, GameDuration } from '../store/types'
 import BackButton from '../components/BackButton'
 import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
+import CategoriesOverlay, { type CategoryOption } from '../components/CategoriesOverlay'
 import { springTap } from '../constants/animations'
 import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES } from '../constants/gameConfig'
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
 import { wordPairs } from '../data/wordPairs'
+import { WORD_CATEGORY_INFO } from '../data/wordCategories'
+import { getAgeBand, getExcludedCategories, getWordCategories, isPairAllowed } from '../utils/pickWordPair'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
   { value: 1, valueLabel: '1', unitLabel: 'giro' },
@@ -17,13 +20,14 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
   { value: 'unlimited', valueLabel: '∞', unitLabel: 'senza limite' },
 ]
 
-const FAMILY_EXCLUDED_COUNT = wordPairs.filter(pair => pair.notForFamily === true).length
+const WORD_CATEGORIES = getWordCategories(wordPairs, WORD_CATEGORY_INFO.map(category => category.name))
+const CATEGORY_INFO = new Map(WORD_CATEGORY_INFO.map(category => [category.name, category]))
 
 interface Slot { id: number; name: string }
 
 /**
  * Setup reopens on the group that played last (same session or a previous one):
- * names, roles, special roles, duration and Family mode. Choices that differ from the
+ * names, roles, special roles, duration and age band. Choices that differ from the
  * suggestions stay marked as manual, so the auto-suggest effects keep them.
  */
 function getInitialSetup(playerNames: string[], config: GameConfig) {
@@ -75,7 +79,11 @@ export default function SetupScreen() {
   const [oracoloEnabled, setOracoloEnabled] = useState(initial.specialRoles.oracolo === true)
   const [showSpecialRoles, setShowSpecialRoles] = useState(false)
   // A household choice rather than a group one: kept even when the names change.
-  const [familyMode, setFamilyMode] = useState(config.familyMode === true)
+  const [ageBand, setAgeBand] = useState(() => getAgeBand(config))
+  // Same for the word categories. Only the excluded ones are kept, so a category
+  // added in a later version starts on.
+  const [excludedCategories, setExcludedCategories] = useState(() => getExcludedCategories(config))
+  const [showCategories, setShowCategories] = useState(false)
 
   // Auto-focus new field after adding
   useEffect(() => {
@@ -233,12 +241,46 @@ export default function SetupScreen() {
   const emptySlotCount = slots.filter(slot => slot.name.trim().length === 0).length
   const hasEmptySlots = emptySlotCount > 0
   const showEmptySlotErrors = validNames.length >= 3 && hasEmptySlots
+
+  // The deck this setup would play: categories turned on, the youngest player's
+  // age and, with more than one Talpa, only sets with three words for that age.
+  const deck = useMemo(() => {
+    const filter = { needsTriple: talpaCount > 1, ageBand, excludedCategories: [] }
+    const counts = new Map<string, number>()
+    let uncategorized = 0
+    for (const pair of wordPairs) {
+      if (!isPairAllowed(pair, filter)) continue
+      if (pair.category) counts.set(pair.category, (counts.get(pair.category) ?? 0) + 1)
+      else uncategorized += 1
+    }
+    const enabledNames = WORD_CATEGORIES.filter(name => !excludedCategories.includes(name))
+    const size = enabledNames.reduce((sum, name) => sum + (counts.get(name) ?? 0), uncategorized)
+    const options: CategoryOption[] = WORD_CATEGORIES.map(name => {
+      const count = counts.get(name) ?? 0
+      const enabled = enabledNames.includes(name)
+      let lockedReason: string | null = null
+      if (enabled && enabledNames.length === 1) lockedReason = 'Serve almeno una categoria accesa.'
+      else if (enabled && size > 0 && size === count) lockedReason = `Senza ${name} non resterebbero parole per questa partita.`
+      const info = CATEGORY_INFO.get(name)
+      return { name, description: info?.description ?? null, image: info?.image ?? null, count, enabled, lockedReason }
+    })
+    return { size, options, enabledNames }
+  }, [talpaCount, ageBand, excludedCategories])
+  const disabledCategoryNames = WORD_CATEGORIES.filter(name => !deck.enabledNames.includes(name))
+
+  const toggleCategory = (name: string) => {
+    setExcludedCategories(current => current.includes(name)
+      ? current.filter(category => category !== name)
+      : [...current, name])
+  }
+
   const canStart =
     validNames.length >= 3 &&
     impostorCount >= 1 &&
     impostorCount < validNames.length - 1 &&
     !hasDuplicates &&
-    !hasEmptySlots
+    !hasEmptySlots &&
+    deck.size > 0
 
   const addPlayer = () => {
     if (slots.length < MAX_PLAYERS) setSlots([...slots, { id: nextSlotId.current++, name: '' }])
@@ -297,15 +339,25 @@ export default function SetupScreen() {
 
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
-    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, familyMode }
+    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, ageBand, excludedCategories }
     setPlayerNames(filtered)
     setConfig(nextConfig)
     rememberLastGroup(filtered, nextConfig)
     startGame()
   }
 
+  // Special roles that will really be dealt: most need a minimum of players.
+  const activeSpecialRoles = [
+    { on: oracoloEnabled && validNames.length >= 4, label: '🔮 Oracolo', tint: 'bg-purple-900/20 border-purple-700/30 text-purple-400' },
+    { on: riccioEnabled && validNames.length >= 5, label: '🦔 Riccio', tint: 'bg-yellow-500/20 border-yellow-400/30 text-yellow-400' },
+    { on: duellantiEnabled, label: '⚔️ Duellanti', tint: 'bg-blue-900/20 border-blue-700/30 text-blue-400' },
+    { on: buffoneEnabled && validNames.length >= 5, label: '🃏 Buffone', tint: 'bg-red-500/20 border-red-400/30 text-red-400' },
+    { on: eternoEnabled && validNames.length >= 4, label: '🎐 L\'Eterno', tint: 'bg-cyan-500/20 border-cyan-400/30 text-cyan-400' },
+    { on: romeoGiuliettaEnabled && validNames.length >= 5, label: '💕 Romeo e Giulietta', tint: 'bg-rose-400/20 border-rose-300/30 text-rose-300' },
+  ].filter(role => role.on)
+
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-4 py-4 gap-4 overflow-y-auto">
+    <div className="flex flex-col flex-1 min-h-0 px-4 py-3 gap-3 overflow-y-auto">
       <div className="flex items-center gap-3">
         <BackButton onClick={() => goTo('home')} />
         <h2 className="text-xl font-bold text-white">Nuova partita</h2>
@@ -338,7 +390,7 @@ export default function SetupScreen() {
 
       {/* Player names */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
           Giocatori ({validNames.length})
         </h3>
         <div className="grid grid-cols-3 gap-2">
@@ -393,7 +445,7 @@ export default function SetupScreen() {
 
       {/* Game duration */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
           Durata partita
         </h3>
         <div className="glass rounded-2xl p-1 flex gap-1">
@@ -429,7 +481,7 @@ export default function SetupScreen() {
             )
           })}
         </div>
-        <p className="mt-3 text-teal-300 text-xs font-semibold">
+        <p className="mt-2.5 text-teal-300 text-xs font-semibold">
           {duration === 'unlimited'
             ? 'Partita senza limite'
             : validNames.length >= 3
@@ -440,10 +492,10 @@ export default function SetupScreen() {
 
       {/* Role counts */}
       <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-2">
+        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
           Ruoli
         </h3>
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <RoleCounter
             label="Il Camaleonte"
             description={"Non ha nessuna parola.\nDeve bluffare e indovinarla!"}
@@ -488,7 +540,7 @@ export default function SetupScreen() {
 
         {/* Info box */}
         {validNames.length >= 3 && impostorCount >= 1 && (
-          <div className="glass rounded-2xl px-4 py-3 mt-3">
+          <div className="glass rounded-2xl px-4 py-2 mt-2">
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
               <span className="text-indigo-400">{civilianCount} Civili</span>
               {camaleonteCount > 0 && (
@@ -507,90 +559,63 @@ export default function SetupScreen() {
           </div>
         )}
 
-        {/* Special roles button */}
-        <div className="glass rounded-2xl overflow-hidden mt-4">
+        {/* Special roles and word deck side by side, like the role counters.
+            Half a card is too narrow for the badges: they go below both. */}
+        <div className="grid grid-cols-2 gap-2 mt-3">
           <motion.button
+            type="button"
             onClick={() => setShowSpecialRoles(true)}
-            className="w-full px-4 py-3 flex items-center justify-between"
+            className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1.5 min-w-0"
             {...springTap}
           >
-            <div className="flex items-center gap-3">
-              <span className="text-lg">⭐</span>
-              <div className="text-left">
-                <p className="text-white text-sm font-semibold">Ruoli speciali</p>
-                {(() => {
-                  const active = [oracoloEnabled && validNames.length >= 4, riccioEnabled && validNames.length >= 5, duellantiEnabled, buffoneEnabled && validNames.length >= 5, eternoEnabled && validNames.length >= 4, romeoGiuliettaEnabled && validNames.length >= 5].filter(Boolean).length
-                  return active > 0
-                    ? <p className="text-teal-400 text-xs">{active} attiv{active === 1 ? 'o' : 'i'}</p>
-                    : <p className="text-slate-400 text-xs">Nessuno attivo</p>
-                })()}
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-lg" aria-hidden="true">⭐</span>
+              <div className="text-left min-w-0">
+                <p className="text-white text-sm font-semibold truncate">Ruoli speciali</p>
+                {activeSpecialRoles.length > 0
+                  ? <p className="text-teal-400 text-xs">{activeSpecialRoles.length} attiv{activeSpecialRoles.length === 1 ? 'o' : 'i'}</p>
+                  : <p className="text-slate-400 text-xs">Nessuno attivo</p>}
               </div>
             </div>
-            <span className="text-slate-500 text-sm">›</span>
+            <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
-          {(oracoloEnabled && validNames.length >= 4 || riccioEnabled && validNames.length >= 5 || duellantiEnabled || buffoneEnabled && validNames.length >= 5 || eternoEnabled && validNames.length >= 4 || romeoGiuliettaEnabled && validNames.length >= 5) && (
-            <div className="flex flex-wrap gap-1.5 px-4 pb-3">
-              {oracoloEnabled && validNames.length >= 4 && (
-                <span className="inline-block rounded-full bg-purple-900/20 border border-purple-700/30 text-purple-400 text-xs font-bold px-2.5 py-0.5">
-                  🔮 Oracolo
-                </span>
-              )}
-              {riccioEnabled && validNames.length >= 5 && (
-                <span className="inline-block rounded-full bg-yellow-500/20 border border-yellow-400/30 text-yellow-400 text-xs font-bold px-2.5 py-0.5">
-                  🦔 Riccio
-                </span>
-              )}
-              {duellantiEnabled && (
-                <span className="inline-block rounded-full bg-blue-900/20 border border-blue-700/30 text-blue-400 text-xs font-bold px-2.5 py-0.5">
-                  ⚔️ Duellanti
-                </span>
-              )}
-              {buffoneEnabled && validNames.length >= 5 && (
-                <span className="inline-block rounded-full bg-red-500/20 border border-red-400/30 text-red-400 text-xs font-bold px-2.5 py-0.5">
-                  🃏 Buffone
-                </span>
-              )}
-              {eternoEnabled && validNames.length >= 4 && (
-                <span className="inline-block rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-400 text-xs font-bold px-2.5 py-0.5">
-                  🎐 L'Eterno
-                </span>
-              )}
-              {romeoGiuliettaEnabled && validNames.length >= 5 && (
-                <span className="inline-block rounded-full bg-rose-400/20 border border-rose-300/30 text-rose-300 text-xs font-bold px-2.5 py-0.5">
-                  💕 Romeo e Giulietta
-                </span>
-              )}
-            </div>
-          )}
-        </div>
 
-        {/* Family mode: leaves out the word sets not suited to children. */}
-        <motion.button
-          type="button"
-          role="switch"
-          aria-checked={familyMode}
-          onClick={() => setFamilyMode(on => !on)}
-          className="glass rounded-2xl mt-3 w-full px-4 py-3 flex items-center justify-between gap-3"
-          {...springTap}
-        >
-          <div className="flex items-center gap-3">
-            <span className="text-lg" aria-hidden="true">👪</span>
-            <div className="text-left">
-              <p className="text-white text-sm font-semibold">Modalità Famiglia</p>
-              {familyMode
-                ? <p className="text-teal-400 text-xs">Attiva · {FAMILY_EXCLUDED_COUNT} voci escluse</p>
-                : <p className="text-slate-400 text-xs">Per giocare con i bambini</p>}
+          {/* Word categories and age band: what the deck draws from. */}
+          <motion.button
+            type="button"
+            onClick={() => setShowCategories(true)}
+            className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1.5 min-w-0"
+            {...springTap}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-lg" aria-hidden="true">🗂️</span>
+              <div className="text-left min-w-0">
+                <p className="text-white text-sm font-semibold truncate">Categorie</p>
+                {disabledCategoryNames.length === 0
+                  ? <p className="text-slate-400 text-xs">Tutte accese</p>
+                  : <p className="text-teal-400 text-xs">{deck.enabledNames.length} di {WORD_CATEGORIES.length} accese</p>}
+              </div>
             </div>
+            <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
+          </motion.button>
+        </div>
+        {(activeSpecialRoles.length > 0 || ageBand < 14) && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {activeSpecialRoles.map(role => (
+              <span key={role.label} className={`inline-block rounded-full border text-xs font-bold px-2.5 py-0.5 ${role.tint}`}>
+                {role.label}
+              </span>
+            ))}
+            {ageBand < 14 && (
+              <span className="inline-block rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold px-2.5 py-0.5">
+                👪 Parole dai {ageBand} anni
+              </span>
+            )}
           </div>
-          <div aria-hidden="true" className={`flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${familyMode ? 'bg-teal-500' : 'bg-slate-400/25'}`}>
-            <motion.div
-              className="h-5 w-5 rounded-full bg-white shadow-md"
-              initial={false}
-              animate={{ x: familyMode ? 22 : 3 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-            />
-          </div>
-        </motion.button>
+        )}
+        {deck.size === 0 && (
+          <p className="text-rose-400 text-xs mt-2">Nessuna parola disponibile con queste categorie: accendine altre</p>
+        )}
       </div>
 
       <motion.button
@@ -720,6 +745,18 @@ export default function SetupScreen() {
           />
         )}
       </AnimatePresence>
+
+      <AnimatePresence>
+        {showCategories && (
+          <CategoriesOverlay
+            categories={deck.options}
+            ageBand={ageBand}
+            onChangeAgeBand={setAgeBand}
+            onToggle={toggleCategory}
+            onClose={() => setShowCategories(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -736,16 +773,15 @@ interface RoleCounterProps {
 
 function RoleCounter({ label, description, value, min, max, color, onChange }: RoleCounterProps) {
   const dotColor = color === 'teal' ? 'bg-teal-400' : 'bg-orange-600'
+  // Name on top, counter below: Camaleonte and Talpa sit side by side.
   return (
-    <div className="flex items-center justify-between glass rounded-2xl px-4 py-3">
-      <div className="flex items-center gap-3">
-        <div className={`w-3 h-3 rounded-full ${dotColor}`} />
-        <div>
-          <p className="text-white text-sm font-semibold">{label}</p>
-          <p className="text-slate-400 text-xs whitespace-pre-line">{description}</p>
-        </div>
+    <div className="flex flex-col glass rounded-2xl px-3 py-2.5">
+      <div className="flex items-center gap-2">
+        <div className={`w-2.5 h-2.5 shrink-0 rounded-full ${dotColor}`} />
+        <p className="text-white text-sm font-semibold">{label}</p>
       </div>
-      <div className="flex items-center gap-3">
+      <p className="text-slate-400 text-[11px] leading-snug mt-0.5 whitespace-pre-line">{description}</p>
+      <div className="flex items-center justify-center gap-3 mt-auto pt-2">
         <button
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
