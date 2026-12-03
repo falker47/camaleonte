@@ -111,7 +111,7 @@ export default function RoundScreen() {
 
       {isLastChance && (
         <div
-          className="relative overflow-hidden rounded-2xl px-4 py-3.5"
+          className="relative shrink-0 overflow-hidden rounded-2xl px-4 py-3.5"
           style={{
             background: 'linear-gradient(135deg, rgba(127,29,29,0.18), rgba(76,5,25,0.12))',
             border: '1px solid rgba(251,113,133,0.28)',

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import type { Player, SpecialRole } from '../store/types'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
-import { arrangeImpostors, fitFontSize, getRoundOutcomeKind, isRoundWinner } from '../utils/roundReveal'
+import { arrangeImpostors, fitFontSize, fitLineFontSize, getRoundOutcomeKind, isRoundWinner } from '../utils/roundReveal'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 
@@ -80,13 +80,20 @@ export default function RoundReveal({ className = '' }: { className?: string }) 
   const note = (p: Player) =>
     p.specialRole === 'buffone' && p.eliminatedInTurno === 1 ? { text: 'bonus buffone', className: 'text-red-300' } : duelNote(p)
 
-  const impostorStatus = (p: Player): { text: string; className: string } => {
+  // `short` + `detail` are the half-width tile version: role and outcome on one line, the rest below.
+  const impostorStatus = (p: Player): { text: string; short: string; detail?: string; className: string } => {
     if (p.role === 'camaleonte') {
-      if (correctIds.includes(p.id)) return { text: 'ha indovinato la parola', className: 'text-emerald-300' }
-      return p.eliminated ? { text: 'eliminato', className: 'text-slate-400' } : { text: 'sopravvissuto', className: 'text-teal-200' }
+      if (correctIds.includes(p.id)) return { text: 'ha indovinato la parola', short: 'ha indovinato', className: 'text-emerald-300' }
+      return p.eliminated
+        ? { text: 'eliminato', short: 'eliminato', className: 'text-slate-400' }
+        : { text: 'sopravvissuto', short: 'sopravvissuto', className: 'text-teal-200' }
     }
-    if (p.eliminated) return { text: points(p) > 0 ? 'eliminata, punti parziali' : 'eliminata', className: 'text-slate-400' }
-    return { text: 'sopravvissuta', className: 'text-orange-200' }
+    if (p.eliminated) {
+      return points(p) > 0
+        ? { text: 'eliminata, punti parziali', short: 'eliminata', detail: 'punti parziali', className: 'text-slate-400' }
+        : { text: 'eliminata', short: 'eliminata', className: 'text-slate-400' }
+    }
+    return { text: 'sopravvissuta', short: 'sopravvissuta', className: 'text-orange-200' }
   }
 
   const talpaWord = (p: Player) =>
@@ -95,8 +102,13 @@ export default function RoundReveal({ className = '' }: { className?: string }) 
       : null
   const avatarClass = (p: Player) => (p.eliminated && !correctIds.includes(p.id) ? 'opacity-60 grayscale' : '')
 
-  // Two impostors side by side: avatar on top, name, role, outcome, points.
-  const renderTile = (p: Player) => {
+  // Role and outcome on one line ("Il Camaleonte eliminato"); both tiles of a row
+  // share the size that fits the longer of the two lines.
+  const tileLine = (p: Player) => `${TEAM[p.role === 'camaleonte' ? 'camaleonte' : 'talpa'].label} ${impostorStatus(p).short}`
+  const tileLineSize = (row: Player[]) => `min(${row.map(p => fitLineFontSize(tileLine(p), 11, 9)).join(', ')})`
+
+  // Two impostors side by side: avatar on top, name, role and outcome, points.
+  const renderTile = (p: Player, lineSize: string) => {
     const team = TEAM[p.role === 'camaleonte' ? 'camaleonte' : 'talpa']
     const won = isRoundWinner(p, kind, correctIds)
     const status = impostorStatus(p)
@@ -108,10 +120,17 @@ export default function RoundReveal({ className = '' }: { className?: string }) 
         <p className="mt-1.5 w-full text-base font-black leading-tight text-white break-words" style={{ fontSize: fitFontSize(p.name, 17) }}>
           {p.name}{p.specialRole ? ' ' : null}<SpecialIcon role={p.specialRole} className="text-xs font-normal" />
         </p>
-        <p className={`text-[11px] font-semibold ${team.text}`}>{team.label}</p>
-        <p className={`text-[11px] leading-snug ${status.className}`}>
-          {status.text}{extra && <span className={extra.className}> · {extra.text}</span>}
+        <p className="w-full leading-snug" style={{ fontSize: lineSize }}>
+          <span className={`font-semibold ${team.text}`}>{team.label}</span>{' '}
+          <span className={status.className}>{status.short}</span>
         </p>
+        {(status.detail || extra) && (
+          <p className="text-[11px] leading-snug">
+            {status.detail && <span className={status.className}>{status.detail}</span>}
+            {status.detail && extra && <span className="text-slate-500"> · </span>}
+            {extra && <span className={extra.className}>{extra.text}</span>}
+          </p>
+        )}
         {talpaWord(p)}
         <RoundPoints value={points(p)} className="mt-0.5 text-sm" />
       </div>
@@ -172,7 +191,7 @@ export default function RoundReveal({ className = '' }: { className?: string }) 
       </div>
 
       {arrangeImpostors(players).map(row => row.length === 2
-        ? <div key={row[0].id} className="grid grid-cols-2 gap-2">{row.map(renderTile)}</div>
+        ? <div key={row[0].id} className="grid grid-cols-2 gap-2">{row.map(p => renderTile(p, tileLineSize(row)))}</div>
         : renderRow(row[0]))}
 
       {civili.length > 0 && (
