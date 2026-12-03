@@ -377,6 +377,7 @@ function isWordPair(value: unknown): value is WordPair {
   if (typeof value.wordA !== 'string' || typeof value.wordB !== 'string') return false
   if (value.wordC !== undefined && typeof value.wordC !== 'string') return false
   if (value.category !== undefined && typeof value.category !== 'string') return false
+  if (value.leftOutWords !== undefined && !(Array.isArray(value.leftOutWords) && value.leftOutWords.every(word => typeof word === 'string'))) return false
   return true
 }
 

@@ -36,6 +36,11 @@ export interface WordPair {
   wordB: string
   wordC?: string
   category?: string
+  /**
+   * Only on the pair dealt: words of the entry the age band left out. Nobody
+   * gets them, but a Camaleonte guess that is one of them is still wrong.
+   */
+  leftOutWords?: string[]
 }
 
 /** An entry of the word list: a pair or triple. Word ages are in wordAges.ts. */

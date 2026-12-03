@@ -58,6 +58,13 @@ export function getWordsForAge(pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>
     .filter(word => getWordAge(word, pair) <= ageBand)
 }
 
+/** The words of an entry too hard for the age band: never dealt. */
+export function getWordsLeftOut(pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>, ageBand: AgeBand): string[] {
+  return [pair.wordA, pair.wordB, pair.wordC]
+    .filter((word): word is string => typeof word === 'string')
+    .filter(word => getWordAge(word, pair) > ageBand)
+}
+
 /**
  * Every category of the word list, once each: first those named in `order`,
  * in that order, then any other in alphabetical order.

@@ -1,3 +1,5 @@
+import type { WordPair } from '../store/types'
+
 const STOP_WORDS = new Set([
   'di', 'da', 'del', 'della', 'delle', 'dei', 'degli', 'd',
   'con', 'per', 'tra', 'fra', 'a', 'e',
@@ -135,4 +137,14 @@ export function isWordMatch(
     const score = matchScore(normalizedGuess, stripArticles(normalizeWord(word)), true)
     return score === null || score > best
   })
+}
+
+/**
+ * The Camaleonte's guess for the pair dealt: wordA is the civilians' word. The
+ * Talpa words, and the words the age band left out, count as wrong answers.
+ */
+export function isCamaleonteGuessRight(guess: string, pair: WordPair, aliases: string[] = []): boolean {
+  const otherWords = [pair.wordB, pair.wordC, ...(pair.leftOutWords ?? [])]
+    .filter((word): word is string => typeof word === 'string')
+  return isWordMatch(guess, pair.wordA, aliases, otherWords)
 }
