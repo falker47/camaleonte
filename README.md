@@ -63,7 +63,7 @@ Il gioco contiene **507 set di parole suddivisi in 16 categorie**, tra cui Cinem
 
 Le parole già uscite restano ricordate sul dispositivo, anche chiudendo l'app, e non tornano finché non sono uscite tutte le altre. A quel punto il giro ricomincia, senza riproporre subito l'ultima.
 
-Nel Setup puoi accendere la **Modalità Famiglia**, che toglie dal mazzo 14 set poco adatti ai bambini (morte, droghe, alcol e azzardo). La scelta resta salvata insieme all'ultimo gruppo.
+Nel Setup puoi accendere la **Modalità Famiglia**, che toglie dal mazzo 18 set poco adatti ai bambini (violenza e morte, droghe, alcol e azzardo). La scelta resta salvata insieme all'ultimo gruppo.
 
 Puoi scegliere una durata di **1, 2 o 3 giri**, oppure giocare senza limite. Ogni giro comprende una manche per ciascun partecipante: per esempio, con 5 giocatori e 2 giri si disputano 10 manche.
 

@@ -133,7 +133,8 @@ test('with the real list, a full Family deck with several Talpe never breaks the
 test('Family mode leaves out exactly the entries approved for exclusion', () => {
   const excluded = wordPairs.filter(pair => pair.notForFamily === true).map(pair => pair.wordA).sort()
   assert.deepEqual(excluded, [
-    'Birra', 'Bomba atomica', 'Cimitero', 'Guerra', 'Hiroshima', 'Joker', 'Pazzo',
-    'Poker', 'Prosecco', 'Roulette', 'Russare', 'Sakè', 'Sbornia', 'Whisky',
+    'Birra', 'Bomba atomica', 'Cimitero', 'Guerra', 'Guerra', 'Hiroshima', 'Hitler',
+    'Joker', 'Pazzo', 'Poker', 'Prosecco', 'Roulette', 'Russare', 'Sakè', 'Sbornia',
+    'Sorbetto', 'Videogioco', 'Whisky',
   ])
 })

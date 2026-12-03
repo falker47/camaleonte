@@ -72,7 +72,7 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Whisky', wordB: 'Rum', category: 'Bevande', notForFamily: true },
   { wordA: 'Sakè', wordB: 'Vodka', wordC: 'Grappa', category: 'Bevande', notForFamily: true },
   { wordA: 'Prosecco', wordB: 'Champagne', wordC: 'Spritz', category: 'Bevande', notForFamily: true },
-  { wordA: 'Sorbetto', wordB: 'Limoncello', category: 'Bevande' },
+  { wordA: 'Sorbetto', wordB: 'Limoncello', category: 'Bevande', notForFamily: true },
 
   // ──── Cibo ────
   { wordA: 'Pizza', wordB: 'Focaccia', wordC: 'Piadina', category: 'Cibo' },
@@ -146,7 +146,7 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Fortuna', wordB: 'Destino', wordC: 'Karma', category: 'Concetti' },
   { wordA: 'Coraggio', wordB: 'Pazienza', wordC: 'Gentilezza', category: 'Concetti' },
   { wordA: 'Vendetta', wordB: 'Giustizia', wordC: 'Punizione', category: 'Concetti' },
-  { wordA: 'Guerra', wordB: 'Rivoluzione', wordC: 'Resistenza', category: 'Concetti' },
+  { wordA: 'Guerra', wordB: 'Rivoluzione', wordC: 'Resistenza', category: 'Concetti', notForFamily: true },
   { wordA: 'Sfida', wordB: 'Scommessa', wordC: 'Incontro', category: 'Concetti' },
   { wordA: 'Fuga', wordB: 'Esilio', wordC: 'Corsa', category: 'Concetti' },
   { wordA: 'Trappola', wordB: 'Inganno', wordC: 'Complotto', category: 'Concetti' },
@@ -235,7 +235,7 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Natale', wordB: 'Capodanno', wordC: 'Pasqua', category: 'Cultura' },
   { wordA: 'Carnevale', wordB: 'Circo', wordC: 'Luna park', category: 'Cultura' },
   { wordA: 'Braille', wordB: 'Codice Morse', wordC: 'Linguaggio dei segni', category: 'Cultura' },
-  { wordA: 'Hitler', wordB: 'Stalin', wordC: 'Mussolini', category: 'Cultura' },
+  { wordA: 'Hitler', wordB: 'Stalin', wordC: 'Mussolini', category: 'Cultura', notForFamily: true },
   { wordA: 'Anime', wordB: 'Manga', wordC: 'Fumetto', category: 'Cultura' },
 
   // ──── Fantasy ────
@@ -258,7 +258,7 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Scacchi', wordB: 'Dama', wordC: 'Domino', category: 'Giochi' },
   { wordA: 'Roulette', wordB: 'Slot machine', wordC: 'Lotteria', category: 'Giochi', notForFamily: true },
   { wordA: 'Karaoke', wordB: 'Mimo', wordC: 'Cabaret', category: 'Giochi' },
-  { wordA: 'Videogioco', wordB: 'Gioco d\'azzardo', wordC: 'Gioco da tavolo', category: 'Giochi' },
+  { wordA: 'Videogioco', wordB: 'Gioco d\'azzardo', wordC: 'Gioco da tavolo', category: 'Giochi', notForFamily: true },
 
   // ──── Luoghi ────
   { wordA: 'Bologna', wordB: 'Napoli', wordC: 'Firenze', category: 'Luoghi' },
