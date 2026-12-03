@@ -262,6 +262,23 @@ test('current Eterno settings win over a conflicting legacy key', () => {
   assert.equal(serializeGameSnapshot(parsed).includes('"spettro"'), false)
 })
 
+test('the excluded categories survive a snapshot; older saves without them still restore', () => {
+  const state = persistedState()
+  state.config.excludedCategories = ['Concetti', 'Intrattenimento']
+  const parsed = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(state, 130)))
+  assert.deepEqual(parsed?.state.config.excludedCategories, ['Concetti', 'Intrattenimento'])
+
+  const legacy = parseGameSnapshot(serializeGameSnapshot(createGameSnapshot(persistedState(), 131)))
+  assert.ok(legacy)
+  assert.equal(legacy.state.config.excludedCategories, undefined)
+
+  for (const broken of ['Concetti', ['Concetti', 3], { Concetti: true }]) {
+    const invalid = persistedState()
+    invalid.config.excludedCategories = broken
+    assert.equal(parseGameSnapshot(JSON.stringify(createGameSnapshot(invalid, 132))), null)
+  }
+})
+
 test('addVote counts the vote and remembers its order', () => {
   const start = createInitialVoteSession()
 

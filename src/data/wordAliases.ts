@@ -7,57 +7,28 @@
  * in matchWord.ts li gestisce automaticamente.
  */
 const WORD_ALIASES: Record<string, string[]> = {
-  // Animali
-  'Polpo': ['Piovra'],
-  'Topo': ['Ratto'],
-  'Vacca': ['Mucca'],
+  // Cibo
   'Maiale': ['Porco', 'Suino'],
-  'Asino': ['Somaro', 'Ciuco'],
-  'Scarafaggio': ['Blatta'],
-  'Orangotango': ['Orango'],
-  'Gambero': ['Gamberetto'],
-  'Dinosauro': ['Dino'],
-
-  // Bevande
   'Frullato': ['Smoothie'],
   'Frappè': ['Milkshake'],
   'Caffè': ['Espresso'],
   'Coca Cola': ['Coke'],
-
-  // Cibo
+  'Tè': ['Thè', 'Tea'],
+  'Gazzosa': ['Gassosa'],
+  'Orzo': ['Caffè d\'orzo'],
+  'Decaffeinato': ['Deca', 'Dek'],
   'Anguria': ['Cocomero'],
   'Hamburger': ['Burger'],
   'Patatine fritte': ['Patate fritte'],
   'Profiterol': ['Profiterole', 'Profiteroles'],
+  'Cocco': ['Noce di cocco'],
+  'Arancino': ['Arancina'],
 
-  // Concetti
-  'Sbornia': ['Sbronza', 'Ubriacatura'],
-  'Scoreggia': ['Peto'],
-  'Brufolo': ['Foruncolo'],
-  'Ubriaco': ['Sbronzo', 'Brillo'],
-  'Pazzo': ['Matto'],
+  // Intrattenimento
+  'Dinosauro': ['Dino'],
   'Lupo mannaro': ['Licantropo'],
-
-  // Oggetti
-  'Lente d\'ingrandimento': ['Lente'],
-  'Navigatore GPS': ['GPS', 'Navigatore'],
-  'Climatizzatore': ['Condizionatore', 'Aria condizionata'],
-  'Stampella': ['Gruccia', 'Stampelle'],
-  'Sedia a rotelle': ['Carrozzina', 'Carrozzella'],
-  'Frigorifero': ['Frigo'],
-  'Termosifone': ['Calorifero', 'Radiatore'],
-  'Lavastoviglie': ['Lavapiatti'],
-  'Stuzzicadenti': ['Stecchino'],
-  'Scolapasta': ['Colapasta'],
-  'Bagnoschiuma': ['Docciaschiuma'],
-  'Telecamera': ['Videocamera'],
-  'Videocassetta': ['VHS', 'Cassetta'],
-
-  // Professioni
-  'Dottore': ['Medico'],
-  'Cuoco': ['Chef'],
-
-  // Sport
+  'Acchiapparella': ['Ce l\'hai', 'Chiapparello', 'Prendersi'],
+  'Pianoforte': ['Piano'],
   'Calciobalilla': ['Biliardino', 'Calcetto', 'Calcio balilla'],
   'Ping pong': ['Tennis da tavolo', 'Tennistavolo'],
   'Pallavolo': ['Volley'],
@@ -65,29 +36,15 @@ const WORD_ALIASES: Record<string, string[]> = {
   'Basket': ['Pallacanestro'],
   'Pallanuoto': ['Waterpolo'],
   'Freccette': ['Darts'],
-
-  // Tecnologia
-  'Smartphone': ['Cellulare', 'Telefonino'],
-  'Computer': ['PC'],
-  'Computer portatile': ['Portatile', 'Laptop'],
+  'Badminton': ['Volano'],
+  'Formula 1': ['Formula uno', 'F1'],
+  'Calcio d\'angolo': ['Corner'],
+  'Fuorigioco': ['Offside'],
+  'Olimpiadi': ['Giochi olimpici'],
   'Videogioco': ['Videogame'],
   'Serie TV': ['Telefilm'],
   'Televisione': ['TV', 'Tele'],
-  'Email': ['Mail', 'Posta elettronica'],
-  'Sms': ['Messaggio'],
-
-  // Trasporti
-  'Bicicletta': ['Bici'],
-  'Moto': ['Motocicletta'],
-  'Automobile': ['Macchina', 'Auto'],
-  'Auto': ['Macchina', 'Automobile'],
-  'Autobus': ['Bus'],
-  'Aereo': ['Aeroplano'],
-  'Sottomarino': ['Sommergibile'],
-  'Dirigibile': ['Zeppelin'],
-  'Metro': ['Metropolitana'],
-
-  // Nomi Propri
+  'Emoji': ['Emoticon', 'Faccina'],
   'Capitan America': ['Captain America', 'Cap'],
   'Spider Man': ['Uomo Ragno'],
   'Topolino': ['Mickey Mouse'],
@@ -102,12 +59,83 @@ const WORD_ALIASES: Record<string, string[]> = {
   'Aladdin': ['Aladino'],
   'Babbo Natale': ['Santa Claus'],
   'James Bond': ['007', 'Agente 007'],
+  'Rapunzel': ['Raperonzolo'],
+  'Oceania': ['Moana'],
+  'Star Wars': ['Guerre stellari'],
+
+  // Luoghi
+  'Bicicletta': ['Bici'],
+  'Moto': ['Motocicletta'],
+  'Automobile': ['Macchina', 'Auto'],
+  'Auto': ['Macchina', 'Automobile'],
+  'Autobus': ['Bus'],
+  'Aereo': ['Aeroplano'],
+  'Sottomarino': ['Sommergibile'],
+  'Dirigibile': ['Zeppelin'],
+  'Metro': ['Metropolitana'],
+  'Camion dei pompieri': ['Autopompa'],
+  'Auto della polizia': ['Macchina della polizia'],
+  'Skilift': ['Sciovia'],
+  'Risciò': ['Rickshaw'],
+  'Londra': ['London'],
+  'Parigi': ['Paris'],
+  'Seul': ['Seoul'],
+  'Philadelphia': ['Filadelfia'],
+
+  // Natura
+  'Polpo': ['Piovra'],
+  'Topo': ['Ratto'],
+  'Vacca': ['Mucca'],
+  'Asino': ['Somaro', 'Ciuco'],
+  'Scarafaggio': ['Blatta'],
+  'Orangotango': ['Orango'],
+  'Gambero': ['Gamberetto'],
+  'Tsunami': ['Maremoto'],
+
+  // Oggetti
+  'Pantaloncini': ['Shorts'],
+  'Lente d\'ingrandimento': ['Lente'],
+  'Navigatore GPS': ['GPS', 'Navigatore'],
+  'Climatizzatore': ['Condizionatore', 'Aria condizionata'],
+  'Stampella': ['Gruccia', 'Stampelle'],
+  'Sedia a rotelle': ['Carrozzina', 'Carrozzella'],
+  'Frigorifero': ['Frigo'],
+  'Termosifone': ['Calorifero', 'Radiatore'],
+  'Lavastoviglie': ['Lavapiatti'],
+  'Stuzzicadenti': ['Stecchino'],
+  'Scolapasta': ['Colapasta'],
+  'Bagnoschiuma': ['Docciaschiuma'],
+  'Telecamera': ['Videocamera'],
+  'Videocassetta': ['VHS', 'Cassetta'],
+  'Smartphone': ['Cellulare', 'Telefonino'],
+  'Computer': ['PC'],
+  'Computer portatile': ['Portatile', 'Laptop'],
+  'Email': ['Mail', 'Posta elettronica'],
+  'Sms': ['Messaggio'],
+  'Joystick': ['Joypad', 'Controller'],
+  'Chiavetta USB': ['USB', 'Pennetta', 'Pendrive'],
+  'Hard disk': ['Disco rigido'],
+  'Altoparlante': ['Cassa'],
+
+  // Persone
+  'Sbornia': ['Sbronza', 'Ubriacatura'],
+  'Scoreggia': ['Peto'],
+  'Brufolo': ['Foruncolo'],
+  'Ubriaco': ['Sbronzo', 'Brillo'],
+  'Pazzo': ['Matto'],
+  'Dottore': ['Medico'],
+  'Cuoco': ['Chef'],
+  'Pompiere': ['Vigile del fuoco'],
+  'Professore': ['Professoressa', 'Prof'],
+  'Guardia del corpo': ['Bodyguard'],
+  'Babysitter': ['Tata'],
+  'Hostess': ['Assistente di volo'],
+  'DJ': ['Deejay', 'Disc jockey'],
   'Leonardo Dicaprio': ['Di Caprio'],
   'Napoleone': ['Bonaparte'],
   'Dante': ['Alighieri'],
   'Galileo': ['Galilei'],
-  'Londra': ['London'],
-  'Parigi': ['Paris'],
+  'Gandhi': ['Ghandi'],
 }
 
 export function getAliases(word: string): string[] | undefined {

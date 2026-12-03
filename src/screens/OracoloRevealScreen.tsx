@@ -5,17 +5,19 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import RoleTag from '../components/RoleTag'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { springTap } from '../constants/animations'
+import { MiniBunting } from '../components/HomeDecorations'
 import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 
+// Same chip colours as on the distribution card, readable on the jungle surface.
 const SPECIAL_ROLE_BADGES: Record<string, { emoji: string; label: string; classes: string }> = {
-  buffone: { emoji: '🃏', label: 'Buffone', classes: 'bg-red-500/20 border-red-400/30 text-red-400' },
-  eterno: { emoji: '🎐', label: 'L\'Eterno', classes: 'bg-cyan-500/20 border-cyan-400/30 text-cyan-400' },
-  duellante: { emoji: '⚔️', label: 'Duellante', classes: 'bg-blue-900/20 border-blue-700/30 text-blue-400' },
-  romeo: { emoji: '💕', label: 'Romeo', classes: 'bg-rose-400/20 border-rose-300/30 text-rose-300' },
-  giulietta: { emoji: '💕', label: 'Giulietta', classes: 'bg-rose-400/20 border-rose-300/30 text-rose-300' },
-  riccio: { emoji: '🦔', label: 'Riccio', classes: 'bg-yellow-500/20 border-yellow-400/30 text-yellow-400' },
-  oracolo: { emoji: '🔮', label: 'Oracolo', classes: 'bg-purple-900/20 border-purple-700/30 text-purple-400' },
+  buffone: { emoji: '🃏', label: 'Buffone', classes: 'bg-red-500/20 border-red-400/35 text-red-300' },
+  eterno: { emoji: '🎐', label: 'L\'Eterno', classes: 'bg-cyan-500/20 border-cyan-400/35 text-cyan-300' },
+  duellante: { emoji: '⚔️', label: 'Duellante', classes: 'bg-blue-500/20 border-blue-400/35 text-blue-300' },
+  romeo: { emoji: '💕', label: 'Romeo', classes: 'bg-rose-400/20 border-rose-300/35 text-rose-300' },
+  giulietta: { emoji: '💕', label: 'Giulietta', classes: 'bg-rose-400/20 border-rose-300/35 text-rose-300' },
+  riccio: { emoji: '🦔', label: 'Riccio', classes: 'bg-yellow-500/20 border-yellow-400/35 text-yellow-300' },
+  oracolo: { emoji: '🔮', label: 'Oracolo', classes: 'bg-purple-500/20 border-purple-400/35 text-purple-300' },
 }
 
 export default function OracoloRevealScreen() {
@@ -60,7 +62,7 @@ export default function OracoloRevealScreen() {
         </div>
         <motion.button
           onClick={() => setRevealUnlocked(true)}
-          className="w-full max-w-xs bg-purple-500 hover:bg-purple-400 active:bg-purple-600 text-white font-bold py-5 rounded-2xl text-lg transition-colors"
+          className="w-full max-w-xs bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black font-bold py-5 rounded-2xl text-lg transition-colors shadow-[0_8px_32px_rgba(20,184,166,0.3)]"
           {...springTap}
         >
           Rivela ruolo
@@ -77,47 +79,38 @@ export default function OracoloRevealScreen() {
     return (
       <div className="flex flex-col items-center justify-center flex-1 px-5 py-8 gap-6">
         <motion.div
-          className="absolute inset-0 pointer-events-none z-0"
-          style={{ backgroundColor: 'rgba(168, 85, 247, 0.12)' }}
+          className="absolute inset-0 bg-teal-300 pointer-events-none z-0"
           initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 1, 0.6] }}
-          transition={{ duration: 0.8 }}
+          animate={{ opacity: [0, 0.15, 0] }}
+          transition={{ duration: 0.6 }}
         />
 
-        <div className="flex flex-col items-center gap-3 relative z-10">
-          <motion.div
-            className="text-5xl"
-            initial={{ scale: 0, rotate: -20 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-          >
-            🔮
-          </motion.div>
-          <p className="text-slate-400 text-sm uppercase tracking-widest">L'Oracolo rivela</p>
-          <motion.h2
-            className="text-3xl font-black text-white text-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            {revealedPlayer.name}
-          </motion.h2>
-        </div>
-
-        <motion.div
-          className="flex flex-col items-center gap-4 w-full max-w-xs relative z-10"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+        {/* The same jungle card as the distribution and the result */}
+        <motion.section
+          aria-label="Ruolo svelato dall'Oracolo"
+          className="jungle-card w-full max-w-xs rounded-3xl px-6 pt-10 pb-6 text-center z-10"
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 20 }}
         >
-          <div className="glass rounded-2xl px-6 py-5 text-center w-full" style={{ borderColor: 'rgba(168, 85, 247, 0.3)' }}>
+          <MiniBunting className="h-12 opacity-45" />
+          <div className="relative">
+            <p className="font-marker text-teal-200 text-[15px] leading-tight">🔮 L'Oracolo rivela</p>
+            <motion.h2
+              className="font-brand uppercase text-white text-[clamp(26px,9vw,36px)] leading-[1.05] mt-2 [text-wrap:balance] [overflow-wrap:anywhere] [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              {revealedPlayer.name}
+            </motion.h2>
             <motion.div
-              className="text-5xl mb-3"
+              className="text-5xl mt-4 mb-3"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.4, stiffness: 300, damping: 15 }}
             >
-              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto" /> : '😇'}
+              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : '😇'}
             </motion.div>
             <div className="flex items-center justify-center gap-2 flex-wrap">
               <RoleTag role={revealedPlayer.role} size="lg" />
@@ -128,7 +121,7 @@ export default function OracoloRevealScreen() {
               )}
             </div>
           </div>
-        </motion.div>
+        </motion.section>
 
         <motion.button
           onClick={() => oracoloReveal(revealedPlayer.id)}
@@ -145,14 +138,19 @@ export default function OracoloRevealScreen() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-5 py-6 gap-5 overflow-y-auto">
-      <div className="flex flex-col items-center gap-2">
-        <span className="text-5xl">🔮</span>
-        <h2 className="text-2xl font-black text-purple-400">L'Oracolo rivela!</h2>
-        <p className="text-slate-400 text-sm text-center">
-          {eliminatedThisTurno?.name} può svelare il ruolo di un giocatore
-        </p>
-      </div>
+    <div className="flex flex-col flex-1 min-h-0 px-5 py-6 gap-4 overflow-y-auto">
+      <section className="jungle-card shrink-0 rounded-2xl px-4 pt-5 pb-3 text-center">
+        <MiniBunting className="h-10 opacity-40" />
+        <div className="relative">
+          <span className="block text-4xl leading-none" aria-hidden="true">🔮</span>
+          <h2 className="mt-2 font-brand uppercase text-white text-[clamp(20px,6.2vw,26px)] leading-none [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
+            L'Oracolo rivela!
+          </h2>
+          <p className="mt-1.5 text-sm text-teal-50/85">
+            {eliminatedThisTurno?.name} può svelare il ruolo di un giocatore
+          </p>
+        </div>
+      </section>
 
       <div className="flex flex-col gap-2">
         {targets.map((player, i) => {
@@ -161,7 +159,7 @@ export default function OracoloRevealScreen() {
             <motion.button
               key={player.id}
               onClick={() => setSelectedId(player.id)}
-              className="flex items-center gap-3 glass rounded-2xl px-4 py-3 hover:bg-purple-900/10 transition-colors border border-transparent hover:border-purple-700/20"
+              className="flex items-center gap-3 glass rounded-2xl px-4 py-3 hover:bg-teal-400/10 transition-colors border border-transparent hover:border-teal-300/25"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               {...springTap}

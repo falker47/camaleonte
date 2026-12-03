@@ -6,8 +6,9 @@ import ScoreReference from './ScoreReference'
 import { useDialog } from '../hooks/useDialog'
 
 const STEPS: { emoji?: string; image?: string; title: string; text: string }[] = [
+  { emoji: '📱', title: 'Un solo telefono', text: 'Si gioca da 3 a 12 giocatori con un solo telefono, da passare di mano in mano. Ogni manche dura dai 5 ai 15 minuti.' },
   { emoji: '🎭', title: 'I tre ruoli', text: 'I ruoli sono Civili, Talpa e Camaleonte. I Civili ricevono una parola, la Talpa una simile ma diversa, e il Camaleonte non riceve nulla! Con 3 o 4 giocatori il setup propone solo la Talpa, con 5 solo il Camaleonte, da 6 in su entrambi.' },
-  { emoji: '🔤', title: 'Le parole', text: 'Civili e Talpa ricevono parole della stessa categoria (es. Pizza e Focaccia), ma non sanno quale delle due hanno. Il Camaleonte deve bluffare senza parola.' },
+  { emoji: '🔤', title: 'Le parole', text: 'Civili e Talpa ricevono parole della stessa categoria (es. Pizza e Focaccia), ma non sanno quale delle due hanno. Il Camaleonte deve bluffare senza parola. Nel setup puoi scegliere da quali categorie pescarle e attivare la Modalità Famiglia.' },
   { emoji: '💬', title: 'Dai un indizio', text: 'Il gioco indica chi inizia, poi a turno ognuno dice una parola o frase breve per descrivere la propria parola. Attenti a non rivelare troppo... e a non tradirvi!' },
   { emoji: '🗳️', title: 'Votate', text: 'Dopo il giro di indizi, votate chi eliminare. In caso di parità si rivota o si procede con eliminazione casuale.' },
   { emoji: '🎯', title: 'Obiettivi', text: 'I Civili devono eliminare tutti gli impostori. La Talpa e il Camaleonte vincono se sopravvivono abbastanza a lungo \u2014 più siete, più turni dovranno resistere!' },

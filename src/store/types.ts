@@ -48,4 +48,6 @@ export interface GameConfig {
   specialRoles?: { buffone?: boolean; eterno?: boolean; duellanti?: boolean; romeoGiulietta?: boolean; riccio?: boolean; oracolo?: boolean }
   /** Family mode: the entries marked notForFamily are never dealt. Missing means off. */
   familyMode?: boolean
+  /** Word categories turned off in Setup. Missing means none. */
+  excludedCategories?: string[]
 }

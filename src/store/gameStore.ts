@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { Screen, Player, WordPair, GameConfig } from './types'
 import { wordPairs } from '../data/wordPairs'
 import { shuffle } from '../utils/shuffle'
-import { pickWordPair } from '../utils/pickWordPair'
+import { getExcludedCategories, pickWordPair } from '../utils/pickWordPair'
 import { assignRoles } from '../utils/assignRoles'
 import { checkWinCondition } from '../utils/winCondition'
 import { isWordMatch } from '../utils/matchWord'
@@ -216,10 +216,19 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (reason === 'continue' && !canStartNextManche(manche, playerNames.length, config.duration)) return
 
     const nextManche = getMancheNumberForStart(manche, reason)
-    const { pair: raw, seenKeys } = pickWordPair(wordPairs, seenPairKeys, {
+    const pick = pickWordPair(wordPairs, seenPairKeys, {
       needsTriple: config.talpaCount > 1,
       familyMode: config.familyMode === true,
+      excludedCategories: getExcludedCategories(config),
     })
+    // No entry fits the chosen categories (Setup prevents it; only an old save can
+    // get here): back to Setup, which explains what to turn on, instead of
+    // dealing words from categories the players left out.
+    if (pick === null) {
+      set({ screen: 'setup' })
+      return
+    }
+    const { pair: raw, seenKeys } = pick
     const words = raw.wordC != null
       ? shuffle([raw.wordA, raw.wordB, raw.wordC])
       : shuffle([raw.wordA, raw.wordB])

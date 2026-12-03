@@ -29,6 +29,20 @@ test('Family mode is remembered with the group and must be a boolean', () => {
   assert.equal(parseLastGroup(broken), null)
 })
 
+test('the excluded categories are remembered with the group and must be a list of names', () => {
+  const group = { names: ['Anna', 'Bruno', 'Carla'], config: { ...config, excludedCategories: ['Concetti'] } }
+  assert.deepEqual(parseLastGroup(serializeLastGroup(group))?.config.excludedCategories, ['Concetti'])
+
+  const allOn = { names: ['Anna', 'Bruno', 'Carla'], config: { ...config, excludedCategories: [] } }
+  assert.deepEqual(parseLastGroup(serializeLastGroup(allOn))?.config.excludedCategories, [])
+
+  const legacy = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config })
+  assert.equal(parseLastGroup(legacy)?.config.excludedCategories, undefined)
+
+  const broken = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config: { ...config, excludedCategories: 'Concetti' } })
+  assert.equal(parseLastGroup(broken), null)
+})
+
 test('last group parsing cleans names: trims, drops empty and duplicate names', () => {
   const raw = JSON.stringify({
     version: 1,
