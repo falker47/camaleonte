@@ -9,7 +9,7 @@ const pt = (n: number) => `${n}\u00A0pt`
 const SURVIVAL_THRESHOLDS = [
   { range: '3–5', threshold: 2 },
   { range: '6–8', threshold: 3 },
-  { range: '9+', threshold: 4 },
+  { range: '9–12', threshold: 4 },
 ]
 
 const CIVILE_ROWS = [
@@ -24,19 +24,21 @@ const CAMALEONTE_ROWS: ScoreRow[] = [
   { scenario: 'Eliminato, non indovina', merged: pt(0), color: 'text-slate-500' },
 ]
 
+// What the game really does (calcFinalScores): an eliminated Talpa scores the
+// Civili eliminated before her, max 2, whoever wins the manche.
 const TALPA_ROWS: ScoreRow[] = [
   { scenario: 'Sopravvive fino alla soglia', small: pt(3), large: pt(4) },
-  { scenario: 'Eliminata, civili vincono', merged: `1\u00A0pt / civile eliminato (max 2)` },
-  { scenario: 'Eliminata, impostori sopravvivono', merged: pt(0), color: 'text-slate-500' },
+  { scenario: 'Eliminata', merged: `1\u00A0pt per Civile uscito prima (max 2)` },
 ]
 
+// Same order and names as the Setup panel; only two roles change the points.
 const SPECIAL_ROLES = [
-  { name: '🃏 Buffone', color: 'text-red-400', effect: `+${pt(2)} se eliminato al 1° turno` },
-  { name: '⚔️ Duellanti', color: 'text-blue-400', effect: `Il primo eliminato perde 1\u00A0pt, l'altro guadagna 1\u00A0pt. Pareggio se eliminati nello stesso turno.` },
-  { name: '💕 Romeo & Giulietta', color: 'text-rose-300', effect: 'Nessun effetto sui punti. Se uno cade, cade anche l\'altro.' },
-  { name: '🦔 Riccio', color: 'text-yellow-400', effect: 'Nessun bonus punti. Se eliminato, trascina un avversario con sé.' },
-  { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: "Nessun bonus punti. Vota anche dopo l'eliminazione; in parità decide chi eliminare." },
-  { name: '🔮 Oracolo', color: 'text-purple-400', effect: 'Nessun bonus punti. Se eliminato, svela il ruolo di un giocatore.' },
+  { name: "🔮 L'Oracolo", color: 'text-purple-400', effect: 'Se eliminato, svela il ruolo di un giocatore.' },
+  { name: '🦔 Il Riccio', color: 'text-yellow-400', effect: 'Se eliminato, trascina con sé un altro giocatore.' },
+  { name: '⚔️ I Duellanti', color: 'text-blue-400', effect: `Il primo eliminato cede 1\u00A0pt all'altro. Se escono nello stesso turno, nessuno perde punti.`, points: true },
+  { name: '🃏 Il Buffone', color: 'text-red-400', effect: `+${pt(2)} se eliminato al 1° turno.`, points: true },
+  { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: 'Vota anche da eliminato; in parità decide chi esce.' },
+  { name: '💕 Romeo e Giulietta', color: 'text-rose-300', effect: "Se uno cade, cade anche l'altro." },
 ]
 
 type ScoreRow = {
@@ -65,7 +67,7 @@ function ScoreTable({ columns, children }: { columns: { label: string; align?: '
       <thead>
         <tr className="bg-white/[0.07]">
           {columns.map(({ label, align = 'left' }) => (
-            <th key={label} className={`text-${align} px-3 py-2 text-slate-300 font-semibold`}>{label}</th>
+            <th key={label} className={`text-${align} px-3 py-2 text-slate-300 font-semibold whitespace-nowrap`}>{label}</th>
           ))}
         </tr>
       </thead>
@@ -132,15 +134,15 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
             color="text-teal-400"
             description={
               <p className="text-slate-400 text-xs mb-2">
-                Ogni impostore (camaleonte e talpa) gioca per sé: <br />esso vince se è ancora in gioco quando i giocatori attivi scendono alla soglia.
+                Camaleonte e Talpa giocano ognuno per sé e vincono se sono ancora in gioco quando i giocatori rimasti scendono alla soglia.
               </p>
             }
           >
-            <ScoreTable columns={[{ label: 'Giocatori' }, { label: 'Ultimi N' }]}>
+            <ScoreTable columns={[{ label: 'Giocatori all\'inizio' }, { label: 'Soglia', align: 'right' }]}>
               {SURVIVAL_THRESHOLDS.map(({ range, threshold }) => (
                 <tr key={range} className="border-t border-white/5">
                   <td className="px-3 py-2 text-slate-400">{range}</td>
-                  <td className="px-3 py-2 text-white font-semibold">{threshold}</td>
+                  <td className="px-3 py-2 text-white font-semibold text-right">{threshold} rimasti</td>
                 </tr>
               ))}
             </ScoreTable>
@@ -158,23 +160,28 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
           </Section>
 
           <Section icon={<img src={camaleonteAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Camaleonte" color="text-teal-400">
-            <ScoreTable columns={[{ label: 'Scenario' }, { label: '≤4', align: 'right' }, { label: '5+', align: 'right' }]}>
+            <ScoreTable columns={[{ label: 'Scenario' }, { label: '3–4 gioc.', align: 'right' }, { label: '5+ gioc.', align: 'right' }]}>
               <TwoColScoreRows rows={CAMALEONTE_ROWS} />
             </ScoreTable>
           </Section>
 
           <Section icon={<img src={talpaAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Talpa" color="text-orange-500">
-            <ScoreTable columns={[{ label: 'Scenario' }, { label: '≤4', align: 'right' }, { label: '5+', align: 'right' }]}>
+            <ScoreTable columns={[{ label: 'Scenario' }, { label: '3–4 gioc.', align: 'right' }, { label: '5+ gioc.', align: 'right' }]}>
               <TwoColScoreRows rows={TALPA_ROWS} />
             </ScoreTable>
           </Section>
 
-          <Section icon="⭐" title="Ruoli speciali" color="text-purple-400">
+          <Section
+            icon="⭐"
+            title="Ruoli speciali"
+            color="text-purple-400"
+            description={<p className="text-slate-400 text-xs mb-2">Solo Duellanti e Buffone cambiano i punti.</p>}
+          >
             <ScoreTable columns={[{ label: 'Ruolo' }, { label: 'Effetto' }]}>
-              {SPECIAL_ROLES.map(({ name, color, effect }) => (
+              {SPECIAL_ROLES.map(({ name, color, effect, points }) => (
                 <tr key={name} className="border-t border-white/5">
-                  <td className={`px-3 py-2 ${color} font-semibold`}>{name}</td>
-                  <td className="px-3 py-2 text-slate-400">{effect}</td>
+                  <td className={`px-3 py-2 ${color} font-semibold whitespace-nowrap align-top`}>{name}</td>
+                  <td className={`px-3 py-2 ${points ? 'text-white' : 'text-slate-400'}`}>{effect}</td>
                 </tr>
               ))}
             </ScoreTable>

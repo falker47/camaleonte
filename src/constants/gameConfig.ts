@@ -9,10 +9,11 @@ export const MAX_PARTICLES = 20
 
 // --- Age of the youngest player: which words can be dealt ---
 
-export const AGE_BAND_OPTIONS: { value: AgeBand; label: string; description: string }[] = [
-  { value: 6, label: '6+', description: 'Parole semplici, facili da leggere da soli' },
-  { value: 10, label: '10+', description: 'Più parole, ancora senza alcol, morte e azzardo' },
-  { value: 14, label: '14+', description: 'Tutte le parole, anche alcol, morte e azzardo' },
+// Same words as the tutorial; each description fits on one line in Categorie.
+export const AGE_BAND_OPTIONS: { value: AgeBand; label: string; group: string; description: string }[] = [
+  { value: 6, label: '6+', group: 'Bambini', description: 'Parole semplici, adatte ai bambini' },
+  { value: 10, label: '10+', group: 'Ragazzi', description: 'Si aggiungono parole più difficili' },
+  { value: 14, label: '14+', group: 'Grandi', description: 'Anche alcol, violenza e gioco d\'azzardo' },
 ]
 
 // --- Suggested roles: [camaleonti, talpe] per player count ---
