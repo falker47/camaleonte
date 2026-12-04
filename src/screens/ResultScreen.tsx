@@ -102,7 +102,7 @@ export default function ResultScreen() {
         </>
       )}
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-3 flex flex-col gap-3">
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-6 flex flex-col gap-3">
         <p className="text-center text-slate-400 text-xs font-semibold">{mancheProgress}</p>
 
       {/* Outcome and unmasking: one card, always open */}
@@ -129,7 +129,7 @@ export default function ResultScreen() {
 
       {/* Leaderboard (cumulative) */}
       {hasScoreHistory && (
-        <div>
+        <div className="mt-2">
           <div className="flex items-center justify-between mb-2">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
               Classifica generale
@@ -284,7 +284,9 @@ export default function ResultScreen() {
 
       </div>
 
-      <div className="shrink-0 px-4 pt-2 pb-3 border-t border-white/8 bg-slate-950/95 backdrop-blur-md">
+      <div className="relative shrink-0 px-4 pt-2 pb-3 bg-slate-950/95 backdrop-blur-md">
+        {/* Soft edge: the list slides under the buttons instead of being cut mid-line. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-gradient-to-t from-slate-950/95 to-transparent" />
         <motion.button
           onClick={rematch}
           className="w-full glass-button font-bold py-4 rounded-2xl text-lg"
@@ -294,7 +296,7 @@ export default function ResultScreen() {
         </motion.button>
         <motion.button
           onClick={() => setConfirmEnd(true)}
-          className="w-full glass-button-secondary font-semibold py-2.5 rounded-xl text-sm mt-1"
+          className="w-full glass-button-secondary font-semibold py-2.5 rounded-xl text-sm mt-2"
           {...springTap}
         >
           Fine partita

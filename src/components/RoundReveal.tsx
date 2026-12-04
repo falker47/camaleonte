@@ -19,7 +19,7 @@ const PLAIN = 'bg-black/20 ring-1 ring-white/8'
 
 function RoundPoints({ value, className = '' }: { value: number; className?: string }) {
   const shown = useAnimatedValue(value, 0)
-  const color = value > 0 ? 'text-emerald-400' : value < 0 ? 'text-rose-400' : 'text-slate-500'
+  const color = value > 0 ? 'text-emerald-400' : value < 0 ? 'text-rose-400' : 'text-slate-400'
   return (
     <span className={`font-black tabular-nums shrink-0 ${color} ${className}`}>
       {value > 0 ? `+${shown}` : value < 0 ? shown : '0'}
