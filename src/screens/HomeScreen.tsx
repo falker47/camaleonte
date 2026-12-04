@@ -74,14 +74,15 @@ export default function HomeScreen() {
   return (
     <div className={`home-screen${savedGame ? ' home-screen--saved' : ''} relative flex flex-col items-center flex-1 min-h-0 px-6 pb-4 short:pb-3 overflow-y-auto overflow-x-hidden`}>
 
-      {/* Score reference button */}
+      {/* Score reference button: the dark material of the saved-game card and footer,
+          so it stands off the festoon; the "?" in the logo's lettering. */}
       <motion.button
         onClick={() => setShowScoreRef(true)}
-        className="absolute top-5 right-5 z-10 w-11 h-11 rounded-full glass-strong text-teal-100 hover:text-white flex items-center justify-center text-lg font-black ring-1 ring-teal-300/20 shadow-[0_6px_24px_rgba(45,212,191,0.16)] transition-all"
+        className="absolute top-5 right-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-teal-300/40 bg-slate-950/75 text-teal-200 shadow-[0_6px_16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm transition-colors hover:border-teal-200/70 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
         aria-label="Punteggi"
         {...springTap}
       >
-        ?
+        <span aria-hidden="true" className="font-brand text-[26px] leading-none [text-box:trim-both_cap_alphabetic] [text-shadow:0_2px_0_rgba(0,0,0,0.45)]">?</span>
       </motion.button>
 
       {/* A static glow keeps the illustration separate from the background. */}
