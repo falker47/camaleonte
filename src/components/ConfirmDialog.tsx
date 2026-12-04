@@ -40,7 +40,7 @@ export default function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={`${titleId}-description`}
         tabIndex={-1}
-        className="rounded-3xl px-6 py-6 w-full max-w-xs flex flex-col gap-4 focus:outline-none bg-slate-950/95 border border-white/15 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+        className="rounded-3xl px-6 py-6 w-full max-w-xs flex flex-col gap-4 focus:outline-none bg-slate-950/95 border border-white/15 shadow-[0_20px_70px_rgba(0,0,0,0.55)]">
         <h3 id={titleId} className="text-white font-bold text-lg text-center">{title}</h3>
         <p id={`${titleId}-description`} className="text-slate-300 text-sm text-center">{description}</p>
         <button

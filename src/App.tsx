@@ -111,7 +111,7 @@ function InGameUtilityControls({
   return (
     <div className="absolute top-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5">
       {canInvalidate && (
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/85 shadow-[0_10px_30px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/90 shadow-[0_10px_30px_rgba(0,0,0,0.32)]">
           <button
             onClick={onRequestInvalidate}
             className="flex min-h-12 items-center gap-2 whitespace-nowrap px-4 text-sm font-semibold text-slate-200 transition-colors hover:bg-amber-300/10 hover:text-white active:bg-amber-300/15"
@@ -125,7 +125,7 @@ function InGameUtilityControls({
           </button>
         </div>
       )}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/85 shadow-[0_10px_30px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/90 shadow-[0_10px_30px_rgba(0,0,0,0.32)]">
         <button
           onClick={onRequestQuit}
           className="flex min-h-12 items-center gap-2 whitespace-nowrap px-4 text-sm font-semibold text-slate-200 transition-colors hover:bg-rose-300/10 hover:text-white active:bg-rose-300/15"
