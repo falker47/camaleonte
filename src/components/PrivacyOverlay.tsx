@@ -44,14 +44,14 @@ export default function PrivacyOverlay({ onClose }: { onClose: () => void }) {
           <section className="flex flex-col gap-1.5">
             <h3 className="text-teal-400 font-semibold text-sm">Raccolta dati</h3>
             <p className="text-slate-300 text-sm leading-relaxed">
-              Camaleonte <span className="text-white font-semibold">non trasmette dati personali e non usa account o backend</span>. I dati di gioco restano esclusivamente sul dispositivo: i nomi e le impostazioni dell'ultimo gruppo, per ripartire dallo stesso gruppo la volta successiva, e lo stato della partita in corso, per poterla riprendere, che viene cancellato quando la partita viene abbandonata o terminata.
+              Camaleonte <span className="text-white font-semibold">non trasmette dati personali e non usa account o backend propri</span>. I dati di gioco restano esclusivamente sul dispositivo: i nomi e le impostazioni dell'ultimo gruppo, per ripartire dallo stesso gruppo la volta successiva, e lo stato della partita in corso, per poterla riprendere, che viene cancellato quando la partita viene abbandonata o terminata.
             </p>
           </section>
 
           <section className="flex flex-col gap-1.5">
             <h3 className="text-teal-400 font-semibold text-sm">Servizi di terze parti</h3>
             <p className="text-slate-400 text-sm leading-relaxed">
-              L'app non utilizza servizi di analisi, pubblicità, tracciamento o altri servizi di terze parti. L'unico link esterno presente è un collegamento facoltativo a PayPal per donazioni volontarie: cliccandolo si viene reindirizzati al sito di PayPal, soggetto alla propria{' '}
+              L'app non utilizza servizi di analisi, pubblicità, tracciamento o altri servizi di terze parti, salvo Google Play Giochi descritto qui sotto. L'unico link esterno presente è un collegamento facoltativo a PayPal per donazioni volontarie: cliccandolo si viene reindirizzati al sito di PayPal, soggetto alla propria{' '}
               <a
                 href="https://www.paypal.com/it/legalhub/privacy-full"
                 target="_blank"
@@ -60,6 +60,22 @@ export default function PrivacyOverlay({ onClose }: { onClose: () => void }) {
               >
                 privacy policy
               </a>.
+            </p>
+          </section>
+
+          <section className="flex flex-col gap-1.5">
+            <h3 className="text-teal-400 font-semibold text-sm">Google Play Giochi (solo app Android)</h3>
+            <p className="text-slate-400 text-sm leading-relaxed">
+              Se sul telefono è attivo Google Play Giochi, l'app invia a Google gli obiettivi sbloccati e i progressi verso di essi, legati al profilo Play Giochi del proprietario del telefono. Non vengono inviati i nomi dei giocatori, le parole o altri dati della partita. Questi dati sono trattati secondo la{' '}
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-teal-400 underline"
+              >
+                privacy policy di Google
+              </a>{' '}
+              e si possono cancellare dal proprio profilo Play Giochi.
             </p>
           </section>
 
