@@ -4,10 +4,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = $PSScriptRoot
-$allowedBranches = @('master', 'release/camaleonte-1.4.0-play')
+$allowedBranches = @('master', 'release/camaleonte-1.4.1-play')
 $branch = (& git -C $repoRoot branch --show-current).Trim()
 if ($LASTEXITCODE -ne 0 -or $branch -notin $allowedBranches) {
-  throw "Usa il branch master aggiornato o release/camaleonte-1.4.0-play. Branch corrente: $branch"
+  throw "Usa il branch master aggiornato o release/camaleonte-1.4.1-play. Branch corrente: $branch"
 }
 
 # Capacitor sync regenerates these two tracked files even without a manual edit.
@@ -33,9 +33,9 @@ if ($dirty.Count -gt 0) {
 
 $gradlePath = Join-Path $repoRoot 'android\app\build.gradle'
 $gradle = Get-Content -LiteralPath $gradlePath -Raw
-if ($gradle -notmatch '(?m)^\s*versionCode\s+19\s*$' -or
-    $gradle -notmatch '(?m)^\s*versionName\s+"1\.4\.0"\s*$') {
-  throw 'Versione Android inattesa: questa candidata deve essere 1.4.0 (19).'
+if ($gradle -notmatch '(?m)^\s*versionCode\s+20\s*$' -or
+    $gradle -notmatch '(?m)^\s*versionName\s+"1\.4\.1"\s*$') {
+  throw 'Versione Android inattesa: questa candidata deve essere 1.4.1 (20).'
 }
 
 $signingProps = Join-Path $repoRoot 'android\app\signing.properties'
@@ -147,7 +147,7 @@ try {
   $fileInfo = Get-Item -LiteralPath $bundle
   $hash = Get-FileHash -LiteralPath $bundle -Algorithm SHA256
   Write-Host ''
-  Write-Host 'BUILD PLAY 1.4.0 (19): FIRMATA E VERIFICATA' -ForegroundColor Green
+  Write-Host 'BUILD PLAY 1.4.1 (20): FIRMATA E VERIFICATA' -ForegroundColor Green
   Write-Host "AAB: $($fileInfo.FullName)"
   Write-Host "Dimensione: $($fileInfo.Length) byte"
   Write-Host "SHA256: $($hash.Hash)"

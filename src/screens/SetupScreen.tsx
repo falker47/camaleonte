@@ -485,7 +485,7 @@ export default function SetupScreen() {
                   {option.unitLabel}
                 </span>
                 {recommended && (
-                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)] backdrop-blur-sm">
+                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)]">
                     Consigliato
                   </span>
                 )}
@@ -628,6 +628,7 @@ export default function SetupScreen() {
                 emoji: '🔮',
                 description: 'Se eliminato, svela il ruolo di un giocatore a scelta.',
                 image: oracoloImage,
+                accent: '#a78bfa',
                 enabled: oracoloEnabled,
                 minPlayers: 4,
                 slotCost: 1,
@@ -638,6 +639,7 @@ export default function SetupScreen() {
                 emoji: '🦔',
                 description: 'Se eliminato, trascina con sé un altro giocatore.',
                 image: riccioImage,
+                accent: '#fbbf24',
                 enabled: riccioEnabled,
                 minPlayers: 5,
                 slotCost: 1,
@@ -648,6 +650,7 @@ export default function SetupScreen() {
                 emoji: '⚔️',
                 description: 'Due nemici: il primo eliminato cede 1 punto all\'altro.',
                 image: duellantiImage,
+                accent: '#60a5fa',
                 enabled: duellantiEnabled,
                 minPlayers: 4,
                 slotCost: 2,
@@ -658,6 +661,7 @@ export default function SetupScreen() {
                 emoji: '🃏',
                 description: 'Civile: +2 punti se si fa eliminare al primo turno.',
                 image: buffoneImage,
+                accent: '#f87171',
                 enabled: buffoneEnabled,
                 minPlayers: 5,
                 slotCost: 1,
@@ -668,6 +672,7 @@ export default function SetupScreen() {
                 emoji: '🎐',
                 description: 'Vota anche da eliminato; in parità decide chi esce.',
                 image: eternoImage,
+                accent: '#22d3ee',
                 enabled: eternoEnabled,
                 minPlayers: 4,
                 slotCost: 1,
@@ -678,6 +683,7 @@ export default function SetupScreen() {
                 emoji: '💕',
                 description: 'Due giocatori legati: se uno cade, cade anche l\'altro.',
                 image: romeoGiuliettaImage,
+                accent: '#f472b6',
                 enabled: romeoGiuliettaEnabled,
                 minPlayers: 5,
                 slotCost: 2,

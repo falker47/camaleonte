@@ -182,8 +182,8 @@ export default function EliminationScreen() {
         <motion.h2
           className="w-full text-center font-black leading-tight text-white break-words"
           style={{ fontSize: fitFontSize(name, 36, 22, true) }}
-          initial={{ scale: 0.5, filter: 'blur(8px)' }}
-          animate={{ scale: 1, filter: 'blur(0px)' }}
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.4 }}
         >
           {name}

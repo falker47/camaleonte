@@ -1,14 +1,6 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: 'Bangers';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('./assets/fonts/Bangers.woff2') format('woff2');
-}
-
-@font-face {
   font-family: 'Permanent Marker';
   font-style: normal;
   font-weight: 400;
@@ -151,10 +143,12 @@
     z-index: -1;
   }
 
+  /* Glass surfaces carry no backdrop-filter: they sit on the operational
+     background, already blurred, or on 80% black overlays, where a runtime
+     blur is invisible but is recomputed on every frame of a transition or a
+     scroll, the main source of jank on Android WebView. */
   .glass {
     background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
       0 8px 32px rgba(0, 0, 0, 0.2),
@@ -163,8 +157,6 @@
 
   .glass-strong {
     background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
       0 8px 32px rgba(0, 0, 0, 0.3),
@@ -211,8 +203,6 @@
 
   .glass-input {
     background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     color: white;

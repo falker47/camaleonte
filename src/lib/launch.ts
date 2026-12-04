@@ -1,5 +1,10 @@
 import { Capacitor } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
+import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import camaleonteBanner from '../assets/brand/camaleonte-banner.webp'
 
 // A ceiling for unavailable artwork, never a minimum display duration.
 const IMAGE_SETTLE_TIMEOUT_MS = 1800
@@ -69,6 +74,24 @@ export function prepareLaunch(): Promise<void> {
   return artworkReady
 }
 
+// Pictures and lettering first seen after the menu: tutorial, cards, votes, outcomes.
+const LATER_IMAGES = [camaleonteMascotte, talpaMascotte, camaleonteAvatar, talpaAvatar, camaleonteBanner]
+const LATER_FONTS = ['1em "Luckiest Guy"', '1em "Permanent Marker"']
+// Held so their decoded bitmaps stay cached for the whole session.
+const warmedImages: HTMLImageElement[] = []
+
+/** Loads and decodes them while the players look at the menu, so a first tutorial step,
+ *  card or outcome never shows a picture popping in or its lettering swapping font. */
+function warmLaterAssets(): void {
+  for (const font of LATER_FONTS) void document.fonts?.load(font).catch(() => {})
+  for (const src of LATER_IMAGES) {
+    const image = new Image()
+    image.src = src
+    warmedImages.push(image)
+    if (typeof image.decode === 'function') void image.decode().catch(() => {})
+  }
+}
+
 /** Called only after React has committed its first usable screen. */
 export function markAppReady(): void {
   if (appCommitted) return
@@ -83,6 +106,9 @@ export function markAppReady(): void {
     document.getElementById('app-launch')?.remove()
     window.dispatchEvent(new Event('camaleonte:ready'))
     hideNativeSplash()
+    // Old Android WebViews lack requestIdleCallback.
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmLaterAssets, { timeout: 1500 })
+    else setTimeout(warmLaterAssets, 300)
   })
 }
 

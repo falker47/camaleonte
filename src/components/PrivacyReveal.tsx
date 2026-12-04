@@ -145,17 +145,9 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
           className={`relative w-full h-full transform-style-3d transition-transform duration-500 motion-reduce:transition-none ${phase === 'revealed' ? 'rotate-y-180' : ''}`}
         >
           {/* Back — the same for everyone */}
-          <motion.div
+          <div
             aria-hidden={phase !== 'hidden'}
             className="jungle-card absolute inset-0 backface-hidden rounded-3xl flex flex-col items-center justify-center gap-3 pt-6"
-            animate={phase === 'waiting' && !reduceMotion ? {
-              borderColor: [
-                'rgba(153,246,228,0.24)',
-                'rgba(94,234,212,0.75)',
-                'rgba(153,246,228,0.24)',
-              ],
-            } : {}}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
           >
             <MiniBunting className="h-12 opacity-45" />
             {phase === 'hidden' ? (
@@ -179,7 +171,18 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
                 <p className="font-marker text-teal-100 text-lg">Tocca per rivelare</p>
               </>
             )}
-          </motion.div>
+          </div>
+          {/* The waiting card's border pulses on a layer of its own: only its opacity moves,
+              so the card itself is never repainted. */}
+          {phase === 'waiting' && !reduceMotion && (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 backface-hidden rounded-3xl border border-[rgba(94,234,212,0.75)]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          )}
           {/* Front — word or role, always in the same three lines */}
           <div
             ref={frontRef}

@@ -52,7 +52,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
 
   return (
     <motion.div
-      className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center px-5"
+      className="absolute inset-0 z-50 bg-black/80 flex items-center justify-center px-5"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -64,7 +64,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative glass-strong rounded-3xl w-full max-w-sm max-h-[calc(100%-1.5rem)] flex flex-col overflow-hidden focus:outline-none"
+        className="relative glass-strong bg-[#191a1c] rounded-3xl w-full max-w-sm max-h-[calc(100%-1.5rem)] flex flex-col overflow-hidden focus:outline-none"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}

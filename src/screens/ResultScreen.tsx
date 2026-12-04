@@ -284,7 +284,7 @@ export default function ResultScreen() {
 
       </div>
 
-      <div className="relative shrink-0 px-4 pt-2 pb-3 bg-slate-950/95 backdrop-blur-md">
+      <div className="relative shrink-0 px-4 pt-2 pb-3 bg-slate-950/95">
         {/* Soft edge: the list slides under the buttons instead of being cut mid-line. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-gradient-to-t from-slate-950/95 to-transparent" />
         <motion.button
