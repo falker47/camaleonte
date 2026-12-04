@@ -6,6 +6,12 @@ import type { GameConfig, GameDuration } from '../store/types'
 import BackButton from '../components/BackButton'
 import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
 import CategoriesOverlay, { type CategoryOption } from '../components/CategoriesOverlay'
+import oracoloImage from '../assets/roles/oracolo.webp'
+import riccioImage from '../assets/roles/riccio.webp'
+import duellantiImage from '../assets/roles/duellanti.webp'
+import buffoneImage from '../assets/roles/buffone.webp'
+import eternoImage from '../assets/roles/eterno.webp'
+import romeoGiuliettaImage from '../assets/roles/romeo-giulietta.webp'
 import { springTap } from '../constants/animations'
 import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES } from '../constants/gameConfig'
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
@@ -621,11 +627,7 @@ export default function SetupScreen() {
                 label: 'L\'Oracolo',
                 emoji: '🔮',
                 description: 'Se eliminato, svela il ruolo di un giocatore a scelta.',
-                bgBase: 'bg-purple-900/10',
-                bgActive: 'bg-purple-900/25',
-                borderBase: 'border-purple-700/20',
-                borderActive: 'border-purple-700/50',
-                toggleColor: 'bg-purple-800',
+                image: oracoloImage,
                 enabled: oracoloEnabled,
                 minPlayers: 4,
                 slotCost: 1,
@@ -635,11 +637,7 @@ export default function SetupScreen() {
                 label: 'Il Riccio',
                 emoji: '🦔',
                 description: 'Se eliminato, trascina con sé un altro giocatore.',
-                bgBase: 'bg-yellow-500/10',
-                bgActive: 'bg-yellow-500/25',
-                borderBase: 'border-yellow-400/20',
-                borderActive: 'border-yellow-400/50',
-                toggleColor: 'bg-yellow-500',
+                image: riccioImage,
                 enabled: riccioEnabled,
                 minPlayers: 5,
                 slotCost: 1,
@@ -649,11 +647,7 @@ export default function SetupScreen() {
                 label: 'I Duellanti',
                 emoji: '⚔️',
                 description: 'Due nemici: il primo eliminato cede 1 punto all\'altro.',
-                bgBase: 'bg-blue-900/10',
-                bgActive: 'bg-blue-900/25',
-                borderBase: 'border-blue-700/20',
-                borderActive: 'border-blue-700/50',
-                toggleColor: 'bg-blue-800',
+                image: duellantiImage,
                 enabled: duellantiEnabled,
                 minPlayers: 4,
                 slotCost: 2,
@@ -663,11 +657,7 @@ export default function SetupScreen() {
                 label: 'Il Buffone',
                 emoji: '🃏',
                 description: 'Civile: +2 punti se si fa eliminare al primo turno.',
-                bgBase: 'bg-red-500/10',
-                bgActive: 'bg-red-500/25',
-                borderBase: 'border-red-400/20',
-                borderActive: 'border-red-400/50',
-                toggleColor: 'bg-red-500',
+                image: buffoneImage,
                 enabled: buffoneEnabled,
                 minPlayers: 5,
                 slotCost: 1,
@@ -677,11 +667,7 @@ export default function SetupScreen() {
                 label: 'L\'Eterno',
                 emoji: '🎐',
                 description: 'Vota anche da eliminato; in parità decide chi esce.',
-                bgBase: 'bg-cyan-500/10',
-                bgActive: 'bg-cyan-500/25',
-                borderBase: 'border-cyan-400/20',
-                borderActive: 'border-cyan-400/50',
-                toggleColor: 'bg-cyan-500',
+                image: eternoImage,
                 enabled: eternoEnabled,
                 minPlayers: 4,
                 slotCost: 1,
@@ -691,11 +677,7 @@ export default function SetupScreen() {
                 label: 'Romeo & Giulietta',
                 emoji: '💕',
                 description: 'Due giocatori legati: se uno cade, cade anche l\'altro.',
-                bgBase: 'bg-fuchsia-400/10',
-                bgActive: 'bg-fuchsia-400/25',
-                borderBase: 'border-fuchsia-300/20',
-                borderActive: 'border-fuchsia-300/50',
-                toggleColor: 'bg-fuchsia-400',
+                image: romeoGiuliettaImage,
                 enabled: romeoGiuliettaEnabled,
                 minPlayers: 5,
                 slotCost: 2,

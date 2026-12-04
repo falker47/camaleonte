@@ -10,11 +10,8 @@ interface SpecialRoleConfig {
   label: string
   emoji: string
   description: string
-  bgBase: string
-  bgActive: string
-  borderBase: string
-  borderActive: string
-  toggleColor: string
+  /** Backdrop in the role's colour, already blurred, like the category rows. */
+  image: string
   enabled: boolean
   minPlayers: number
   slotCost?: number
@@ -107,57 +104,76 @@ export default function SpecialRolesOverlay({ roles, playerCount, slotsRemaining
           </button>
         </div>
 
-        {/* Roles list */}
-        <div className="relative z-10 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-2.5">
+        {/* Roles list: the rows of the Categorie panel, with the role's colour behind;
+            a touch tighter, so all six roles fit a 360x640 phone without scrolling. */}
+        <div className="relative z-10 flex min-h-0 flex-col gap-1.5 overflow-y-auto overscroll-contain px-4 py-2.5">
           {sortedRoles.map(role => {
             const locked = playerCount < role.minPlayers
             const active = role.enabled && !locked
             const noSlots = !active && slotsRemaining < (role.slotCost ?? 1)
             const disabled = locked || noSlots
+            const requirement = locked ? `Minimo ${role.minPlayers} giocatori.` : noSlots ? 'Slot insufficienti.' : `Minimo ${role.minPlayers} giocatori.`
             return (
               <button
                 key={role.id}
                 type="button"
                 aria-pressed={active}
                 aria-disabled={disabled}
+                aria-label={`${role.label}: ${role.description} ${requirement}`}
                 onClick={() => handleRolePress(role)}
-                className={`relative isolate flex w-full items-center gap-2.5 overflow-hidden rounded-2xl border px-3 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${disabled
-                  ? 'border-white/10 bg-slate-900/65 opacity-95'
-                  : active
-                    ? `${role.borderActive} bg-slate-700/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]`
-                    : `${role.borderBase} bg-slate-800/85 hover:border-teal-200/40 hover:bg-slate-700/85`
+                className={`relative isolate flex w-full shrink-0 items-center gap-3 overflow-hidden rounded-2xl border px-3.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${active
+                  ? 'border-teal-300/45 bg-teal-500/20 text-white'
+                  : disabled
+                    ? 'border-white/[0.06] bg-slate-900/60 text-slate-400'
+                    : 'border-white/10 bg-slate-900/60 text-slate-200 hover:border-teal-200/30 hover:text-white'
                   }`}
               >
-                <span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${role.bgActive} ${disabled ? 'opacity-20' : active ? 'opacity-80' : 'opacity-60'}`} />
-                <span aria-hidden="true" className={`pointer-events-none absolute inset-y-3 left-0 w-[3px] rounded-full ${role.toggleColor} ${disabled ? 'opacity-30' : active ? 'opacity-100' : 'opacity-65'}`} />
-                <span aria-hidden="true" className={`relative z-10 w-8 shrink-0 text-center text-2xl leading-none ${disabled ? 'saturate-75 opacity-75' : ''}`}>{role.emoji}</span>
-                <div className="relative z-10 min-w-0 flex-1">
-                  {/* The player requirement is a compact badge beside the name: one line less per role. */}
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <p className={`truncate text-[15px] font-bold leading-tight ${disabled ? 'text-slate-200' : 'text-white'}`}>{role.label}</p>
-                    <span
-                      aria-hidden="true"
-                      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold leading-none ${disabled ? 'border-amber-300/30 bg-amber-300/10 text-amber-200' : 'border-white/10 bg-white/5 text-slate-300'}`}
-                    >
+                {/* Off, the colour stays (dimmed) so every role is recognisable; only a locked role turns grey. */}
+                <img
+                  src={role.image}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className={`pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover transition-[filter,opacity] duration-150 ${active ? '' : disabled ? 'opacity-25 grayscale' : 'opacity-50'}`}
+                />
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[rgba(8,13,30,0.84)] via-[rgba(8,13,30,0.70)] to-[rgba(8,13,30,0.62)]" />
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-black leading-none transition-colors ${active
+                    ? 'border-teal-300 bg-teal-400 text-slate-950'
+                    : disabled
+                      ? 'border-slate-600 bg-slate-800/80 text-slate-400'
+                      : 'border-slate-400 bg-transparent text-transparent'
+                    }`}
+                >
+                  {disabled
+                    ? (
                       <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="12" cy="7" r="4.5" />
-                        <path d="M3 21.5c0-4.7 4-8 9-8s9 3.3 9 8z" />
+                        <path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm3 0h4V7a2 2 0 0 0-4 0z" />
                       </svg>
-                      {noSlots && !locked ? 'al completo' : `${role.minPlayers}+`}
-                    </span>
-                  </div>
-                  <span className="sr-only">
-                    {locked ? `Minimo ${role.minPlayers} giocatori.` : noSlots ? 'Slot insufficienti.' : `Minimo ${role.minPlayers} giocatori.`}
+                    )
+                    : '✓'}
+                </span>
+                <span aria-hidden="true" className="min-w-0 flex-1">
+                  <span className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold leading-[18px]">
+                    <span className={`shrink-0 text-base leading-none ${disabled ? 'opacity-60 grayscale' : ''}`}>{role.emoji}</span>
+                    <span className="truncate">{role.label}</span>
                   </span>
-                  <p className={`mt-0.5 text-xs leading-snug text-pretty ${disabled ? 'text-slate-400' : 'text-slate-200'}`}>{role.description}</p>
-                </div>
-                <div aria-hidden="true" className={`relative z-10 flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${active ? role.toggleColor : disabled ? 'bg-slate-500/15 opacity-65' : 'bg-slate-400/25'}`}>
-                  <motion.div
-                    className="h-5 w-5 rounded-full bg-white shadow-md"
-                    animate={{ x: active ? 22 : 3 }}
-                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                  />
-                </div>
+                  <span className={`block text-xs leading-snug text-pretty ${active ? 'text-slate-300' : disabled ? 'text-slate-500' : 'text-slate-400'}`}>
+                    {role.description}
+                  </span>
+                </span>
+                {/* Where the categories show their size: how many players the role needs. */}
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-medium tabular-nums ${disabled ? 'font-semibold text-amber-200' : active ? 'text-teal-200/80' : 'text-slate-400'}`}
+                >
+                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="7" r="4.5" />
+                    <path d="M3 21.5c0-4.7 4-8 9-8s9 3.3 9 8z" />
+                  </svg>
+                  {noSlots && !locked ? 'al completo' : `${role.minPlayers}+`}
+                </span>
               </button>
             )
           })}
