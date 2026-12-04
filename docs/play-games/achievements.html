@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camaleonte · Obiettivi Play Giochi</title>
+<!--
+  Icone 512x512 degli obiettivi Play Giochi. Aperta così mostra tutte le schede
+  (icona, grigia come la vede chi non l'ha sbloccata, testi per Play Console).
+  Con ?only=<chiave> mostra una sola icona a 512x512: la usa
+  scripts/render-achievement-icons.mjs per creare i PNG in docs/play-games/icons/.
+-->
+<style>
+  @font-face { font-family: 'Luckiest Guy'; src: url('../../src/assets/fonts/LuckiestGuy.woff2') format('woff2'); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0f0a1e; color: #e2e8f0; font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body.only { width: 512px; height: 512px; overflow: hidden; background: transparent; }
+  body.only svg { display: block; }
+  h1 { font: 400 34px 'Luckiest Guy', system-ui; letter-spacing: .5px; color: #5eead4; margin: 28px 24px 4px; }
+  .sub { margin: 0 24px 20px; color: #94a3b8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; padding: 0 24px 40px; }
+  .card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px; display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: start; }
+  .icons { display: grid; gap: 8px; justify-items: center; }
+  .icons svg { width: 150px; height: 150px; border-radius: 50%; }
+  .icons .locked svg { width: 64px; height: 64px; filter: grayscale(1) brightness(.85); }
+  .icons .locked { display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; }
+  .n { color: #64748b; font-size: 12px; }
+  .name { font-weight: 700; font-size: 17px; color: #f8fafc; margin: 2px 0 4px; }
+  .desc { color: #cbd5e1; margin-bottom: 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.08); color: #cbd5e1; }
+  .tag.hidden { background: rgba(244,114,182,.18); color: #f9a8d4; }
+  .tag.inc { background: rgba(94,234,212,.15); color: #5eead4; }
+</style>
+</head>
+<body>
+<script>
+const A = '../../src/assets/brand'
+const OUT = '#1b1030'
+
+// Same order, names and texts as docs/play-games/checklist.md and
+// src/constants/playGamesAchievements.ts.
+const ACHIEVEMENTS = [
+  { key: 'siComincia', name: 'Si comincia!', desc: 'Completa la prima manche.', points: 10, colors: ['#86efac', '#15803d'], glyph: siComincia },
+  { key: 'colpoDiCoda', name: 'Colpo di coda', desc: 'Un Camaleonte eliminato indovina la parola dei Civili.', points: 50, colors: ['#fde68a', '#b45309'], glyph: colpoDiCoda },
+  { key: 'talpaSmascherata', name: 'Talpa smascherata', desc: 'Il gruppo elimina una Talpa al voto.', points: 20, colors: ['#fdba74', '#c2410c'], glyph: talpaSmascherata },
+  { key: 'cacciaGrossa', name: 'Caccia grossa', desc: 'I Civili vincono e nessun Camaleonte indovina la parola.', points: 30, colors: ['#93c5fd', '#1d4ed8'], glyph: cacciaGrossa },
+  { key: 'mimetismoPerfetto', name: 'Mimetismo perfetto', desc: 'Un Camaleonte arriva alla fine senza farsi scoprire.', points: 50, colors: ['#6ee7b7', '#065f46'], glyph: mimetismoPerfetto },
+  { key: 'aSuaInsaputa', name: 'A sua insaputa', desc: 'Una Talpa vince senza sapere di essere un impostore.', points: 50, hidden: true, colors: ['#c4b5fd', '#5b21b6'], glyph: aSuaInsaputa },
+  { key: 'rideBeneChiRidePerPrimo', name: 'Ride bene chi ride per primo', desc: 'Il Buffone viene eliminato al primo turno e prende il bonus.', points: 50, hidden: true, colors: ['#f5d0fe', '#a21caf'], glyph: buffone },
+  { key: 'eleganzaDelRiccio', name: 'L\'eleganza del Riccio', desc: 'Il Riccio eliminato trascina con sé un altro giocatore.', points: 30, colors: ['#d9f99d', '#4d7c0f'], glyph: riccio },
+  { key: 'visioneDallAldila', name: 'Visione dall\'aldilà', desc: 'L\'Oracolo eliminato svela il ruolo di un giocatore.', points: 30, colors: ['#a5b4fc', '#312e81'], glyph: oracolo },
+  { key: 'nellaBruttaENellaTragicaSorte', name: 'Nella brutta e nella tragica sorte', desc: 'Romeo e Giulietta escono di scena insieme.', points: 50, hidden: true, colors: ['#fecdd3', '#9f1239'], glyph: romeoGiulietta },
+  { key: 'chiedoSoddisfazione', name: 'Chiedo soddisfazione', desc: 'Uno dei due Duellanti viene eliminato.', points: 20, colors: ['#fca5a5', '#7f1d1d'], glyph: duellanti },
+  { key: 'collezionistaDiRuoli', name: 'Collezionista di ruoli', desc: 'Completa una manche con ciascuno dei 6 ruoli speciali.', points: 75, steps: 6, colors: ['#fde68a', '#92400e'], glyph: collezionista },
+  { key: 'tavolata', name: 'Tavolata', desc: 'Completa una manche con almeno 10 giocatori.', points: 50, colors: ['#bae6fd', '#075985'], glyph: tavolata },
+  { key: 'finoAllUltimaManche', name: 'Fino all\'ultima manche', desc: 'Arriva alla classifica finale di una partita.', points: 30, colors: ['#e9d5ff', '#581c87'], glyph: trofeo },
+  { key: 'ancoraUna', name: 'Ancora una!', desc: 'Gioca 10 rivincite.', points: 50, steps: 10, colors: ['#a5f3fc', '#155e75'], glyph: ancoraUna },
+  { key: 'veteranoDellaGiungla', name: 'Veterano della giungla', desc: 'Completa 50 manche.', points: 100, steps: 50, colors: ['#5eead4', '#134e4a'], glyph: veterano },
+]
+
+// --- helpers ---
+const f = n => Math.round(n * 10) / 10
+const polar = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)]
+
+function sparkle(cx, cy, r, fill = '#fff') {
+  const k = r * 0.22
+  return `<path d="M${cx},${cy - r} Q${cx + k},${cy - k} ${cx + r},${cy} Q${cx + k},${cy + k} ${cx},${cy + r} Q${cx - k},${cy + k} ${cx - r},${cy} Q${cx - k},${cy - k} ${cx},${cy - r}Z" fill="${fill}"/>`
+}
+
+function star(cx, cy, r, fill, stroke = OUT, sw = 0) {
+  const pts = []
+  for (let i = 0; i < 10; i++) pts.push(polar(cx, cy, i % 2 ? r * 0.45 : r, -90 + i * 36).map(f).join(','))
+  return `<polygon points="${pts.join(' ')}" fill="${fill}"${sw ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ''}/>`
+}
+
+function leaf(cx, cy, len, w, angle, fill) {
+  return `<g transform="translate(${cx} ${cy}) rotate(${angle})">
+    <path d="M0,0 Q${w},${-len * 0.45} 0,${-len} Q${-w},${-len * 0.45} 0,0Z" fill="${fill}" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M0,-8 L0,${-len * 0.82}" stroke="#bbf7d0" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+  </g>`
+}
+
+function heart(cx, cy, s, angle, fill, extra = '') {
+  const p = [[0, .9], [-.6, .45], [-1, .1], [-1, -.3], [-1, -.75], [-.55, -1], [-.25, -.95], [-.1, -.92], [0, -.8], [0, -.65], [0, -.8], [.1, -.92], [.25, -.95], [.55, -1], [1, -.75], [1, -.3], [1, .1], [.6, .45], [0, .9]]
+    .map(([x, y]) => [f(x * s), f(y * s)])
+  const d = `M${p[0]} C${p[1]} ${p[2]} ${p[3]} C${p[4]} ${p[5]} ${p[6]} C${p[7]} ${p[8]} ${p[9]} C${p[10]} ${p[11]} ${p[12]} C${p[13]} ${p[14]} ${p[15]} C${p[16]} ${p[17]} ${p[18]}Z`
+  return `<g transform="translate(${cx} ${cy}) rotate(${angle})">
+    <path d="${d}" fill="${fill}" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <ellipse cx="${f(-.5 * s)}" cy="${f(-.5 * s)}" rx="${f(.18 * s)}" ry="${f(.11 * s)}" transform="rotate(-35 ${f(-.5 * s)} ${f(-.5 * s)})" fill="#fff" fill-opacity=".55"/>
+    ${extra}
+  </g>`
+}
+
+// --- glyphs: 512x512, centre 256,256, kept inside the ring (r 236) ---
+
+function siComincia() {
+  return `<image href="${A}/camaleonte-mascotte.webp" x="70" y="128" width="372" height="283"/>
+    ${sparkle(118, 132, 30)}${sparkle(400, 112, 22)}${sparkle(150, 205, 14)}`
+}
+
+function colpoDiCoda(k) {
+  // The Camaleonte's curled tail, coming in from the bottom-right edge like the mascot's.
+  const pts = []
+  const cx = 214, cy = 214
+  for (let t = 0; t <= 5 * Math.PI; t += 0.05) {
+    const r = 8 + 7.8 * t
+    pts.push([f(cx + r * Math.cos(t + Math.PI)), f(cy + r * Math.sin(t + Math.PI))])
+  }
+  const [ex, ey] = pts[pts.length - 1]
+  const d = `M${pts.map(p => p.join(',')).join(' L')} C${ex},${ey + 120} ${ex + 70},${ey + 210} 540,${ey + 250}`
+  const spots = [[0.45, 7], [0.62, 8], [0.76, 9], [0.9, 10]]
+    .map(([at, r]) => { const p = pts[Math.floor(at * (pts.length - 1))]; return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#15803d" fill-opacity=".6"/>` }).join('')
+  return `<defs><clipPath id="ring-${k}"><circle cx="256" cy="256" r="232"/></clipPath></defs>
+    <g clip-path="url(#ring-${k})">
+      <path d="${d}" fill="none" stroke="${OUT}" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="#84cc16" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="#d9f99d" stroke-opacity=".5" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 26 70 34"/>
+      ${spots}
+    </g>
+    ${star(392, 128, 50, '#fde047', OUT, 9)}${sparkle(440, 214, 17)}${sparkle(330, 74, 13)}${sparkle(96, 380, 15)}`
+}
+
+function talpaSmascherata() {
+  return `<image href="${A}/talpa-mascotte.webp" x="84" y="200" width="344" height="218"/>
+    <path d="M386,246 L446,306" stroke="${OUT}" stroke-width="36" stroke-linecap="round"/>
+    <path d="M386,246 L446,306" stroke="#92400e" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="336" cy="196" r="74" fill="#e0f2fe" fill-opacity=".38" stroke="${OUT}" stroke-width="28"/>
+    <circle cx="336" cy="196" r="74" fill="none" stroke="#e5e7eb" stroke-width="13"/>
+    <path d="M292,168 A52,52 0 0 1 330,140" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-opacity=".85"/>
+    ${sparkle(132, 150, 22)}${sparkle(176, 108, 12)}`
+}
+
+function cacciaGrossa() {
+  const ticks = [0, 90, 180, 270].map(a => {
+    const [x1, y1] = polar(256, 266, 168, a), [x2, y2] = polar(256, 266, 206, a)
+    return `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${OUT}" stroke-width="22" stroke-linecap="round"/><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`
+  }).join('')
+  return `${ticks}
+    <circle cx="256" cy="266" r="150" fill="#fff" stroke="${OUT}" stroke-width="10"/>
+    <circle cx="256" cy="266" r="112" fill="#ef4444"/>
+    <circle cx="256" cy="266" r="74" fill="#fff"/>
+    <circle cx="256" cy="266" r="36" fill="#ef4444"/>
+    <path d="M262,260 L382,140" stroke="${OUT}" stroke-width="20" stroke-linecap="round"/>
+    <path d="M262,260 L382,140" stroke="#a16207" stroke-width="9" stroke-linecap="round"/>
+    <path d="M372,150 L364,104 L392,96 L400,124 Z M372,150 L418,158 L426,130 L398,122 Z" fill="#facc15" stroke="${OUT}" stroke-width="8" stroke-linejoin="round"/>`
+}
+
+function mimetismoPerfetto() {
+  // Two bushes of leaves, one per side, half hiding the Camaleonte.
+  return `<image href="${A}/camaleonte-mascotte.webp" x="92" y="130" width="318" height="242"/>
+    ${leaf(64, 490, 270, 72, 12, '#15803d')}
+    ${leaf(448, 490, 270, 72, -12, '#15803d')}
+    ${leaf(64, 490, 250, 78, 38, '#22c55e')}
+    ${leaf(448, 490, 250, 78, -38, '#16a34a')}
+    ${leaf(64, 490, 220, 70, 62, '#4ade80')}
+    ${leaf(448, 490, 220, 70, -62, '#22c55e')}
+    ${sparkle(256, 92, 18)}`
+}
+
+function aSuaInsaputa() {
+  return `<image href="${A}/talpa-mascotte.webp" x="84" y="226" width="344" height="218"/>
+    <polygon points="170,252 158,160 212,206 256,138 300,206 354,160 342,252" fill="#facc15" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="166" y="230" width="180" height="30" rx="8" fill="#f59e0b" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="158" cy="160" r="13" fill="#ef4444" stroke="${OUT}" stroke-width="7"/>
+    <circle cx="256" cy="138" r="15" fill="#38bdf8" stroke="${OUT}" stroke-width="7"/>
+    <circle cx="354" cy="160" r="13" fill="#ef4444" stroke="${OUT}" stroke-width="7"/>
+    <circle cx="256" cy="245" r="9" fill="#a855f7"/>
+    <text x="396" y="176" font-family="Luckiest Guy" font-size="96" fill="#fff" stroke="${OUT}" stroke-width="10" paint-order="stroke" transform="rotate(14 396 176)">?</text>
+    ${sparkle(104, 190, 18)}`
+}
+
+function buffone() {
+  return `<path d="M166,342 C140,282 112,236 92,176 C150,194 196,250 216,336 Z" fill="#ef4444" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M346,342 C372,282 400,236 420,176 C362,194 316,250 296,336 Z" fill="#3b82f6" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M204,340 C204,252 230,172 256,112 C282,172 308,252 308,340 Z" fill="#facc15" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="140" y="326" width="232" height="56" rx="24" fill="#22c55e" stroke="${OUT}" stroke-width="10"/>
+    <path d="M176,354 l14,-14 l14,14 l-14,14z M242,354 l14,-14 l14,14 l-14,14z M308,354 l14,-14 l14,14 l-14,14z" fill="#facc15" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>
+    ${[[92, 176], [256, 112], [420, 176]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="22" fill="#fde047" stroke="${OUT}" stroke-width="9"/><path d="M${x - 9},${y + 6} L${x + 9},${y + 6}" stroke="${OUT}" stroke-width="5" stroke-linecap="round"/>`).join('')}
+    <path d="M196,412 Q256,462 316,412" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+    ${sparkle(130, 108, 16)}${sparkle(392, 98, 13)}`
+}
+
+function riccio() {
+  const cx = 256, cy = 300, n = 15, pts = []
+  for (let i = 0; i <= 2 * n; i++) {
+    const a = 150 + i * (240 / (2 * n))
+    const out = i % 2 === 0
+    const [x, y] = [cx + (out ? 150 : 178) * Math.cos(a * Math.PI / 180), cy + (out ? 140 : 168) * Math.sin(a * Math.PI / 180)]
+    pts.push(`${f(x)},${f(y)}`)
+  }
+  return `<polygon points="${pts.join(' ')}" fill="#7c4a2d" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <ellipse cx="256" cy="318" rx="112" ry="92" fill="#f5deb3" stroke="${OUT}" stroke-width="10"/>
+    <ellipse cx="196" cy="338" rx="15" ry="9" fill="#fca5a5" fill-opacity=".85"/>
+    <ellipse cx="316" cy="338" rx="15" ry="9" fill="#fca5a5" fill-opacity=".85"/>
+    <circle cx="218" cy="298" r="13" fill="${OUT}"/><circle cx="222" cy="293" r="4" fill="#fff"/>
+    <circle cx="294" cy="298" r="13" fill="${OUT}"/><circle cx="298" cy="293" r="4" fill="#fff"/>
+    <circle cx="294" cy="298" r="28" fill="#fff" fill-opacity=".22" stroke="#facc15" stroke-width="7"/>
+    <path d="M318,316 Q340,350 330,392" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <ellipse cx="256" cy="336" rx="20" ry="15" fill="#2a1a12"/><ellipse cx="250" cy="331" rx="6" ry="4" fill="#fff" fill-opacity=".6"/>
+    <path d="M240,358 Q256,370 272,358" fill="none" stroke="${OUT}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M256,420 L190,388 L190,452 Z M256,420 L322,388 L322,452 Z" fill="#dc2626" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="238" y="403" width="36" height="34" rx="9" fill="#ef4444" stroke="${OUT}" stroke-width="9"/>
+    ${sparkle(400, 150, 18)}`
+}
+
+function oracolo(k) {
+  return `<defs><radialGradient id="ball-${k}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#eef2ff"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#4c1d95"/></radialGradient></defs>
+    <path d="M178,372 L334,372 L362,424 L150,424 Z" fill="#b45309" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <ellipse cx="256" cy="372" rx="92" ry="20" fill="#f59e0b" stroke="${OUT}" stroke-width="9"/>
+    <circle cx="256" cy="236" r="130" fill="url(#ball-${k})" stroke="${OUT}" stroke-width="10"/>
+    <path d="M168,270 C200,320 300,322 338,262" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="10" stroke-linecap="round"/>
+    <path d="M190,214 C230,170 300,190 316,230" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"/>
+    ${star(232, 236, 26, '#fef08a')}${star(298, 280, 16, '#fff')}${star(284, 186, 12, '#fff')}
+    <ellipse cx="204" cy="170" rx="36" ry="18" transform="rotate(-32 204 170)" fill="#fff" fill-opacity=".7"/>
+    ${sparkle(406, 120, 20)}${sparkle(112, 140, 14)}`
+}
+
+function romeoGiulietta() {
+  const s = 96
+  const crack = `<path d="M${f(.02 * s)},${f(-.66 * s)} L${f(-.14 * s)},${f(-.3 * s)} L${f(.12 * s)},${f(-.02 * s)} L${f(-.1 * s)},${f(.3 * s)} L${f(.06 * s)},${f(.62 * s)}" fill="none" stroke="${OUT}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`
+  return `${heart(202, 262, s, -14, '#f472b6')}
+    ${heart(316, 276, s, 14, '#e11d48', crack)}
+    ${sparkle(118, 132, 20)}${sparkle(400, 126, 16)}${sparkle(420, 400, 12)}`
+}
+
+function duellanti(k) {
+  const sword = `<path d="M242,98 L256,64 L270,98 L270,330 L242,330 Z" fill="url(#blade-${k})" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M256,104 L256,318" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+    <rect x="194" y="324" width="124" height="26" rx="13" fill="#fbbf24" stroke="${OUT}" stroke-width="10"/>
+    <rect x="243" y="348" width="26" height="62" rx="9" fill="#7c2d12" stroke="${OUT}" stroke-width="10"/>
+    <circle cx="256" cy="424" r="19" fill="#fbbf24" stroke="${OUT}" stroke-width="10"/>`
+  return `<defs><linearGradient id="blade-${k}" x1="0" x2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>
+    <g transform="rotate(-42 256 256)">${sword}</g>
+    <g transform="rotate(42 256 256)">${sword}</g>
+    ${sparkle(256, 196, 30, '#fef08a')}${sparkle(150, 120, 14)}${sparkle(370, 124, 14)}`
+}
+
+function collezionista() {
+  const colors = ['#d946ef', '#22d3ee', '#f97316', '#f43f5e', '#84cc16', '#8b5cf6']
+  return colors.map((c, i) => {
+    const a = -45 + i * 18
+    return `<g transform="rotate(${a} 256 440)">
+      <rect x="198" y="134" width="116" height="168" rx="18" fill="${c}" stroke="${OUT}" stroke-width="10"/>
+      <rect x="211" y="147" width="90" height="142" rx="11" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="5"/>
+      ${star(256, 218, 26, '#fff')}
+    </g>`
+  }).join('') + sparkle(108, 150, 18) + sparkle(410, 150, 18)
+}
+
+function tavolata() {
+  const colors = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#2dd4bf', '#60a5fa', '#a78bfa', '#f472b6', '#e879f9', '#a3e635']
+  const heads = colors.map((c, i) => {
+    const [x, y] = polar(256, 262, 162, -90 + i * 36).map(f)
+    return `<circle cx="${x}" cy="${y}" r="31" fill="${c}" stroke="${OUT}" stroke-width="8"/>
+      <circle cx="${f(x - 9)}" cy="${f(y - 3)}" r="4.5" fill="${OUT}"/><circle cx="${f(x + 9)}" cy="${f(y - 3)}" r="4.5" fill="${OUT}"/>
+      <path d="M${f(x - 8)},${f(y + 9)} Q${x},${f(y + 15)} ${f(x + 8)},${f(y + 9)}" fill="none" stroke="${OUT}" stroke-width="3.5" stroke-linecap="round"/>`
+  }).join('')
+  return `<circle cx="256" cy="262" r="104" fill="#a16207" stroke="${OUT}" stroke-width="10"/>
+    <circle cx="256" cy="262" r="82" fill="none" stroke="#ca8a04" stroke-width="6"/>
+    <rect x="232" y="220" width="48" height="84" rx="10" fill="#1e293b" stroke="${OUT}" stroke-width="7" transform="rotate(-12 256 262)"/>
+    <rect x="239" y="230" width="34" height="58" rx="5" fill="#38bdf8" transform="rotate(-12 256 262)"/>
+    ${heads}`
+}
+
+function trofeo(k) {
+  return `<defs><linearGradient id="gold-${k}" x1="0" x2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+    <path d="M180,170 C112,166 116,262 200,270" fill="none" stroke="${OUT}" stroke-width="28" stroke-linecap="round"/>
+    <path d="M180,170 C112,166 116,262 200,270" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
+    <path d="M332,170 C400,166 396,262 312,270" fill="none" stroke="${OUT}" stroke-width="28" stroke-linecap="round"/>
+    <path d="M332,170 C400,166 396,262 312,270" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round"/>
+    <path d="M172,134 L340,134 L340,196 C340,262 302,304 256,310 C210,304 172,262 172,196 Z" fill="url(#gold-${k})" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="238" y="306" width="36" height="48" fill="#f59e0b" stroke="${OUT}" stroke-width="10"/>
+    <rect x="180" y="350" width="152" height="42" rx="10" fill="#92400e" stroke="${OUT}" stroke-width="10"/>
+    <rect x="214" y="361" width="84" height="20" rx="4" fill="#fcd34d"/>
+    ${star(256, 214, 40, '#fff')}
+    <rect x="120" y="112" width="16" height="10" rx="2" fill="#f472b6" transform="rotate(25 128 117)"/>
+    <rect x="384" y="104" width="16" height="10" rx="2" fill="#5eead4" transform="rotate(-30 392 109)"/>
+    <rect x="110" y="330" width="14" height="9" rx="2" fill="#facc15" transform="rotate(-20 117 334)"/>
+    <rect x="394" y="322" width="14" height="9" rx="2" fill="#a78bfa" transform="rotate(35 401 326)"/>
+    ${sparkle(140, 210, 16)}${sparkle(378, 212, 14)}`
+}
+
+function ancoraUna() {
+  const r = 132, cx = 256, cy = 256
+  const arc = (a1, a2) => { const [x1, y1] = polar(cx, cy, r, a1), [x2, y2] = polar(cx, cy, r, a2); return `M${f(x1)},${f(y1)} A${r},${r} 0 0 1 ${f(x2)},${f(y2)}` }
+  const head = (a) => {
+    const [px, py] = polar(cx, cy, r, a)
+    const t = [-Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)], nrm = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]
+    const tip = [px + t[0] * 46, py + t[1] * 46], b1 = [px + nrm[0] * 44, py + nrm[1] * 44], b2 = [px - nrm[0] * 44, py - nrm[1] * 44]
+    return `<polygon points="${[tip, b1, b2].map(p => p.map(f).join(',')).join(' ')}" fill="#fff" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>`
+  }
+  const a = arc(-160, -30), b = arc(20, 150)
+  return `<path d="${a}" fill="none" stroke="${OUT}" stroke-width="56"/><path d="${b}" fill="none" stroke="${OUT}" stroke-width="56"/>
+    ${head(-30)}${head(150)}
+    <path d="${a}" fill="none" stroke="#fff" stroke-width="36"/><path d="${b}" fill="none" stroke="#fff" stroke-width="36"/>
+    <text x="256" y="298" text-anchor="middle" font-family="Luckiest Guy" font-size="116" fill="#facc15" stroke="${OUT}" stroke-width="12" paint-order="stroke">+1</text>`
+}
+
+function veterano(k) {
+  return `<defs><radialGradient id="medal-${k}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#fef3c7"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient></defs>
+    <polygon points="190,58 244,58 290,206 236,206" fill="#16a34a" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="268,58 322,58 276,206 222,206" fill="#facc15" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <circle cx="256" cy="300" r="122" fill="url(#medal-${k})" stroke="${OUT}" stroke-width="10"/>
+    <circle cx="256" cy="300" r="96" fill="none" stroke="#b45309" stroke-width="6" stroke-dasharray="3 9" stroke-linecap="round"/>
+    ${leaf(256, 372, 150, 56, 0, '#22c55e')}
+    ${leaf(226, 366, 96, 34, -42, '#16a34a')}
+    ${leaf(286, 366, 96, 34, 42, '#16a34a')}
+    ${sparkle(372, 210, 18)}`
+}
+
+function badge({ key, colors: [c1, c2], glyph }) {
+  const rays = Array.from({ length: 12 }, (_, i) => {
+    const [x1, y1] = polar(256, 256, 400, i * 30), [x2, y2] = polar(256, 256, 400, i * 30 + 14)
+    return `M256,256 L${f(x1)},${f(y1)} L${f(x2)},${f(y2)}Z`
+  }).join(' ')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+    <defs>
+      <radialGradient id="bg-${key}" cx="50%" cy="40%" r="72%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
+      <filter id="sh-${key}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="9" stdDeviation="0" flood-color="#000" flood-opacity=".25"/></filter>
+      <clipPath id="clip-${key}"><circle cx="256" cy="256" r="232"/></clipPath>
+    </defs>
+    <rect width="512" height="512" fill="url(#bg-${key})"/>
+    <path d="${rays}" fill="#fff" fill-opacity=".08"/>
+    <circle cx="256" cy="256" r="238" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="12"/>
+    <circle cx="256" cy="256" r="225" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="4"/>
+    <g clip-path="url(#clip-${key})"><g filter="url(#sh-${key})">${glyph(key)}</g></g>
+  </svg>`
+}
+
+const params = new URLSearchParams(location.search)
+const only = params.get('only')
+if (params.has('sheet')) {
+  // All 16 side by side, to judge them as a set.
+  document.body.insertAdjacentHTML('beforeend', `<div style="display:grid;grid-template-columns:repeat(4,180px);gap:12px;padding:12px">${ACHIEVEMENTS.map(a => `<div style="width:180px;height:180px">${badge(a).replace('width="512" height="512"', 'width="180" height="180" style="border-radius:50%"')}</div>`).join('')}</div>`)
+} else if (only) {
+  document.body.className = 'only'
+  const a = ACHIEVEMENTS.find(x => x.key === only)
+  document.body.insertAdjacentHTML('beforeend', a ? badge(a) : '')
+} else {
+  document.body.insertAdjacentHTML('beforeend', `<h1>Obiettivi Play Giochi</h1>
+    <p class="sub">16 icone 512×512 (PNG in docs/play-games/icons). Sotto ogni icona: come appare ancora bloccata.</p>
+    <div class="grid">${ACHIEVEMENTS.map((a, i) => `<div class="card">
+      <div class="icons">${badge(a)}<div class="locked">${badge({ ...a, key: a.key + '-l' })}bloccato</div></div>
+      <div><div class="n">${String(i + 1).padStart(2, '0')} · ${a.points} punti</div>
+      <div class="name">${a.name}</div><div class="desc">${a.desc}</div>
+      <div class="tags">${a.hidden ? '<span class="tag hidden">nascosto</span>' : '<span class="tag">visibile</span>'}${a.steps ? `<span class="tag inc">incrementale · ${a.steps} passi</span>` : '<span class="tag">normale</span>'}</div></div>
+    </div>`).join('')}</div>`)
+}
+</script>
+</body>
+</html>

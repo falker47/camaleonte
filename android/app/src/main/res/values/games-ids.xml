@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Play Games Services. Replace this file with the one Play Console gives in
+  Play Games Services > Achievements > Get resources (Android): it carries the
+  project id below and the achievement ids, which also go in
+  src/constants/playGamesAchievements.ts.
+  Empty id: Play Games stays off and the game runs without it.
+-->
+<resources>
+    <string name="game_services_project_id" translatable="false"></string>
+</resources>
