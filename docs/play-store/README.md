@@ -1,0 +1,29 @@
+# Scheda Play Store
+
+Materiale della scheda di Camaleonte su Google Play, rifatto il 4 dicembre 2026
+con il design della 1.3.1 più le PR #39–#42.
+
+## Screenshot
+
+`screenshots/`: 8 immagini 1080×1920, PNG senza trasparenza, per telefono e tablet.
+Ognuna ha una didascalia sopra la schermata del gioco:
+
+1. Basta un telefono · Da 3 a 12 giocatori, anche senza connessione
+2. Ognuno scopre la sua parola · Il telefono passa di mano e nessuno vede la carta degli altri
+3. Uno di voi non ce l'ha · Il Camaleonte non conosce la parola e deve bluffare
+4. Un indizio a testa, poi si vota · Chi prende più voti esce dal gioco
+5. L'ultima carta del Camaleonte · Se viene eliminato può ancora vincere indovinando la parola
+6. Punti a ogni manche · La classifica tiene il conto fino alla fine della partita
+7. Sei ruoli speciali · Oracolo, Riccio, Duellanti, Buffone, Eterno, Romeo e Giulietta
+8. Parole per ogni età · Fasce 6+, 10+ e 14+ e sette categorie da scegliere
+
+## Video
+
+`video/camaleonte-promo.mp4`: 35 secondi, verticale 1080×1920, H.264, senza audio.
+Una partita guidata (parola Pizza, Talpa con Focaccia) dalla Home a «Il Camaleonte
+vince!», con le stesse didascalie e il logo in chiusura. Su Google Play va come link
+YouTube: video pubblico e senza pubblicità.
+
+Le schermate sono state catturate con Playwright dal gioco in `npm run dev`
+(viewport 390×844), con ruoli e parole fissati tramite lo store per avere scatti
+ripetibili.
