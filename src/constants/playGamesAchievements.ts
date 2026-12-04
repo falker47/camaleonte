@@ -2,7 +2,7 @@
  * Google Play Games achievements (Android only).
  *
  * Each `id` is the one Play Console shows in Play Games Services > Achievements
- * (it starts with "CgkI"). While an id is empty the achievement is still
+ * (it starts with "Cg"). While an id is empty the achievement is still
  * recorded on the phone, and it is sent to Play Games at the first launch of a
  * build that has the id. Names and texts to type in Play Console are in
  * docs/play-games/checklist.md.
@@ -36,20 +36,20 @@ export interface AchievementDefinition {
 }
 
 export const PLAY_GAMES_ACHIEVEMENTS: Record<AchievementKey, AchievementDefinition> = {
-  siComincia: { id: '', name: 'Si comincia!' },
-  colpoDiCoda: { id: '', name: 'Colpo di coda' },
-  talpaSmascherata: { id: '', name: 'Talpa smascherata' },
-  cacciaGrossa: { id: '', name: 'Caccia grossa' },
-  mimetismoPerfetto: { id: '', name: 'Mimetismo perfetto' },
-  aSuaInsaputa: { id: '', name: 'A sua insaputa' },
-  rideBeneChiRidePerPrimo: { id: '', name: 'Ride bene chi ride per primo' },
-  eleganzaDelRiccio: { id: '', name: 'L\'eleganza del Riccio' },
-  visioneDallAldila: { id: '', name: 'Visione dall\'aldilà' },
-  nellaBruttaENellaTragicaSorte: { id: '', name: 'Nella brutta e nella tragica sorte' },
-  chiedoSoddisfazione: { id: '', name: 'Chiedo soddisfazione' },
-  collezionistaDiRuoli: { id: '', name: 'Collezionista di ruoli', steps: 6 },
-  tavolata: { id: '', name: 'Tavolata' },
-  finoAllUltimaManche: { id: '', name: 'Fino all\'ultima manche' },
-  ancoraUna: { id: '', name: 'Ancora una!', steps: 10 },
-  veteranoDellaGiungla: { id: '', name: 'Veterano della giungla', steps: 50 },
+  siComincia: { id: 'CggI2pu5wVoQAhAO', name: 'Si comincia!' },
+  colpoDiCoda: { id: 'CggI2pu5wVoQAhAH', name: 'Colpo di coda' },
+  talpaSmascherata: { id: 'CggI2pu5wVoQAhAK', name: 'Talpa smascherata' },
+  cacciaGrossa: { id: 'CggI2pu5wVoQAhAP', name: 'Caccia grossa' },
+  mimetismoPerfetto: { id: 'CggI2pu5wVoQAhAQ', name: 'Mimetismo perfetto' },
+  aSuaInsaputa: { id: 'CggI2pu5wVoQAhAL', name: 'A sua insaputa' },
+  rideBeneChiRidePerPrimo: { id: 'CggI2pu5wVoQAhAE', name: 'Ride bene chi ride per primo' },
+  eleganzaDelRiccio: { id: 'CggI2pu5wVoQAhAJ', name: 'L\'eleganza del Riccio' },
+  visioneDallAldila: { id: 'CggI2pu5wVoQAhAF', name: 'Visione dall\'aldilà' },
+  nellaBruttaENellaTragicaSorte: { id: 'CggI2pu5wVoQAhAB', name: 'Nella brutta e nella tragica sorte' },
+  chiedoSoddisfazione: { id: 'CggI2pu5wVoQAhAG', name: 'Chiedo soddisfazione' },
+  collezionistaDiRuoli: { id: 'CggI2pu5wVoQAhAN', name: 'Collezionista di ruoli', steps: 6 },
+  tavolata: { id: 'CggI2pu5wVoQAhAC', name: 'Tavolata' },
+  finoAllUltimaManche: { id: 'CggI2pu5wVoQAhAM', name: 'Fino all\'ultima manche' },
+  ancoraUna: { id: 'CggI2pu5wVoQAhAI', name: 'Ancora una!', steps: 10 },
+  veteranoDellaGiungla: { id: 'CggI2pu5wVoQAhAD', name: 'Veterano della giungla', steps: 50 },
 }

@@ -79,7 +79,7 @@ copia tutto e incollalo in chat. Con quel testo:
 
 - sostituisco `android/app/src/main/res/values/games-ids.xml` (contiene l'ID del
   progetto che accende Play Giochi);
-- copio gli ID `CgkI…` in `src/constants/playGamesAchievements.ts`;
+- copio gli ID `Cg…` in `src/constants/playGamesAchievements.ts`;
 - aggiorno privacy e versione e preparo la build per il test interno.
 
 ## 6. Privacy e Sicurezza dei dati
