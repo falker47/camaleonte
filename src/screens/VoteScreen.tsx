@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { addVote, isTieBreakInProgress, undoLastVote } from '../store/gameSnapshot'
 import type { Player } from '../store/types'
@@ -15,7 +15,6 @@ export default function VoteScreen() {
   const oracoloRevealedIds = useGameStore(s => s.oracoloRevealedIds)
   const voteSession = useGameStore(s => s.voteSession)
   const setVoteSession = useGameStore(s => s.setVoteSession)
-  const reduceMotion = useReducedMotion()
 
   const active = players.filter(p => !p.eliminated)
   const eterno = players.find(p => p.specialRole === 'eterno') ?? null
@@ -44,7 +43,6 @@ export default function VoteScreen() {
   const totalVotesCast = Object.values(votes).reduce((a, b) => a + b, 0)
   const votersLeft = voterCount - totalVotesCast
   const allVoted = totalVotesCast >= voterCount
-  const progress = voterCount > 0 ? (totalVotesCast / voterCount) * 100 : 0
 
   const handleVote = (targetId: string) => {
     if (votersLeft <= 0) return
@@ -103,30 +101,93 @@ export default function VoteScreen() {
     ? active.filter(p => tieBreak.includes(p.id))
     : null
 
+  const phase = randomPick ? 'picked' : pendingDraw ? 'draw' : isEternoDecision ? 'eterno' : tieBreak ? 'tie' : 'vote'
+  const shownPlayers = phase === 'picked' || phase === 'draw' ? pendingDraw! : tiePlayers ?? active
+  const title = {
+    picked: 'Sorteggio',
+    draw: 'Ancora pareggio',
+    eterno: "L'Eterno decide",
+    tie: 'Pareggio!',
+    vote: 'Chi eliminare?',
+  }[phase]
+  const isVoting = phase === 'tie' || phase === 'eterno' || phase === 'vote'
+  const hint = phase === 'draw'
+    ? 'Il sorteggio è definitivo.'
+    : phase === 'eterno'
+      ? (allVoted ? 'Scelta fatta — conferma per continuare' : `${eterno!.name} tocca chi eliminare`)
+      : phase === 'picked'
+        ? null
+        : (allVoted ? 'Votazione completa — conferma per continuare' : 'Toccate un giocatore per assegnare ciascun voto')
+
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-5 py-6 gap-4 overflow-y-auto">
-      {/* Header */}
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col flex-1 min-h-0 px-5 py-6 gap-5 overflow-y-auto">
+      {/* Header: what happened and what to do, in one place */}
+      <div className="flex items-start gap-3">
         {!isTieBreakInProgress(voteSession) && <BackButton onClick={() => goTo('round')} />}
         <div className="flex-1">
-          <h2 className="text-2xl font-black text-white">
-            {isEternoDecision ? "L'Eterno decide" : tieBreak ? 'Pareggio! Si rivota' : 'Chi eliminare?'}
-          </h2>
+          <h2 className="text-2xl font-black text-white">{title}</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {phase === 'tie' && <>Si rivota solo tra <Names players={shownPlayers} /></>}
+            {phase === 'eterno' && <>Passate il telefono a <span className="font-bold text-cyan-300">{eterno!.name}</span>, l'Eterno: sceglie chi eliminare tra <Names players={shownPlayers} /></>}
+            {phase === 'draw' && <>Di nuovo pari tra <Names players={shownPlayers} />: decide il caso</>}
+            {phase === 'picked' && <>Il caso ha scelto <span className="font-bold text-white">{randomPick!.name}</span></>}
+            {phase === 'vote' && 'Dopo gli indizi, ogni giocatore vota chi eliminare'}
+          </p>
         </div>
       </div>
 
-      {/* Draw flow — replaces voting UI when active */}
-      {pendingDraw && !randomPick && (
-        <div className="flex flex-col items-center justify-center flex-1 gap-6">
-          <div className="glass rounded-2xl px-6 py-5 text-center w-full" style={{ borderColor: 'rgba(251, 191, 36, 0.2)' }}>
-            <p className="text-amber-400 font-bold text-lg mb-2">Ancora parità!</p>
-            <p className="text-slate-300 text-sm">
-              Parità tra {pendingDraw.map(p => p.name).join(' e ')}.
+      {/* The face-off sits in the middle of the free space; on short phones it simply follows the header. */}
+      <div className="flex flex-1 flex-col justify-center gap-5">
+      {/* Counter and corrections: the same row as in the round */}
+      {isVoting && (
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <span className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-bold ${
+            allVoted
+              ? 'border-rose-400/30 bg-rose-500/10 text-rose-200'
+              : 'border-white/10 bg-white/[0.035] text-slate-300'
+          }`}>
+            {isEternoDecision ? (allVoted ? 'Scelta fatta' : '1 sola scelta') : `${totalVotesCast} / ${voterCount} voti`}
+          </span>
+          <VoteCorrections
+            hasVotes={voteHistory.length > 0}
+            onUndo={() => setVoteSession(undoLastVote)}
+            onReset={() => setVoteSession({ votes: {}, voteHistory: [] })}
+          />
+        </div>
+      )}
+
+      {/* Eterno eliminated: still casts one vote in ordinary voting. */}
+      {phase === 'vote' && eliminatedEterno && (
+        <div className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
+          style={{ background: 'rgba(6,182,212,0.1)', border: '1px solid rgba(6,182,212,0.3)' }}>
+          <span className="text-lg">🎐</span>
+          <div>
+            <p className="text-cyan-400 font-bold text-[13px]">
+              {eliminatedEterno.name} vota ancora
             </p>
-            <p className="text-slate-400 text-sm mt-1">
-              Verrà sorteggiato un giocatore da eliminare.
+            <p className="text-cyan-400/60 text-[11px]">
+              L'Eterno conserva 1 voto
             </p>
           </div>
+        </div>
+      )}
+
+      <VoteGrid
+        players={shownPlayers}
+        allPlayers={players}
+        votes={isVoting ? votes : {}}
+        onVote={isVoting ? handleVote : undefined}
+        disabled={votersLeft <= 0}
+        revealedIds={oracoloRevealedIds}
+        pickedId={randomPick?.id ?? null}
+        mode={isEternoDecision ? 'choice' : 'votes'}
+      />
+      </div>
+
+      {/* Action within thumb reach, as in the round */}
+      <div>
+        {hint && <p className="text-sm text-center mb-4 text-slate-400">{hint}</p>}
+        {phase === 'draw' ? (
           <motion.button
             onClick={handleDraw}
             className="w-full py-5 rounded-2xl font-bold text-lg bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black transition-colors shadow-[0_8px_32px_rgba(20,184,166,0.3)]"
@@ -134,123 +195,43 @@ export default function VoteScreen() {
           >
             Sorteggia
           </motion.button>
-        </div>
-      )}
-
-      {randomPick && (
-        <div className="flex flex-col items-center justify-center flex-1 gap-6">
-          <div className="glass rounded-2xl px-6 py-5 text-center w-full" style={{ borderColor: 'rgba(244, 63, 94, 0.2)' }}>
-            <p className="text-3xl mb-3">🎲</p>
-            <p className="text-rose-300 font-bold text-lg">{randomPick.name}</p>
-            <p className="text-slate-400 text-sm mt-1">è stato estratto a sorte!</p>
-          </div>
+        ) : phase === 'picked' ? (
           <motion.button
             onClick={handleDrawConfirm}
-            className="w-full py-5 rounded-2xl font-bold text-lg bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white transition-colors shadow-[0_0_32px_rgba(244,63,94,0.3)]"
+            className="w-full py-5 rounded-2xl font-bold text-lg bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white transition-colors shadow-[0_8px_32px_rgba(244,63,94,0.3)]"
             {...springTap}
           >
             Continua
           </motion.button>
-        </div>
-      )}
-
-      {/* Normal voting flow */}
-      {!pendingDraw && !randomPick && (<>
-        {/* Progress bar */}
-        <div className="flex flex-col gap-2">
-          <div className="h-2 bg-white/5 rounded-full border border-white/5 overflow-hidden">
-            <motion.div
-              className={`h-full rounded-full ${allVoted ? 'bg-rose-500' : 'bg-teal-500'}`}
-              animate={{ width: `${progress}%` }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            />
-          </div>
-          <div className="flex justify-between items-center">
-            <div className="flex items-baseline gap-1">
-              <span className="text-white font-black text-lg">{totalVotesCast}/{voterCount}</span>
-              <span className="text-slate-500 text-xs">
-                {isEternoDecision
-                  ? (allVoted ? 'scelta pronta' : 'scelta')
-                  : (allVoted ? 'hanno votato tutti!' : 'voti')}
-              </span>
-            </div>
-            <div className="flex gap-2">
-              <VoteCorrections
-                hasVotes={voteHistory.length > 0}
-                onUndo={() => setVoteSession(undoLastVote)}
-                onReset={() => setVoteSession({ votes: {}, voteHistory: [] })}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Tie info */}
-        {tieBreak && isEternoDecision ? (
-          <div
-            className="flex items-center gap-3 rounded-2xl px-4 py-3"
-            style={{ background: 'rgba(6,182,212,0.1)', border: '1px solid rgba(34,211,238,0.28)' }}
+        ) : (
+          <motion.button
+            onClick={resolveVotes}
+            disabled={!allVoted}
+            className={`w-full font-bold py-5 rounded-2xl text-lg transition-all ${
+              allVoted
+                ? 'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-[0_8px_32px_rgba(244,63,94,0.3)]'
+                : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
+            }`}
+            {...(allVoted ? springTap : {})}
           >
-            <span className="text-xl" aria-hidden="true">🎐</span>
-            <div>
-              <p className="text-cyan-300 font-bold text-[13px]">L'Eterno spezza la parità</p>
-              <p className="text-cyan-100/55 text-[11px]">Passate il telefono all'Eterno: sceglie chi eliminare.</p>
-            </div>
-          </div>
-        ) : tieBreak ? (
-          <p className="text-amber-400 text-sm glass rounded-xl px-4 py-2" style={{ borderColor: 'rgba(251, 191, 36, 0.2)' }}>
-            Pareggio tra {tiePlayers!.map(p => p.name).join(' e ')}. Votate di nuovo.
-          </p>
-        ) : null}
-
-        {/* Eterno eliminated: still casts one vote in ordinary voting. */}
-        {eliminatedEterno && !isEternoDecision && (
-          <div className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
-            style={{ background: 'rgba(6,182,212,0.1)', border: '1px solid rgba(6,182,212,0.3)' }}>
-            <span className="text-lg">🎐</span>
-            <div>
-              <p className="text-cyan-400 font-bold text-[13px]">
-                {eliminatedEterno.name} vota ancora
-              </p>
-              <p className="text-cyan-400/60 text-[11px]">
-                L'Eterno conserva 1 voto
-              </p>
-            </div>
-          </div>
+            {isEternoDecision ? 'Conferma scelta' : tieBreak ? 'Conferma eliminazione' : 'Elimina il più votato'}
+          </motion.button>
         )}
-
-        {/* Grid */}
-        <VoteGrid
-          players={tieBreak ? tiePlayers! : active}
-          votes={votes}
-          voterCount={voterCount}
-          onVote={handleVote}
-          disabled={votersLeft <= 0}
-          revealedIds={oracoloRevealedIds}
-        />
-
-        {/* Confirm button */}
-        <motion.button
-          onClick={resolveVotes}
-          disabled={!allVoted}
-          className={`w-full py-5 rounded-2xl font-bold text-lg transition-all ${
-            allVoted
-              ? 'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-[0_0_32px_rgba(244,63,94,0.3)]'
-              : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
-          }`}
-          animate={allVoted && !reduceMotion ? {
-            boxShadow: [
-              '0 0 20px rgba(244,63,94,0.2)',
-              '0 0 40px rgba(244,63,94,0.4)',
-              '0 0 20px rgba(244,63,94,0.2)',
-            ],
-          } : {}}
-          transition={allVoted && !reduceMotion ? { duration: 1.5, repeat: Infinity } : {}}
-          whileHover={allVoted ? { scale: 1.02 } : {}}
-          whileTap={allVoted ? { scale: 0.97 } : {}}
-        >
-          {isEternoDecision ? 'Conferma scelta' : tieBreak ? 'Conferma eliminazione' : 'Elimina il pi\u00f9 votato'}
-        </motion.button>
-      </>)}
+      </div>
     </div>
+  )
+}
+
+/** "Bruno e Dario", "Anna, Bruno e Dario": names in bold, Italian list. */
+function Names({ players }: { players: Player[] }) {
+  return (
+    <>
+      {players.map((player, i) => (
+        <span key={player.id}>
+          {i > 0 && (i === players.length - 1 ? ' e ' : ', ')}
+          <span className="font-bold text-white">{player.name}</span>
+        </span>
+      ))}
+    </>
   )
 }
