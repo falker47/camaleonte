@@ -59,6 +59,13 @@ Non modificare `package-lock.json` salvo aggiornamenti reali di dipendenze.
 - Asset web/PWA stanno in `public/` e `src/assets/`.
 - La cartella `android/` e' per Capacitor/Android; toccarla solo per modifiche
   Android-specifiche.
+- Obiettivi Google Play Giochi (solo Android): ID in
+  `src/constants/playGamesAchievements.ts`, regole di sblocco pure in
+  `src/utils/achievements.ts`, chiamate nel `gameStore` e fine manche in
+  `src/store/achievementTracking.ts`, plugin nativo `PlayGamesPlugin.java`.
+  Su web e PWA non fa nulla; Play Giochi resta spento finche'
+  `android/app/src/main/res/values/games-ids.xml` non ha l'ID del progetto.
+  Testi e icone per Play Console in `docs/play-games/`.
 
 ## Regole Di Gioco Da Preservare
 

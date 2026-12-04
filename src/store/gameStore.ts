@@ -9,6 +9,8 @@ import { isCamaleonteGuessRight } from '../utils/matchWord'
 import { getAliases } from '../data/wordAliases'
 import { canStartNextManche, getMancheNumberForStart, getSessionResultScreen, type MancheStartReason } from '../utils/gameDuration'
 import { clearStoredGameSnapshot } from './gameStorage'
+import { reportAchievements } from '../lib/playGames'
+import { getEliminationAchievements } from '../utils/achievements'
 import {
   createInitialGuessSession,
   createInitialVoteSession,
@@ -367,6 +369,13 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     set({ players: updatedPlayers, linkedEliminatedThisTurno: linkedPartner, riccioStrikeActive: riccioCanStrike, oracoloRevealActive: oracoloCanReveal })
 
+    reportAchievements(getEliminationAchievements({
+      eliminated: linkedPartner ? [eliminatedThisTurno, linkedPartner] : [eliminatedThisTurno],
+      turno,
+      voted: eliminatedThisTurno,
+      linked: linkedPartner !== null,
+    }))
+
     // Voted camaleonte gets a guess first (riccio strike will happen after via GuessScreen)
     if (eliminatedThisTurno.role === 'camaleonte' && wordPair) {
       set({ screen: 'camaleonte_guess', camaleonteGuessResult: null, guessSession: createInitialGuessSession() })
@@ -423,6 +432,16 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     }
 
+    reportAchievements([
+      'eleganzaDelRiccio',
+      ...getEliminationAchievements({
+        eliminated: linkedPartner ? [target, linkedPartner] : [target],
+        turno,
+        voted: null,
+        linked: linkedPartner !== null,
+      }),
+    ])
+
     // Show elimination screen for the target — navigation handled by confirmElimination()
     set({
       players: updatedPlayers,
@@ -436,6 +455,8 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   oracoloReveal: (targetId) => {
     const { players, turno, scores, camaleonteCorrectIds, oracoloRevealedIds } = get()
+
+    reportAchievements(['visioneDallAldila'])
 
     set({
       oracoloRevealActive: false,
@@ -460,6 +481,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const isCorrect = isCamaleonteGuessRight(guess, wordPair, getAliases(wordPair.wordA))
 
     if (isCorrect) {
+      reportAchievements(['colpoDiCoda'])
       const camaleonteId = eliminatedThisTurno.id
       const newCorrectIds = [...camaleonteCorrectIds, camaleonteId]
 
@@ -545,6 +567,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const rotated = [...playerNames.slice(1), playerNames[0]]
     set({ playerNames: rotated })
     get().startGame('continue')
+    if (get().screen === 'deal') reportAchievements(['ancoraUna'])
   },
 
   // New session with the same players and settings: scores restart from zero,
@@ -556,6 +579,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const rotated = [...playerNames.slice(1), playerNames[0]]
     set({ playerNames: rotated, scores: {} })
     get().startGame('initial')
+    if (get().screen === 'deal') reportAchievements(['ancoraUna'])
   },
 
   resetScores: () => {

@@ -20,6 +20,8 @@
     "src/data/wordAges.ts",
     "src/data/wordPairs.ts",
     "src/utils/pickWordPair.ts",
-    "src/utils/roundReveal.ts"
+    "src/utils/roundReveal.ts",
+    "src/utils/achievements.ts",
+    "src/constants/playGamesAchievements.ts"
   ]
 }
