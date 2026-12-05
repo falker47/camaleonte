@@ -6,7 +6,7 @@ con il design della 1.3.1 più le PR #39–#42.
 ## Icona
 
 L'icona della scheda non arriva dall'app: Google Play mostra solo quella caricata a
-mano in Play Console › Scheda dello store principale › Icona dell'app. Il file è
+mano in Play Console › Schede dello Store › Scheda dello Store predefinita › Icona app. Il file è
 `public/icons/icon-maskable-512.png` (512×512, quadrato pieno senza trasparenza: gli
 angoli tondi li aggiunge Play). Ogni volta che cambia l'icona dell'app va ricaricato lì.
 
