@@ -66,6 +66,9 @@ Non modificare `package-lock.json` salvo aggiornamenti reali di dipendenze.
   Su web e PWA non fa nulla; Play Giochi resta spento finche'
   `android/app/src/main/res/values/games-ids.xml` non ha l'ID del progetto.
   Testi e icone per Play Console in `docs/play-games/`.
+- Icona dell'app: se cambia (mipmap Android o icone PWA), va ricaricata a mano
+  anche l'icona della scheda Play Store, `public/icons/icon-maskable-512.png`:
+  Play non la prende dall'app. Vedi `docs/play-store/README.md`.
 
 ## Regole Di Gioco Da Preservare
 
