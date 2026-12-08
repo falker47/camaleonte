@@ -137,7 +137,9 @@ async function restoreSeenPairs(): Promise<void> {
 
 /** Remembers who played last, so Setup can start from the same group next time. */
 export function rememberLastGroup(names: string[], config: GameConfig): void {
-  void writeStoredLastGroup(serializeLastGroup({ names, config })).catch(error => {
+  // The category hint is set in the Categorie panel, straight into the store.
+  const categoryHint = config.categoryHint ?? useGameStore.getState().config.categoryHint
+  void writeStoredLastGroup(serializeLastGroup({ names, config: { ...config, categoryHint } })).catch(error => {
     console.error('Unable to save last group', error)
   })
 }

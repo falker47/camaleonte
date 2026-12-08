@@ -60,4 +60,6 @@ export interface GameConfig {
   familyMode?: boolean
   /** Word categories turned off in Setup. Missing means none. */
   excludedCategories?: string[]
+  /** The Camaleonte's card shows the category of the word. Missing means off. */
+  categoryHint?: boolean
 }

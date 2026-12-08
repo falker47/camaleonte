@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import RoleTag from '../components/RoleTag'
 import { vibrate } from '../utils/vibrate'
@@ -17,6 +17,7 @@ interface Section {
 }
 
 export default function EliminationScreen() {
+  const reduceMotion = useReducedMotion()
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
   const confirmElimination = useGameStore(s => s.confirmElimination)
   const players = useGameStore(s => s.players)
@@ -89,7 +90,7 @@ export default function EliminationScreen() {
           <p className="text-slate-300 text-sm mt-1">
             Eliminazione al primo turno: <span className="text-red-400 font-bold">+2 punti bonus</span>!
           </p>
-          <p className="text-slate-500 text-xs mt-1.5">Era proprio quello che voleva...</p>
+          <p className="text-slate-400 text-xs mt-1.5">Era proprio quello che voleva...</p>
         </>
       ),
     })
@@ -112,7 +113,7 @@ export default function EliminationScreen() {
           <p className="text-slate-300 text-sm mt-1">
             Continuerà a <span className="text-cyan-400 font-bold">votare</span> e potrà decidere le parità.
           </p>
-          <p className="text-slate-500 text-xs mt-1">Non darà indizi e non potrà essere votato.</p>
+          <p className="text-slate-400 text-xs mt-1">Non darà indizi e non potrà essere votato.</p>
         </>
       ),
     })
@@ -157,14 +158,16 @@ export default function EliminationScreen() {
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 px-5 py-[min(2rem,2.5vh)] gap-[min(2rem,3vh)]">
-      {/* Background flash */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{ backgroundColor: isBuffoneBonus ? 'rgba(239,68,68,0.2)' : isRiccio ? 'rgba(234,179,8,0.15)' : isOracolo ? 'rgba(126,34,206,0.15)' : ROLE_FLASH_COLORS[role] }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 1, 0] }}
-        transition={{ duration: 0.6 }}
-      />
+      {/* Background flash, skipped with "Riduci movimento" */}
+      {!reduceMotion && (
+        <motion.div
+          className="absolute inset-0 pointer-events-none z-0"
+          style={{ backgroundColor: isBuffoneBonus ? 'rgba(239,68,68,0.2)' : isRiccio ? 'rgba(234,179,8,0.15)' : isOracolo ? 'rgba(126,34,206,0.15)' : ROLE_FLASH_COLORS[role] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 1, 0] }}
+          transition={{ duration: 0.6 }}
+        />
+      )}
 
       <div className="@container w-full flex flex-col items-center gap-2.5 relative z-10">
         <motion.div

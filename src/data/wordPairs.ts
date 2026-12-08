@@ -108,6 +108,14 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Studiare', wordB: 'Lavorare', wordC: 'Allenarsi', category: 'Concetti' },
   { wordA: 'Cancellare', wordB: 'Dimenticare', wordC: 'Ignorare', category: 'Concetti' },
   { wordA: 'Respirare', wordB: 'Sbadigliare', wordC: 'Sospirare', category: 'Concetti' },
+  { wordA: 'Felice', wordB: 'Triste', wordC: 'Arrabbiato', category: 'Concetti' },
+  { wordA: 'Caldo', wordB: 'Freddo', wordC: 'Fresco', category: 'Concetti' },
+  { wordA: 'Mattina', wordB: 'Pomeriggio', wordC: 'Sera', category: 'Concetti' },
+  { wordA: 'Estate', wordB: 'Inverno', wordC: 'Primavera', category: 'Concetti' },
+  { wordA: 'Abbracciare', wordB: 'Baciare', wordC: 'Accarezzare', category: 'Concetti' },
+  { wordA: 'Arancione', wordB: 'Verde', wordC: 'Azzurro', category: 'Concetti' },
+  { wordA: 'Paura', wordB: 'Rabbia', wordC: 'Vergogna', category: 'Concetti' },
+  { wordA: 'Lunedì', wordB: 'Sabato', wordC: 'Domenica', category: 'Concetti' },
 
   // ──── Intrattenimento ────
   { wordA: 'Superman', wordB: 'Batman', wordC: 'Flash', category: 'Intrattenimento' },
@@ -282,11 +290,15 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Auto', wordB: 'Autobus', wordC: 'Camper', category: 'Luoghi' },
   { wordA: 'Traghetto', wordB: 'Nave da crociera', wordC: 'Aliscafo', category: 'Luoghi' },
   { wordA: 'Fiat', wordB: 'Ferrari', wordC: 'Alfa Romeo', category: 'Luoghi' },
-  { wordA: 'Auto', wordB: 'Treno', wordC: 'Aereo', category: 'Luoghi' },
   { wordA: 'Ambulanza', wordB: 'Camion dei pompieri', wordC: 'Auto della polizia', category: 'Luoghi' },
   { wordA: 'Funivia', wordB: 'Seggiovia', wordC: 'Skilift', category: 'Luoghi' },
   { wordA: 'Carrozza', wordB: 'Slitta', wordC: 'Risciò', category: 'Luoghi' },
   { wordA: 'Skateboard', wordB: 'Pattini', wordC: 'Hoverboard', category: 'Luoghi' },
+  { wordA: 'Parco giochi', wordB: 'Scuola', wordC: 'Cortile', category: 'Luoghi' },
+  { wordA: 'Bagno', wordB: 'Garage', wordC: 'Corridoio', category: 'Luoghi' },
+  { wordA: 'Campeggio', wordB: 'Baita', wordC: 'Tenda', category: 'Luoghi' },
+  { wordA: 'Fattoria', wordB: 'Stalla', wordC: 'Pollaio', category: 'Luoghi' },
+  { wordA: 'Ascensore', wordB: 'Scala mobile', wordC: 'Scale', category: 'Luoghi' },
 
   // ──── Natura ────
   { wordA: 'Gatto', wordB: 'Cane', wordC: 'Coniglio', category: 'Natura' },
@@ -372,9 +384,7 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Cactus', wordB: 'Rosa', category: 'Natura' },
   { wordA: 'Legno', wordB: 'Ramo', wordC: 'Tronco', category: 'Natura' },
   { wordA: 'Seme', wordB: 'Radice', wordC: 'Germoglio', category: 'Natura' },
-  { wordA: 'Vapore', wordB: 'Fumo', wordC: 'Gas', category: 'Natura' },
   { wordA: 'Vento', wordB: 'Aria', wordC: 'Cielo', category: 'Natura' },
-  { wordA: 'Luce', wordB: 'Sole', wordC: 'Fuoco', category: 'Natura' },
   { wordA: 'Fulmine', wordB: 'Tempesta', wordC: 'Tuono', category: 'Natura' },
   { wordA: 'Giove', wordB: 'Marte', wordC: 'Saturno', category: 'Natura' },
   { wordA: 'Terremoto', wordB: 'Frana', wordC: 'Valanga', category: 'Natura' },
@@ -569,5 +579,11 @@ export const wordPairs: WordPairEntry[] = [
   { wordA: 'Cervello', wordB: 'Cuore', wordC: 'Polmone', category: 'Persone' },
   { wordA: 'Barba', wordB: 'Baffi', category: 'Persone' },
   { wordA: 'Brufolo', wordB: 'Punto nero', wordC: 'Verruca', category: 'Persone' },
+  { wordA: 'Zio', wordB: 'Cugino', wordC: 'Nipote', category: 'Persone' },
+  { wordA: 'Neonato', wordB: 'Bambino', wordC: 'Ragazzo', category: 'Persone' },
+  { wordA: 'Spazzino', wordB: 'Giardiniere', wordC: 'Bidello', category: 'Persone' },
+  { wordA: 'Principe', wordB: 'Principessa', wordC: 'Regina', category: 'Persone' },
+  { wordA: 'Naso', wordB: 'Bocca', wordC: 'Orecchio', category: 'Persone' },
+  { wordA: 'Pancia', wordB: 'Schiena', wordC: 'Collo', category: 'Persone' },
 
 ]

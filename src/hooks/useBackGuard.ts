@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core'
 import { useGameStore } from '../store/gameStore'
 import { isTieBreakInProgress } from '../store/gameSnapshot'
 import type { Screen } from '../store/types'
-import { closeTopOverlay, hasOpenOverlay } from './useBackClose'
+import { closeTopOverlay, hasOpenOverlay, onOverlaysChange } from './useBackClose'
 
 /** Screens where back navigates to a previous in-game screen */
 const BACK_NAV: Partial<Record<Screen, Screen>> = {
@@ -19,13 +19,32 @@ function isGuardEntry(): boolean {
   return (history.state as { camaleonteGuard?: boolean } | null)?.camaleonteGuard === true
 }
 
+/** A game screen, or an open dialog at Home: back must stay in the app. */
+function needsGuard(): boolean {
+  return useGameStore.getState().screen !== 'home' || hasOpenOverlay()
+}
+
+// Set while our own history.back() (dropping the guard) has not landed yet.
+let backPending = false
+
+/** Web: one guard entry on top of the history exactly while `needsGuard()`. */
+function syncGuard() {
+  if (needsGuard()) {
+    if (!isGuardEntry()) history.pushState({ camaleonteGuard: true }, '')
+  } else if (isGuardEntry() && !backPending) {
+    // Nothing left to guard: drop the entry so the next back leaves the page
+    backPending = true
+    history.back()
+  }
+}
+
 /**
  * Handles the Android/browser back button: closes the open overlay first, then
  * navigates back in-game where logical, otherwise requests a quit confirmation.
  * At Home the Android app goes to the background, as any Android app does.
  *
- * On the web a single history entry guards the game screens, so the history
- * does not grow with every screen change.
+ * On the web a single history entry guards the game screens and the dialogs
+ * opened at Home, so the history does not grow with every screen change.
  */
 export function useBackGuard(onRequestQuit: () => void) {
   const screen = useGameStore(s => s.screen)
@@ -34,12 +53,14 @@ export function useBackGuard(onRequestQuit: () => void) {
   useEffect(() => {
     handleBackRef.current = () => {
       if (closeTopOverlay()) return
-      const { screen: current, voteSession } = useGameStore.getState()
+      const { screen: current, voteSession, manche } = useGameStore.getState()
       if (current === 'home') {
         if (isNative) void App.minimizeApp()
         return
       }
-      const backTarget = current === 'vote' && isTieBreakInProgress(voteSession)
+      // Back to Setup only while dealing the first manche: later, Setup would
+      // start a new game and throw away the ones already played.
+      const backTarget = (current === 'vote' && isTieBreakInProgress(voteSession)) || (current === 'deal' && manche > 1)
         ? undefined
         : BACK_NAV[current]
       if (backTarget) {
@@ -59,25 +80,31 @@ export function useBackGuard(onRequestQuit: () => void) {
     }
   }, [])
 
-  // Web: keep one guard entry on top of the history while a game screen is shown
+  // Web: after a reload the guard of the previous visit is still on top, and
+  // going back from it would leave the page. It must come before the next effect.
   useEffect(() => {
-    if (isNative) return
-    if (screen !== 'home' && !isGuardEntry()) {
-      history.pushState({ camaleonteGuard: true }, '')
-    } else if (screen === 'home' && isGuardEntry()) {
-      // Back at Home: drop the guard so the next back leaves the page
-      history.back()
-    }
+    if (!isNative && !needsGuard() && isGuardEntry()) history.replaceState(null, '')
+  }, [])
+
+  // Web: keep the guard entry in step with the screen and the open dialogs
+  useEffect(() => {
+    if (!isNative) syncGuard()
   }, [screen])
+
+  useEffect(() => (isNative ? undefined : onOverlaysChange(syncGuard)), [])
 
   useEffect(() => {
     if (isNative) return
     function handlePopState() {
-      if (useGameStore.getState().screen === 'home' && !hasOpenOverlay()) return
-      handleBackRef.current()
-      if (useGameStore.getState().screen !== 'home' && !isGuardEntry()) {
-        history.pushState({ camaleonteGuard: true }, '')
+      if (backPending) {
+        backPending = false
+        syncGuard()
+        return
       }
+      if (!needsGuard()) return
+      handleBackRef.current()
+      // At Home only dialogs need the guard: closing one updates it by itself.
+      if (useGameStore.getState().screen !== 'home') syncGuard()
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)

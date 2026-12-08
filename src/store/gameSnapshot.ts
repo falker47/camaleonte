@@ -348,6 +348,7 @@ function isGameConfig(value: unknown): value is GameConfig {
   // Saves from before the age bands.
   if (value.familyMode !== undefined && typeof value.familyMode !== 'boolean') return false
   if (value.excludedCategories !== undefined && !isStringArray(value.excludedCategories)) return false
+  if (value.categoryHint !== undefined && typeof value.categoryHint !== 'boolean') return false
 
   if (value.specialRoles !== undefined) {
     if (!isRecord(value.specialRoles)) return false

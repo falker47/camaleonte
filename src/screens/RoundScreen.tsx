@@ -75,11 +75,12 @@ export default function RoundScreen() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-5 py-6 gap-5 overflow-y-auto">
+    <div className="flex flex-col flex-1 min-h-0">
       <AnimatePresence>
         {showOverlay && <LastChanceOverlay onDismiss={dismissOverlay} />}
       </AnimatePresence>
 
+      <div className="flex flex-col flex-1 min-h-0 px-5 pt-6 pb-4 gap-5 overflow-y-auto">
       <div>
         <div className="flex items-end justify-between gap-3">
           <div>
@@ -183,8 +184,8 @@ export default function RoundScreen() {
                 type="button"
                 onClick={() => handleVote(player.id)}
                 disabled={allVoted}
-                aria-label={`Vota ${player.name}`}
-                className={`flex items-center gap-3 glass rounded-2xl px-4 py-3 text-left transition-all ${isRevealed ? ROLE_BORDER_COLORS[player.role] : ''} ${voteCount > 0 ? 'ring-1 ring-rose-400/50 bg-rose-500/[0.06]' : 'hover:border-white/15'}`}
+                aria-label={`Vota ${player.name}${voteCount > 0 ? `, ${voteCount} ${voteCount === 1 ? 'voto' : 'voti'}` : ''}`}
+                className={`relative flex min-w-0 items-center gap-2.5 glass rounded-2xl px-3 py-3 text-left transition-all ${isRevealed ? ROLE_BORDER_COLORS[player.role] : ''} ${voteCount > 0 ? 'ring-1 ring-rose-400/50 bg-rose-500/[0.06]' : 'hover:border-white/15'}`}
                 {...(!allVoted ? springTap : {})}
               >
                 {isRevealed ? (
@@ -202,9 +203,10 @@ export default function RoundScreen() {
                     {originalIndex + 1}
                   </div>
                 )}
-                <span className="text-white font-medium flex-1">{player.name}</span>
+                <span className="text-white font-medium flex-1 min-w-0 truncate">{player.name}</span>
+                {/* On the corner, so the name keeps the whole width of the card */}
                 {voteCount > 0 && (
-                  <span className="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center shrink-0">
+                  <span className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center">
                     {voteCount}
                   </span>
                 )}
@@ -235,8 +237,11 @@ export default function RoundScreen() {
         </div>
       )}
 
-      <div className="mt-auto">
-        <p className={`text-sm text-center mb-4 ${isLastChance ? 'text-red-400/70' : 'text-slate-400'}`}>
+      </div>
+
+      {/* Always in view, as in the result: the grid scrolls, the confirm stays under the thumb. */}
+      <div className="shrink-0 px-5 pt-3 pb-6">
+        <p className={`text-sm text-center mb-3 ${isLastChance ? 'text-red-400/70' : 'text-slate-400'}`}>
           {allVoted
             ? 'Votazione completa — conferma per continuare'
             : isLastChance

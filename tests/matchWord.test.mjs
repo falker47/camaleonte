@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isWordMatch } from '../.test-build/utils/matchWord.js'
-import { getAliasedWords, getAliases } from '../.test-build/data/wordAliases.js'
+import { createKnownWords, isWordMatch } from '../.test-build/utils/matchWord.js'
+import { getAliasedWords, getAliases, getAllAliases } from '../.test-build/data/wordAliases.js'
 import { wordPairs } from '../.test-build/data/wordPairs.js'
 
+// The same dictionary the game uses: every word of the game and every alias.
+const knownWords = createKnownWords([
+  ...wordPairs.flatMap(pair => [pair.wordA, pair.wordB, pair.wordC].filter(Boolean)),
+  ...getAllAliases(),
+])
+
 const guess = (text, target, otherWords = []) =>
-  isWordMatch(text, target, getAliases(target) ?? [], otherWords)
+  isWordMatch(text, target, getAliases(target) ?? [], otherWords, knownWords)
 
 test('accepts typos, articles, elisions and plurals', () => {
   assert.equal(guess('bostn', 'Boston'), true)
@@ -31,6 +37,11 @@ test('accepts the new aliases', () => {
   assert.equal(guess('seoul', 'Seul'), true)
   assert.equal(guess('filadelfia', 'Philadelphia'), true)
   assert.equal(guess('thè', 'Tè'), true)
+  assert.equal(guess('dante alighieri', 'Dante'), true)
+  assert.equal(guess('pablo picasso', 'Picasso'), true)
+  assert.equal(guess('clown', 'Pagliaccio'), true)
+  assert.equal(guess('lombrico', 'Verme'), true)
+  assert.equal(guess('api', 'Ape'), true)
 })
 
 test('rejects common roots, fragments and short words', () => {
@@ -39,6 +50,32 @@ test('rejects common roots, fragments and short words', () => {
   assert.equal(guess('cin', 'Cina'), false)
   assert.equal(guess('cane', 'Pane'), false)
   assert.equal(guess('', 'Pane'), false)
+})
+
+test('rejects another word of the game that only looks like a typo', () => {
+  assert.equal(guess('bocce', 'Bocca'), false)
+  assert.equal(guess('polpo', 'Pollo'), false)
+  assert.equal(guess('porta', 'Torta'), false)
+  assert.equal(guess('trono', 'Treno'), false)
+  assert.equal(guess('gatto', 'Topo'), false) // through the alias Ratto
+  assert.equal(guess('porto', 'Maiale'), false) // through the alias Porco
+  assert.equal(guess('porta', 'Porto'), false)
+  assert.equal(guess('batteria', 'Batterio'), false)
+  assert.equal(guess('trattore', 'Trattoria'), false)
+  assert.equal(guess('camice', 'Camicia'), false)
+})
+
+test('still accepts real typos, plurals and the other gender', () => {
+  assert.equal(guess('polllo', 'Pollo'), true)
+  assert.equal(guess('maestra', 'Maestro'), true)
+  assert.equal(guess('infermiera', 'Infermiere'), true)
+  assert.equal(guess('zucchino', 'Zucchina'), true)
+  assert.equal(guess('lasagna', 'Lasagne'), true)
+  assert.equal(guess('camicie', 'Camicia'), true)
+  assert.equal(guess('arance', 'Arancia'), true)
+  assert.equal(guess('orecchini', 'Orecchino'), true)
+  assert.equal(guess('scale', 'Scale', ['Scala mobile', 'Ascensore']), true)
+  assert.equal(guess('bocche', 'Bocca'), true)
 })
 
 test('rejects a guess that fits a Talpa word of the same pair', () => {

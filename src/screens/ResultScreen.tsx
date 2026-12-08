@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { getSurvivalThreshold } from '../utils/winCondition'
 import { getRoundOutcomeKind, type RoundOutcomeKind } from '../utils/roundReveal'
@@ -50,6 +50,7 @@ const OUTCOME_STYLE: Record<RoundOutcomeKind, { glow: string; accent: string; fl
 }
 
 export default function ResultScreen() {
+  const reduceMotion = useReducedMotion()
   const players = useGameStore(s => s.players)
   const winner = useGameStore(s => s.winner)
   const camaleonteCorrectIds = useGameStore(s => s.camaleonteCorrectIds)
@@ -93,12 +94,14 @@ export default function ResultScreen() {
         <>
           <Particles count={20} colors={outcomeStyle.burst} style="burst" origin="center" />
           <Particles count={15} colors={outcomeStyle.fall} style="fall" origin="top" />
-          <motion.div
-            className={`absolute inset-0 ${outcomeStyle.flash} pointer-events-none z-40`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 0.15, 0] }}
-            transition={{ duration: 0.6 }}
-          />
+          {!reduceMotion && (
+            <motion.div
+              className={`absolute inset-0 ${outcomeStyle.flash} pointer-events-none z-40`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0.15, 0] }}
+              transition={{ duration: 0.6 }}
+            />
+          )}
         </>
       )}
 
@@ -135,17 +138,17 @@ export default function ResultScreen() {
               Classifica generale
             </p>
             {confirmReset ? (
-              <div className="flex items-center gap-2">
+              <div className="-my-2.5 flex items-center gap-3">
                 <span className="text-rose-400 text-xs">Sicuro?</span>
                 <button
                   onClick={() => { resetScores(); setConfirmReset(false) }}
-                  className="px-4 text-sm bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 font-semibold rounded-lg transition-colors"
+                  className="min-h-11 px-4 text-sm bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 font-semibold rounded-lg transition-colors"
                 >
                   Sì
                 </button>
                 <button
                   onClick={() => setConfirmReset(false)}
-                  className="px-4 text-sm bg-white/5 text-slate-400 hover:bg-white/10 rounded-lg transition-colors"
+                  className="min-h-11 px-4 text-sm bg-white/5 text-slate-400 hover:bg-white/10 rounded-lg transition-colors"
                 >
                   No
                 </button>

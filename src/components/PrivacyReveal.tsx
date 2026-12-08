@@ -4,6 +4,7 @@ import type { Role, SpecialRole } from '../store/types'
 import Particles from './Particles'
 import { MiniBunting, BUNTING_COLORS } from './HomeDecorations'
 import { vibrate } from '../utils/vibrate'
+import { useSettled } from '../hooks/useSettled'
 import { springTap } from '../constants/animations'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 
@@ -13,6 +14,8 @@ interface Props {
   role: Role
   specialRole?: SpecialRole
   specialRoleExtra?: string
+  /** Shown to the Camaleonte when the category hint is on. */
+  category?: string
   onDone: () => void
   isLast?: boolean
 }
@@ -67,12 +70,14 @@ function headlineSize(text: string): number {
   return Math.max(22, Math.min(text.length > 14 ? 30 : 40, fit))
 }
 
-export default function PrivacyReveal({ playerName, word, role, specialRole, specialRoleExtra, onDone, isLast }: Props) {
+export default function PrivacyReveal({ playerName, word, role, specialRole, specialRoleExtra, category, onDone, isLast }: Props) {
   const [phase, setPhase] = useState<Phase>('waiting')
   const [showHide, setShowHide] = useState(false)
   const [showParticles, setShowParticles] = useState(false)
   const reduceMotion = useReducedMotion()
   const frontRef = useRef<HTMLDivElement>(null)
+  // A second tap meant for the previous button must not turn the card or skip ahead.
+  const settled = useSettled(phase)
 
   // Reset when player changes
   useEffect(() => {
@@ -92,7 +97,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
   }, [phase])
 
   const handleCardTap = () => {
-    if (phase === 'waiting') {
+    if (phase === 'waiting' && settled) {
       vibrate(25)
       setPhase('revealed')
       if (!reduceMotion) {
@@ -198,7 +203,13 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
             >
               {headline}
             </p>
-            <p className="mt-2 text-sm text-teal-50/85">{hint}</p>
+            {isCamaleonte && category ? (
+              <p className="mt-2 text-sm text-teal-50/85">
+                Categoria: <span className="font-bold text-white">{category}</span>. Bluffa!
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-teal-50/85">{hint}</p>
+            )}
             {special && (
               <div className="mt-2.5 flex flex-col items-center gap-1.5">
                 <span className={`inline-block rounded-full border text-sm font-bold px-4 py-1 ${special.chip}`}>
@@ -239,7 +250,7 @@ export default function PrivacyReveal({ playerName, word, role, specialRole, spe
 
       {phase === 'hidden' && (
         <motion.button
-          onClick={onDone}
+          onClick={() => { if (settled) onDone() }}
           className="w-full max-w-xs glass-button py-4 rounded-2xl"
           {...springTap}
         >

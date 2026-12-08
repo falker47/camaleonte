@@ -5,6 +5,7 @@ import type { Player } from '../store/types'
 import VoteGrid, { VoteCorrections } from '../components/VoteGrid'
 import BackButton from '../components/BackButton'
 import { vibrate } from '../utils/vibrate'
+import { useSettled } from '../hooks/useSettled'
 import { springTap } from '../constants/animations'
 
 export default function VoteScreen() {
@@ -51,6 +52,7 @@ export default function VoteScreen() {
   }
 
   const resolveVotes = () => {
+    if (!settled) return
     const maxVotes = Math.max(...Object.values(votes))
     const tied = Object.entries(votes)
       .filter(([, v]) => v === maxVotes)
@@ -85,6 +87,7 @@ export default function VoteScreen() {
   }
 
   const handleDraw = () => {
+    if (!settled) return
     if (!pendingDraw || pendingDraw.length === 0) return
     const arr = new Uint32Array(1)
     crypto.getRandomValues(arr)
@@ -93,7 +96,7 @@ export default function VoteScreen() {
   }
 
   const handleDrawConfirm = () => {
-    if (!randomPick) return
+    if (!settled || !randomPick) return
     castVote({ [randomPick.id]: 1 })
   }
 
@@ -102,6 +105,8 @@ export default function VoteScreen() {
     : null
 
   const phase = randomPick ? 'picked' : pendingDraw ? 'draw' : isEternoDecision ? 'eterno' : tieBreak ? 'tie' : 'vote'
+  // The action button changes meaning in the same spot: ignore taps for a moment after each change.
+  const settled = useSettled(phase)
   const shownPlayers = phase === 'picked' || phase === 'draw' ? pendingDraw! : tiePlayers ?? active
   const title = {
     picked: 'Sorteggio',

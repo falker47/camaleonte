@@ -118,6 +118,14 @@ export const WORD_AGES: Record<string, AgeBand> = {
   'Studiare': 6, 'Lavorare': 6, 'Allenarsi': 6,
   'Cancellare': 6, 'Dimenticare': 6, 'Ignorare': 10,
   'Respirare': 6, 'Sbadigliare': 6, 'Sospirare': 10,
+  'Felice': 6, 'Triste': 6, 'Arrabbiato': 6,
+  'Caldo': 6, 'Freddo': 6, 'Fresco': 6,
+  'Mattina': 6, 'Pomeriggio': 6, 'Sera': 6,
+  'Estate': 6, 'Inverno': 6, 'Primavera': 6,
+  'Abbracciare': 6, 'Baciare': 6, 'Accarezzare': 6,
+  'Arancione': 6, 'Verde': 6, 'Azzurro': 6,
+  'Paura': 6, 'Rabbia': 6, 'Vergogna': 6,
+  'Lunedì': 6, // Sabato e Domenica: nella voce con Venerdì
 
   // ──── Intrattenimento ────
   'Superman': 6, 'Batman': 6, 'Flash': 10, // reading: Flash
@@ -213,7 +221,7 @@ export const WORD_AGES: Record<string, AgeBand> = {
   'Arbitro': 6, 'Allenatore': 6, 'Tifoso': 10,
   'Rigore': 10, 'Fuorigioco': 10, 'Calcio d\'angolo': 10,
   'Olimpiadi': 10, 'Mondiali': 10, 'Champions League': 14,
-  'Instagram': 14, 'TikTok': 10, 'Facebook': 14,
+  'Instagram': 14, 'TikTok': 14, 'Facebook': 14, // theme: social networks ask for 13+
   'PlayStation': 10, 'Xbox': 10, 'Nintendo': 10,
   'Twitter': 14, 'LinkedIn': 14,
   'Netflix': 10, 'YouTube': 10, 'Amazon': 10,
@@ -296,6 +304,11 @@ export const WORD_AGES: Record<string, AgeBand> = {
   'Funivia': 10, 'Seggiovia': 10, 'Skilift': 14,
   'Carrozza': 6, 'Slitta': 6, 'Risciò': 14,
   'Skateboard': 10, 'Pattini': 6, 'Hoverboard': 10, // reading: Skateboard, Hoverboard
+  'Parco giochi': 6, 'Scuola': 6, 'Cortile': 6,
+  'Bagno': 6, 'Garage': 6, 'Corridoio': 6,
+  'Campeggio': 6, 'Baita': 6, // Tenda: con Tappeto e Tovaglia
+  'Fattoria': 6, 'Stalla': 6, 'Pollaio': 6,
+  'Ascensore': 6, 'Scala mobile': 6, 'Scale': 6,
 
   // ──── Natura ────
   'Gatto': 6, 'Cane': 6, 'Coniglio': 6,
@@ -578,6 +591,12 @@ export const WORD_AGES: Record<string, AgeBand> = {
   'Cervello': 6, 'Cuore': 6, 'Polmone': 10,
   'Barba': 6, 'Baffi': 6,
   'Brufolo': 6, 'Punto nero': 10, 'Verruca': 14,
+  'Zio': 6, 'Cugino': 6, 'Nipote': 6,
+  'Neonato': 6, 'Bambino': 6, 'Ragazzo': 6,
+  'Spazzino': 6, 'Giardiniere': 6, 'Bidello': 6,
+  'Principe': 6, 'Principessa': 6, 'Regina': 6,
+  'Naso': 6, 'Bocca': 6, 'Orecchio': 6,
+  'Pancia': 6, 'Schiena': 6, 'Collo': 6,
 }
 
 /** Ages that change in one entry, keyed by the entry's getPairKey. */
