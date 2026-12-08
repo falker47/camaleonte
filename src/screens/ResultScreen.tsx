@@ -133,22 +133,23 @@ export default function ResultScreen() {
       {/* Leaderboard (cumulative) */}
       {hasScoreHistory && (
         <div className="mt-2">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
               Classifica generale
             </p>
             {confirmReset ? (
-              <div className="-my-2.5 flex items-center gap-3">
+              // 32 px buttons in the 16 px row: they reach into the gaps above and below without covering anything.
+              <div className="-my-2 flex items-center gap-3">
                 <span className="text-rose-400 text-xs">Sicuro?</span>
                 <button
                   onClick={() => { resetScores(); setConfirmReset(false) }}
-                  className="min-h-11 px-4 text-sm bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 font-semibold rounded-lg transition-colors"
+                  className="h-8 px-4 text-sm bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 font-semibold rounded-lg transition-colors"
                 >
                   Sì
                 </button>
                 <button
                   onClick={() => setConfirmReset(false)}
-                  className="min-h-11 px-4 text-sm bg-white/5 text-slate-400 hover:bg-white/10 rounded-lg transition-colors"
+                  className="h-8 px-4 text-sm bg-white/5 text-slate-400 hover:bg-white/10 rounded-lg transition-colors"
                 >
                   No
                 </button>
