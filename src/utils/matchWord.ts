@@ -33,17 +33,23 @@ const stripSpaces = (s: string) => s.replace(/\s/g, '')
 
 /**
  * Splits a normalized word into a stem shared by singular and plural forms and
- * its final vowel: "funghi"/"fungo" → "fung", "ciliegie"/"ciliegia" → "cilieg".
+ * its final vowel: "funghi"/"fungo" → "fung", "ciliegie"/"ciliegia" → "ciliegi".
  */
-function splitInflection(word: string): { stem: string; ending: string } | null {
+function splitInflection(word: string): { stem: string; ending: string; hard: boolean } | null {
   const match = /^(.*[^aeiou ])([aeio])$/.exec(word) ?? /^(.*i)([aeo])$/.exec(word)
   if (!match) return null
   let stem = match[1]
   const ending = match[2]
-  if (stem.endsWith('i') && stem.length > 2) stem = stem.slice(0, -1) // occhio/occhi, bacio/baci
-  if (/[cg]h$/.test(stem)) stem = stem.slice(0, -1) // funghi → fung, cuochi → cuoc
-  return { stem, ending }
+  // occhio/occhi, bacio/baci; not camicia, or "camice" would look like its plural
+  if (stem.endsWith('i') && stem.length > 2 && ending === 'o') stem = stem.slice(0, -1)
+  const hard = /[cg]h$/.test(stem)
+  if (hard) stem = stem.slice(0, -1) // funghi → fung, cuochi → cuoc
+  return { stem, ending, hard }
 }
+
+// -ca and -ga make -che and -ghe: bocca/bocche, but Bocce is another word.
+const isSoftFeminineE = (word: { stem: string; ending: string; hard: boolean }, other: { ending: string }) =>
+  word.ending === 'e' && other.ending === 'a' && !word.hard && /[cg]$/.test(word.stem)
 
 // With a short stem only real singular/plural pairs count, so "sala" does not match "Sale".
 const SHORT_STEM_ENDINGS: Record<string, string[]> = {
@@ -53,12 +59,35 @@ const SHORT_STEM_ENDINGS: Record<string, string[]> = {
   e: ['i'],
 }
 
-function isInflectionOf(guess: string, target: string): boolean {
+/**
+ * 'plural' for singular and plural of the same word (fungo/funghi), 'variant'
+ * for another ending of a longer stem (maestro/maestra, but also porto/porta).
+ */
+function inflectionKind(guess: string, target: string): 'plural' | 'variant' | null {
   const g = splitInflection(guess)
   const t = splitInflection(target)
-  if (!g || !t || g.stem !== t.stem || g.stem.length < 3) return false
-  if (g.ending === t.ending || g.stem.length >= 4) return true
-  return SHORT_STEM_ENDINGS[t.ending]?.includes(g.ending) ?? false
+  if (!g || !t) return null
+  if (g.stem === t.stem && g.stem.length >= 3) {
+    const plural = g.ending === t.ending || (SHORT_STEM_ENDINGS[t.ending]?.includes(g.ending) ?? false)
+    if (plural && !isSoftFeminineE(g, t) && !isSoftFeminineE(t, g)) return 'plural'
+    return g.stem.length >= 4 ? 'variant' : null
+  }
+  // arancia/arance, valigia/valige: the i can fall in the plural. Only a variant,
+  // since camicia/camice are two different words.
+  const gStem = dropFinalI(g.stem)
+  const tStem = dropFinalI(t.stem)
+  if (gStem === tStem && gStem.length >= 4 && (gStem !== g.stem || tStem !== t.stem)) return 'variant'
+  return null
+}
+
+const dropFinalI = (stem: string) => (stem.endsWith('i') && stem.length > 3 ? stem.slice(0, -1) : stem)
+
+// A variant counts like a near-miss: accepted, unless it is another word of the game.
+const VARIANT_SCORE = 0.5
+
+function inflectionScore(guess: string, target: string): number | null {
+  const kind = inflectionKind(guess, target)
+  return kind === 'plural' ? 0 : kind === 'variant' ? VARIANT_SCORE : null
 }
 
 /** Damerau-Levenshtein distance (adjacent swaps count as one edit). */
@@ -92,8 +121,8 @@ function allowedTypos(length: number): number {
 
 /**
  * How well `guess` names `target`: 0 for a correct guess (exact, plural, article
- * or a significant word of a multi-word target), the number of typos when it is
- * close enough, null when it does not match.
+ * or a significant word of a multi-word target), 0.5 for another ending of the
+ * same stem, the number of typos when it is close enough, null otherwise.
  */
 function matchScore(guess: string, target: string, allowKeyword: boolean): number | null {
   if (!guess || !target) return null
@@ -101,37 +130,68 @@ function matchScore(guess: string, target: string, allowKeyword: boolean): numbe
   const compactTarget = stripSpaces(target)
 
   if (guess === target || compactGuess === compactTarget) return 0
-  if (isInflectionOf(guess, target)) return 0
+  const inflection = inflectionScore(guess, target)
+  if (inflection !== null) return inflection
 
   if (allowKeyword && target.includes(' ')) {
     const keywords = target.split(' ').filter(w => w.length >= MIN_KEYWORD_LENGTH && !STOP_WORDS.has(w))
-    if (keywords.some(w => w === compactGuess || isInflectionOf(compactGuess, w))) return 0
+    if (keywords.includes(compactGuess)) return 0
+    const keywordScores = keywords
+      .map(w => inflectionScore(compactGuess, w))
+      .filter((score): score is number => score !== null)
+    if (keywordScores.length > 0) return Math.min(...keywordScores)
   }
 
   const typos = editDistance(compactGuess, compactTarget)
   return typos <= allowedTypos(compactTarget.length) ? typos : null
 }
 
+/** The words of the game and their aliases, normalized as guesses are. */
+export function createKnownWords(words: Iterable<string>): Set<string> {
+  const known = new Set<string>()
+  for (const word of words) {
+    const normalized = stripArticles(normalizeWord(word))
+    if (normalized) known.add(normalized)
+  }
+  return known
+}
+
+/** The guess is a word of the game, or its plural: a variant like maestra does not count. */
+function isKnownWord(guess: string, knownWords: ReadonlySet<string>): boolean {
+  if (knownWords.has(guess)) return true
+  for (const word of knownWords) {
+    if (inflectionKind(guess, word) === 'plural') return true
+  }
+  return false
+}
+
 /**
  * Checks the Camaleonte's guess against the civilians' word and its aliases.
  * A guess that fits one of `otherWords` (the Talpa words of the same pair) at
- * least as well is rejected.
+ * least as well is rejected, and so is a typo match that is itself another
+ * word of the game (`knownWords`): "Polpo" is not a typo of "Pollo".
  */
 export function isWordMatch(
   guess: string,
   target: string,
   aliases: string[] = [],
   otherWords: string[] = [],
+  knownWords?: ReadonlySet<string>,
 ): boolean {
   const normalizedGuess = stripArticles(normalizeWord(guess))
   if (!normalizedGuess) return false
+  const normalizedTarget = stripArticles(normalizeWord(target))
+  // The word itself always wins, even when it is also the plural of a keyword
+  // of another word (Scale, with Scala mobile in the same entry).
+  if (normalizedGuess === normalizedTarget) return true
 
   const scores = [
-    matchScore(normalizedGuess, stripArticles(normalizeWord(target)), true),
+    matchScore(normalizedGuess, normalizedTarget, true),
     ...aliases.map(alias => matchScore(normalizedGuess, stripArticles(normalizeWord(alias)), false)),
   ].filter((score): score is number => score !== null)
   if (scores.length === 0) return false
   const best = Math.min(...scores)
+  if (best > 0 && knownWords && isKnownWord(normalizedGuess, knownWords)) return false
 
   return otherWords.every(word => {
     const score = matchScore(normalizedGuess, stripArticles(normalizeWord(word)), true)
@@ -143,8 +203,13 @@ export function isWordMatch(
  * The Camaleonte's guess for the pair dealt: wordA is the civilians' word. The
  * Talpa words, and the words the age band left out, count as wrong answers.
  */
-export function isCamaleonteGuessRight(guess: string, pair: WordPair, aliases: string[] = []): boolean {
+export function isCamaleonteGuessRight(
+  guess: string,
+  pair: WordPair,
+  aliases: string[] = [],
+  knownWords?: ReadonlySet<string>,
+): boolean {
   const otherWords = [pair.wordB, pair.wordC, ...(pair.leftOutWords ?? [])]
     .filter((word): word is string => typeof word === 'string')
-  return isWordMatch(guess, pair.wordA, aliases, otherWords)
+  return isWordMatch(guess, pair.wordA, aliases, otherWords, knownWords)
 }

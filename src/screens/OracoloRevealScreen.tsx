@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import ConfirmDialog from '../components/ConfirmDialog'
 import RoleTag from '../components/RoleTag'
@@ -21,6 +21,7 @@ const SPECIAL_ROLE_BADGES: Record<string, { emoji: string; label: string; classe
 }
 
 export default function OracoloRevealScreen() {
+  const reduceMotion = useReducedMotion()
   const players = useGameStore(s => s.players)
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
   const oracoloReveal = useGameStore(s => s.oracoloReveal)
@@ -56,7 +57,7 @@ export default function OracoloRevealScreen() {
           <div className="text-6xl">🔒</div>
           <p className="text-slate-400 text-sm">Rivelazione pronta per</p>
           <h2 className="text-3xl font-black text-white text-center">{revealedPlayer.name}</h2>
-          <p className="text-slate-500 text-center text-sm max-w-xs">
+          <p className="text-slate-400 text-center text-sm max-w-xs">
             Tocca solo quando tutti sono pronti a vedere il ruolo.
           </p>
         </div>
@@ -78,12 +79,14 @@ export default function OracoloRevealScreen() {
 
     return (
       <div className="flex flex-col items-center justify-center flex-1 px-5 py-8 gap-6">
-        <motion.div
-          className="absolute inset-0 bg-teal-300 pointer-events-none z-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0.15, 0] }}
-          transition={{ duration: 0.6 }}
-        />
+        {!reduceMotion && (
+          <motion.div
+            className="absolute inset-0 bg-teal-300 pointer-events-none z-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.15, 0] }}
+            transition={{ duration: 0.6 }}
+          />
+        )}
 
         {/* The same jungle card as the distribution and the result */}
         <motion.section

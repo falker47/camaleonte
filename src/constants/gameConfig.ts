@@ -1,4 +1,4 @@
-import type { AgeBand } from '../store/types'
+import type { AgeBand, Player } from '../store/types'
 
 export const MAX_PLAYERS = 12
 export const MIN_PLAYERS = 3
@@ -45,4 +45,82 @@ export function getCamaleonteSurvivalPoints(totalPlayers: number): number {
 
 export function getTalpaWinPoints(totalPlayers: number): number {
   return totalPlayers <= 4 ? 3 : 4
+}
+
+/** An eliminated Talpa scores the Civili eliminated in earlier turni, at most 2. */
+function getTalpaPartialPoints(players: Player[], talpaTurno: number): number {
+  const eliminatedCivili = players.filter(
+    p => p.role === 'civile' && p.eliminated && p.eliminatedInTurno !== null && p.eliminatedInTurno < talpaTurno
+  ).length
+  return Math.min(MAX_TALPA_PARTIAL_POINTS, eliminatedCivili)
+}
+
+/**
+ * The scores before the manche just played: its points taken back out. The
+ * same manche can be scored twice (two Camaleonti guessing one after the
+ * other) or cancelled after it was scored, and must never count twice.
+ */
+export function scoresBeforeManche(scores: Record<string, number>, roundScores: Record<string, number>): Record<string, number> {
+  const before = { ...scores }
+  for (const [name, points] of Object.entries(roundScores)) {
+    if (name in before) before[name] -= points
+  }
+  return before
+}
+
+/** Points of the manche that just ended, added to `prevScores`. */
+export function calcFinalScores(
+  players: Player[],
+  winner: 'civilians' | 'last_two',
+  camaleonteCorrectIds: Set<string>,
+  prevScores: Record<string, number>
+): { scores: Record<string, number>; roundScores: Record<string, number> } {
+  const roundScores: Record<string, number> = {}
+  const scores = { ...prevScores }
+  const camaleontePoisoned = camaleonteCorrectIds.size > 0
+  const totalPlayers = players.length
+
+  for (const p of players) {
+    let pts = 0
+
+    if (winner === 'civilians') {
+      if (p.role === 'civile') pts = camaleontePoisoned ? CIVILE_POISONED_POINTS : CIVILE_WIN_POINTS
+      if (p.role === 'camaleonte' && camaleonteCorrectIds.has(p.id)) pts = getCamaleonteGuessPoints(totalPlayers)
+      if (p.role === 'talpa' && p.eliminated) pts = getTalpaPartialPoints(players, p.eliminatedInTurno ?? 0)
+    }
+
+    if (winner === 'last_two') {
+      if (p.role === 'camaleonte' && !p.eliminated) pts = getCamaleonteSurvivalPoints(totalPlayers)
+      if (p.role === 'talpa' && !p.eliminated) pts = getTalpaWinPoints(totalPlayers)
+      if (p.role === 'camaleonte' && p.eliminated && camaleonteCorrectIds.has(p.id)) pts = getCamaleonteGuessPoints(totalPlayers)
+      if (p.role === 'talpa' && p.eliminated) pts = getTalpaPartialPoints(players, p.eliminatedInTurno ?? 0)
+    }
+
+    if (p.specialRole === 'buffone' && p.eliminatedInTurno === 1) pts += BUFFONE_BONUS_POINTS
+
+    roundScores[p.name] = pts
+    scores[p.name] = (scores[p.name] ?? 0) + pts
+  }
+
+  // Duellanti: the first one out gives a point to the other; out together, nobody does.
+  const duellanti = players.filter(p => p.specialRole === 'duellante')
+  if (duellanti.length === 2) {
+    const [a, b] = duellanti
+    let loser: Player | null = null
+    if (a.eliminated && !b.eliminated) loser = a
+    else if (b.eliminated && !a.eliminated) loser = b
+    else if (a.eliminated && b.eliminated && a.eliminatedInTurno != null && b.eliminatedInTurno != null && a.eliminatedInTurno !== b.eliminatedInTurno) {
+      loser = a.eliminatedInTurno < b.eliminatedInTurno ? a : b
+    }
+
+    if (loser) {
+      const gainer = loser === a ? b : a
+      roundScores[loser.name] -= DUELLANTE_TRANSFER_POINTS
+      scores[loser.name] -= DUELLANTE_TRANSFER_POINTS
+      roundScores[gainer.name] += DUELLANTE_TRANSFER_POINTS
+      scores[gainer.name] += DUELLANTE_TRANSFER_POINTS
+    }
+  }
+
+  return { scores, roundScores }
 }

@@ -13,11 +13,14 @@ export default defineConfig({
     VitePWA({
       // An update is applied only at Home (see main.tsx), never in the middle of a game.
       registerType: 'prompt',
-      includeAssets: ['icons/*.png'],
+      // The install icons are fetched by the browser when installing, online:
+      // precaching them only made the first visit download ~650 KiB more.
+      includeManifestIcons: false,
       manifest: {
         name: 'Camaleonte — Gioco di Deduzione',
         short_name: 'Camaleonte',
         description: 'Il gioco di deduzione sociale per feste',
+        lang: 'it',
         theme_color: '#0f0a1e',
         background_color: '#0f0a1e',
         display: 'standalone',
@@ -52,7 +55,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff2}'],
         // Link-preview images are only read by social networks, not by the game.
-        globIgnores: ['**/node_modules/**/*', 'preview.png', 'camaleonte-3-2-ratio.png', 'camaleonte-square.png'],
+        globIgnores: ['**/node_modules/**/*', 'preview.png', 'camaleonte-3-2-ratio.png', 'camaleonte-square.png', 'icons/**'],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         clientsClaim: true,
       },

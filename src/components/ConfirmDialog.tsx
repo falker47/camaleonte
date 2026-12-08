@@ -1,4 +1,5 @@
 import { useDialog } from '../hooks/useDialog'
+import StagePortal from './StagePortal'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -32,6 +33,7 @@ export default function ConfirmDialog({
     : 'bg-rose-600 hover:bg-rose-500 text-white'
 
   return (
+    <StagePortal>
     <div className="absolute inset-0 z-50 bg-black/70 flex items-center justify-center px-6">
       <div
         ref={ref}
@@ -57,5 +59,6 @@ export default function ConfirmDialog({
         </button>
       </div>
     </div>
+    </StagePortal>
   )
 }

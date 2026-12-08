@@ -223,7 +223,7 @@ export default function HomeScreen() {
       >
         <button
           onClick={() => setShowSupport(true)}
-          className="text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
+          className="relative text-[11px] text-slate-400 hover:text-slate-200 transition-colors before:absolute before:-inset-x-1 before:-top-2.5 before:-bottom-1 before:content-['']"
         >
           100% gratis, senza pubblicità e acquisti in-app. <span className="text-teal-400">Scopri perché</span>
         </button>
@@ -232,14 +232,14 @@ export default function HomeScreen() {
             href="https://falker47.github.io/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-slate-300 transition-colors tracking-wide"
+            className="relative hover:text-slate-300 transition-colors tracking-wide before:absolute before:-inset-x-1 before:-top-1 before:-bottom-2.5 before:content-['']"
           >
             &copy; falker47 - Maurizio Falconi
           </a>
           <span>·</span>
           <button
             onClick={() => setShowPrivacy(true)}
-            className="hover:text-slate-300 transition-colors tracking-wide"
+            className="relative hover:text-slate-300 transition-colors tracking-wide before:absolute before:-inset-x-1 before:-top-1 before:-bottom-2.5 before:content-['']"
           >
             Privacy
           </button>

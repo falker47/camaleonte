@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { prepareLaunch, showLaunchError } from './lib/launch'
+import { captureInstallPrompt } from './lib/installPrompt'
 
 prepareLaunch()
 
@@ -15,6 +16,7 @@ if (Capacitor.isNativePlatform()) {
 }
 
 if (!Capacitor.isNativePlatform()) {
+  captureInstallPrompt()
   void import('virtual:pwa-register').then(({ registerSW }) => {
     const updateSW = registerSW({
       // A new version reloads the page: wait until the players are back at Home.

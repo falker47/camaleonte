@@ -5,6 +5,7 @@ import { springTap } from '../constants/animations'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
 import type { AgeBand } from '../store/types'
 import { useDialog } from '../hooks/useDialog'
+import { useGameStore } from '../store/gameStore'
 import { BUNTING_COLORS, MiniBunting } from './HomeDecorations'
 
 /** One step per age band: taller, with a bigger number, as it adds words; in a festoon colour
@@ -97,6 +98,8 @@ interface Props {
 export default function CategoriesOverlay({ categories, ageBand, onChangeAgeBand, onToggle, onClose }: Props) {
   const { ref, titleId } = useDialog<HTMLElement>(true, onClose)
   const reduceMotion = useReducedMotion()
+  const categoryHint = useGameStore(s => s.config.categoryHint ?? false)
+  const setCategoryHint = useGameStore(s => s.setCategoryHint)
   const [feedback, setFeedback] = useState<string | null>(null)
   const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -150,7 +153,7 @@ export default function CategoriesOverlay({ categories, ageBand, onChangeAgeBand
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-sm font-bold text-slate-200 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-teal-300"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-sm font-bold text-slate-200 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-teal-300 relative before:absolute before:-inset-1 before:content-['']"
             aria-label="Chiudi"
           >
             ✕
@@ -159,6 +162,28 @@ export default function CategoriesOverlay({ categories, ageBand, onChangeAgeBand
 
         <div className="relative z-10 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3">
           <AgeSteps ageBand={ageBand} deckSize={deckSize} labelId={`${titleId}-age`} onChange={onChangeAgeBand} />
+
+          {/* Easier for beginners: the Camaleonte knows what the word is about. */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={categoryHint}
+            onClick={() => setCategoryHint(!categoryHint)}
+            className="mb-1 flex w-full shrink-0 items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/55 px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold leading-tight text-white">Aiuto al Camaleonte</span>
+              <span className="mt-0.5 block text-xs leading-snug text-slate-300">Vede la categoria della parola</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-150 ${categoryHint ? 'border-teal-300 bg-teal-400' : 'border-slate-500 bg-slate-800'}`}
+            >
+              <span
+                className={`absolute top-0.5 h-[18px] w-[18px] rounded-full shadow transition-[left,background-color] duration-150 motion-reduce:transition-none ${categoryHint ? 'left-[22px] bg-slate-950' : 'left-0.5 bg-slate-300'}`}
+              />
+            </span>
+          </button>
 
           {categories.map(category => (
             <button

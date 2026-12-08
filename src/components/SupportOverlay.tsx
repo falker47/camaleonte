@@ -73,7 +73,7 @@ export default function SupportOverlay({ onClose }: { onClose: () => void }) {
       >
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"
+          className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors before:absolute before:-inset-1.5 before:content-['']"
           aria-label="Chiudi"
         >
           ✕

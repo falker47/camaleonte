@@ -2,6 +2,17 @@ import { useEffect, useRef } from 'react'
 
 // Open overlays, most recent last: the back button closes the top one first.
 const closeHandlers: Array<() => void> = []
+const changeListeners = new Set<() => void>()
+
+/** Calls `listener` after an overlay opens or closes. Returns the unsubscribe function. */
+export function onOverlaysChange(listener: () => void): () => void {
+  changeListeners.add(listener)
+  return () => { changeListeners.delete(listener) }
+}
+
+function notifyChange() {
+  changeListeners.forEach(listener => listener())
+}
 
 export function hasOpenOverlay(): boolean {
   return closeHandlers.length > 0
@@ -27,9 +38,11 @@ export function useBackClose(active: boolean, onClose: () => void) {
     if (!active) return
     const handler = () => onCloseRef.current()
     closeHandlers.push(handler)
+    notifyChange()
     return () => {
       const index = closeHandlers.lastIndexOf(handler)
       if (index !== -1) closeHandlers.splice(index, 1)
+      notifyChange()
     }
   }, [active])
 }

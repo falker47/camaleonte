@@ -6,6 +6,8 @@ import { getCamaleonteGuessPoints } from '../constants/gameConfig'
 import { createInitialGuessSession } from '../store/gameSnapshot'
 import { getSessionResultScreen } from '../utils/gameDuration'
 import WordKeyboard from '../components/WordKeyboard'
+import { hasOpenOverlay } from '../hooks/useBackClose'
+import { useSettled } from '../hooks/useSettled'
 
 const MAX_GUESS_LENGTH = 40
 
@@ -24,12 +26,16 @@ export default function GuessScreen() {
   const { phase, draft: guess, timeLeft, privacyLocked } = guessSession
 
   const gameOver = winner !== null
+  // Each phase puts a different button under the same thumb: ignore taps for a moment after a change.
+  const settled = useSettled(phase)
 
-  // Countdown is part of the resumable game state. It pauses while privacy-locked.
+  // Countdown is part of the resumable game state. It pauses while privacy-locked
+  // and while a dialog (Esci, Ricomincia) covers the keyboard.
   useEffect(() => {
     if (phase !== 'input' || privacyLocked || timeLeft <= 0) return
 
     const id = setInterval(() => {
+      if (hasOpenOverlay()) return
       setGuessSession(session => {
         if (session.phase !== 'input' || session.privacyLocked) return session
         return { ...session, timeLeft: Math.max(0, session.timeLeft - 1) }
@@ -47,7 +53,7 @@ export default function GuessScreen() {
     }
   }, [phase, privacyLocked, timeLeft, submitCamaleonteGuess, setGuessSession])
 
-  const typeKey = (key: string) => setGuessSession(session => {
+  const typeKey = (key: string) => settled && setGuessSession(session => {
     const draft = session.draft
     if (key === 'Backspace') return { ...session, draft: draft.slice(0, -1) }
     if (key === ' ' && (draft.length === 0 || draft.endsWith(' '))) return session
@@ -56,12 +62,13 @@ export default function GuessScreen() {
   })
 
   const handleSubmit = () => {
-    if (guess.trim().length === 0) return
+    if (!settled || guess.trim().length === 0) return
     submitCamaleonteGuess(guess.trim())
     setGuessSession({ phase: 'result', privacyLocked: false })
   }
 
   const handleContinue = () => {
+    if (!settled) return
     const store = useGameStore.getState()
     // If linked partner is a camaleonte that hasn't guessed yet, give them a turn
     if (linkedEliminatedThisTurno?.role === 'camaleonte' && linkedEliminatedThisTurno.id !== eliminatedThisTurno?.id) {
@@ -101,7 +108,7 @@ export default function GuessScreen() {
           <h2 className="text-3xl font-black text-white text-center">
             {eliminatedThisTurno?.name}
           </h2>
-          <p className="text-slate-500 text-center text-sm max-w-xs">
+          <p className="text-slate-400 text-center text-sm max-w-xs">
             Gli altri giocatori non devono guardare lo schermo!
           </p>
           <p className="text-teal-400 text-sm font-semibold mt-1">
@@ -111,7 +118,7 @@ export default function GuessScreen() {
           </p>
         </div>
         <motion.button
-          onClick={() => setGuessSession({ phase: 'input', privacyLocked: false })}
+          onClick={() => { if (settled) setGuessSession({ phase: 'input', privacyLocked: false }) }}
           className="w-full max-w-xs bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black font-bold py-5 rounded-2xl text-lg transition-colors shadow-[0_8px_32px_rgba(20,184,166,0.3)]"
           {...springTap}
         >
@@ -124,22 +131,22 @@ export default function GuessScreen() {
   // Input screen — secret word guess
   if (phase === 'input') {
     return (
-      <div className="flex flex-col items-center flex-1 px-3 pt-4 pb-5 gap-4">
+      <div className="flex flex-col items-center flex-1 px-3 pt-4 pb-5 gap-4 short:pt-2 short:pb-3 short:gap-3">
         {/* Question and answer at the top, keyboard within thumb reach at the bottom. */}
-        <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 px-2">
-          <div className={`glass rounded-2xl px-5 py-2 text-center transition-colors ${timeLeft <= 10 ? 'border-rose-500/30' : 'border-amber-500/20'}`}
+        <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 px-2 short:gap-2.5">
+          <div className={`glass rounded-2xl px-5 py-2 short:py-1 text-center transition-colors ${timeLeft <= 10 ? 'border-rose-500/30' : 'border-amber-500/20'}`}
             style={{ borderWidth: 1 }}
           >
-            <span className={`text-3xl font-black tabular-nums ${timeLeft <= 10 ? 'text-rose-400' : 'text-amber-400'}`}>
+            <span className={`text-3xl short:text-2xl font-black tabular-nums ${timeLeft <= 10 ? 'text-rose-400' : 'text-amber-400'}`}>
               {timeLeft}
             </span>
             <p className="text-slate-500 text-xs">secondi</p>
           </div>
           <div className="flex flex-col items-center gap-2">
-            <h2 className="text-2xl font-black text-white text-center">
+            <h2 className="text-2xl short:text-xl font-black text-white text-center">
               🎯 Qual è la parola dei civili?
             </h2>
-            <p className="text-slate-400 text-center text-sm max-w-xs">
+            <p className="text-slate-400 text-center text-sm max-w-xs short:hidden">
               Nessuno vedrà cosa hai scritto.
             </p>
           </div>
@@ -147,7 +154,7 @@ export default function GuessScreen() {
             role="textbox"
             aria-readonly="true"
             aria-label="La tua risposta"
-            className="w-full max-w-xs glass-input rounded-2xl px-4 py-3.5 min-h-[60px] flex items-center justify-center text-lg font-semibold text-center whitespace-pre-wrap break-all"
+            className="w-full max-w-xs glass-input rounded-2xl px-4 py-3.5 min-h-[60px] short:py-2.5 short:min-h-[52px] flex items-center justify-center text-lg font-semibold text-center whitespace-pre-wrap break-all"
           >
             {guess
               ? <span className="uppercase tracking-wide">{guess}</span>

@@ -73,3 +73,14 @@ test('last group parsing rejects missing, corrupted or foreign data', () => {
   assert.equal(parseLastGroup(JSON.stringify({ version: 1, names: ['Anna', 7], config })), null)
   assert.equal(parseLastGroup(JSON.stringify({ version: 1, names: ['A', 'B', 'C'], config: { ...config, duration: 9 } })), null)
 })
+
+test('the category hint is remembered with the group and must be true or false', () => {
+  const group = { names: ['Anna', 'Bruno', 'Carla'], config: { ...config, categoryHint: true } }
+  assert.equal(parseLastGroup(serializeLastGroup(group))?.config.categoryHint, true)
+
+  const legacy = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config })
+  assert.equal(parseLastGroup(legacy)?.config.categoryHint, undefined)
+
+  const raw = JSON.stringify({ version: 1, names: ['Anna', 'Bruno', 'Carla'], config: { ...config, categoryHint: 'sì' } })
+  assert.equal(parseLastGroup(raw), null)
+})

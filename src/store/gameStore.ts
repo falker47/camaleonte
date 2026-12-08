@@ -5,8 +5,8 @@ import { shuffle } from '../utils/shuffle'
 import { getAgeBand, getExcludedCategories, getWordsForAge, getWordsLeftOut, pickWordPair } from '../utils/pickWordPair'
 import { assignRoles } from '../utils/assignRoles'
 import { checkWinCondition } from '../utils/winCondition'
-import { isCamaleonteGuessRight } from '../utils/matchWord'
-import { getAliases } from '../data/wordAliases'
+import { createKnownWords, isCamaleonteGuessRight } from '../utils/matchWord'
+import { getAliases, getAllAliases } from '../data/wordAliases'
 import { canStartNextManche, getMancheNumberForStart, getSessionResultScreen, type MancheStartReason } from '../utils/gameDuration'
 import { clearStoredGameSnapshot } from './gameStorage'
 import { reportAchievements } from '../lib/playGames'
@@ -17,91 +17,7 @@ import {
   type GuessSession,
   type VoteSession,
 } from './gameSnapshot'
-import {
-  getCamaleonteGuessPoints,
-  getCamaleonteSurvivalPoints,
-  getTalpaWinPoints,
-  MAX_TALPA_PARTIAL_POINTS,
-  CIVILE_WIN_POINTS,
-  CIVILE_POISONED_POINTS,
-  BUFFONE_BONUS_POINTS,
-  DUELLANTE_TRANSFER_POINTS,
-  MIN_PLAYERS,
-} from '../constants/gameConfig'
-
-function getTalpaPartialPoints(players: Player[], talpaTurno: number): number {
-  const eliminatedCivili = players.filter(
-    p => p.role === 'civile' && p.eliminated && p.eliminatedInTurno !== null && p.eliminatedInTurno < talpaTurno
-  ).length
-  return Math.min(MAX_TALPA_PARTIAL_POINTS, eliminatedCivili)
-}
-
-function calcFinalScores(
-  players: Player[],
-  winner: 'civilians' | 'last_two',
-  camaleonteCorrectIds: Set<string>,
-  prevScores: Record<string, number>
-): { scores: Record<string, number>; roundScores: Record<string, number> } {
-  const roundScores: Record<string, number> = {}
-  const scores = { ...prevScores }
-  const camaleontePoisoned = camaleonteCorrectIds.size > 0
-  const totalPlayers = players.length
-
-  for (const p of players) {
-    let pts = 0
-
-    if (winner === 'civilians') {
-      if (p.role === 'civile') pts = camaleontePoisoned ? CIVILE_POISONED_POINTS : CIVILE_WIN_POINTS
-      if (p.role === 'camaleonte' && camaleonteCorrectIds.has(p.id)) pts = getCamaleonteGuessPoints(totalPlayers)
-      // Talpa eliminata → punti parziali
-      if (p.role === 'talpa' && p.eliminated) pts = getTalpaPartialPoints(players, p.eliminatedInTurno ?? 0)
-    }
-
-    if (winner === 'last_two') {
-      if (p.role === 'camaleonte' && !p.eliminated) pts = getCamaleonteSurvivalPoints(totalPlayers)
-      if (p.role === 'talpa' && !p.eliminated) pts = getTalpaWinPoints(totalPlayers)
-      // Camaleonte eliminato ma ha indovinato
-      if (p.role === 'camaleonte' && p.eliminated && camaleonteCorrectIds.has(p.id)) pts = getCamaleonteGuessPoints(totalPlayers)
-      // Talpa eliminata → punti parziali
-      if (p.role === 'talpa' && p.eliminated) pts = getTalpaPartialPoints(players, p.eliminatedInTurno ?? 0)
-    }
-
-    // Buffone bonus if eliminated in turno 1
-    if (p.specialRole === 'buffone' && p.eliminatedInTurno === 1) pts += BUFFONE_BONUS_POINTS
-
-    roundScores[p.name] = pts
-    scores[p.name] = (scores[p.name] ?? 0) + pts
-  }
-
-  // Duellanti: trasferimento punti
-  const duellanti = players.filter(p => p.specialRole === 'duellante')
-  if (duellanti.length === 2) {
-    const [a, b] = duellanti
-    let loser: Player | null = null
-    let winnerId: string | null = null
-
-    if (a.eliminated && !b.eliminated) {
-      loser = a; winnerId = b.id
-    } else if (b.eliminated && !a.eliminated) {
-      loser = b; winnerId = a.id
-    } else if (a.eliminated && b.eliminated && a.eliminatedInTurno != null && b.eliminatedInTurno != null && a.eliminatedInTurno !== b.eliminatedInTurno) {
-      loser = a.eliminatedInTurno < b.eliminatedInTurno ? a : b
-      winnerId = loser === a ? b.id : a.id
-    }
-
-    if (loser && winnerId) {
-      roundScores[loser.name] = (roundScores[loser.name] ?? 0) - DUELLANTE_TRANSFER_POINTS
-      scores[loser.name] = (scores[loser.name] ?? 0) - DUELLANTE_TRANSFER_POINTS
-      const winnerPlayer = players.find(p => p.id === winnerId)
-      if (!winnerPlayer) return { scores, roundScores }
-      const winnerName = winnerPlayer.name
-      roundScores[winnerName] = (roundScores[winnerName] ?? 0) + DUELLANTE_TRANSFER_POINTS
-      scores[winnerName] = (scores[winnerName] ?? 0) + DUELLANTE_TRANSFER_POINTS
-    }
-  }
-
-  return { scores, roundScores }
-}
+import { calcFinalScores, MIN_PLAYERS, scoresBeforeManche } from '../constants/gameConfig'
 
 interface GameState {
   screen: Screen
@@ -134,6 +50,7 @@ interface GameState {
   goTo: (screen: Screen) => void
   setPlayerNames: (names: string[]) => void
   setConfig: (config: GameConfig) => void
+  setCategoryHint: (on: boolean) => void
   setVoteSession: (update: Partial<VoteSession> | ((session: VoteSession) => VoteSession)) => void
   setGuessSession: (update: Partial<GuessSession> | ((session: GuessSession) => GuessSession)) => void
   stageOracoloReveal: (targetId: string) => void
@@ -151,6 +68,17 @@ interface GameState {
   rematch: () => void
   replayWithSameGroup: () => void
   resetScores: () => void
+}
+
+let knownWords: Set<string> | null = null
+
+/** Every word of the game and its aliases, built at the first guess. */
+function getKnownWords(): Set<string> {
+  knownWords ??= createKnownWords([
+    ...wordPairs.flatMap(pair => [pair.wordA, pair.wordB, pair.wordC].filter((word): word is string => typeof word === 'string')),
+    ...getAllAliases(),
+  ])
+  return knownWords
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -189,7 +117,9 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   setPlayerNames: (names) => set({ playerNames: names }),
 
-  setConfig: (config) => set({ config }),
+  // The category hint is set in the Categorie panel, not with the rest of Setup: keep it.
+  setConfig: (config) => set(state => ({ config: { ...config, categoryHint: config.categoryHint ?? state.config.categoryHint } })),
+  setCategoryHint: (on) => set(state => ({ config: { ...state.config, categoryHint: on } })),
 
   setVoteSession: (update) => set(state => ({
     voteSession: typeof update === 'function'
@@ -213,7 +143,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   })),
 
   startGame: (reason = 'initial') => {
-    const { playerNames, config, seenPairKeys, manche } = get()
+    const { playerNames, config, seenPairKeys, manche, scores, roundScores } = get()
 
     if (reason === 'continue' && !canStartNextManche(manche, playerNames.length, config.duration)) return
 
@@ -258,6 +188,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       camaleonteGuessResult: null,
       camaleonteCorrectIds: [],
       winner: null,
+      // A new game starts from zero; a cancelled manche gives back the points it
+      // may already have scored (a Camaleonte guess scores before the result).
+      scores: reason === 'initial' ? {} : reason === 'invalidate' ? scoresBeforeManche(scores, roundScores) : scores,
       roundScores: {},
       riccioStrikeActive: false,
       postRiccioStrike: false,
@@ -330,8 +263,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
       const win = checkWinCondition(players, players.length)
       if (win) {
-        const correctSet = new Set(camaleonteCorrectIds)
-        const { scores: newScores, roundScores } = calcFinalScores(players, win, correctSet, scores)
+        const { scores: newScores, roundScores } = calcFinalScores(players, win, new Set(camaleonteCorrectIds), scoresBeforeManche(scores, get().roundScores))
         set({ winner: win, scores: newScores, roundScores, screen: getSessionResultScreen(get().manche, players.length, get().config.duration), eliminatedThisTurno: null, linkedEliminatedThisTurno: null })
       } else {
         set({ screen: 'round', turno: turno + 1, currentVotes: {}, eliminatedThisTurno: null, linkedEliminatedThisTurno: null })
@@ -402,8 +334,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const win = checkWinCondition(updatedPlayers, players.length)
     if (win) {
-      const correctSet = new Set(camaleonteCorrectIds)
-      const { scores: newScores, roundScores } = calcFinalScores(updatedPlayers, win, correctSet, scores)
+      const { scores: newScores, roundScores } = calcFinalScores(updatedPlayers, win, new Set(camaleonteCorrectIds), scoresBeforeManche(scores, get().roundScores))
       set({ winner: win, scores: newScores, roundScores, screen: getSessionResultScreen(get().manche, players.length, get().config.duration), eliminatedThisTurno: null, linkedEliminatedThisTurno: null })
     } else {
       set({ screen: 'round', turno: get().turno + 1, currentVotes: {}, eliminatedThisTurno: null, linkedEliminatedThisTurno: null })
@@ -466,8 +397,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     const win = checkWinCondition(players, players.length)
     if (win) {
-      const correctSet = new Set(camaleonteCorrectIds)
-      const { scores: newScores, roundScores } = calcFinalScores(players, win, correctSet, scores)
+      const { scores: newScores, roundScores } = calcFinalScores(players, win, new Set(camaleonteCorrectIds), scoresBeforeManche(scores, get().roundScores))
       set({ winner: win, scores: newScores, roundScores, screen: getSessionResultScreen(get().manche, players.length, get().config.duration), eliminatedThisTurno: null, linkedEliminatedThisTurno: null })
     } else {
       set({ screen: 'round', turno: turno + 1, currentVotes: {}, eliminatedThisTurno: null, linkedEliminatedThisTurno: null })
@@ -478,7 +408,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const { wordPair, players, scores, camaleonteCorrectIds, eliminatedThisTurno, riccioStrikeActive } = get()
     if (!wordPair || !eliminatedThisTurno) return
 
-    const isCorrect = isCamaleonteGuessRight(guess, wordPair, getAliases(wordPair.wordA))
+    const isCorrect = isCamaleonteGuessRight(guess, wordPair, getAliases(wordPair.wordA), getKnownWords())
 
     if (isCorrect) {
       reportAchievements(['colpoDiCoda'])
@@ -489,8 +419,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       if (!riccioStrikeActive) {
         const win = checkWinCondition(players, players.length)
         if (win) {
-          const correctSet = new Set(newCorrectIds)
-          const { scores: finalScores, roundScores } = calcFinalScores(players, win, correctSet, scores)
+          const { scores: finalScores, roundScores } = calcFinalScores(players, win, new Set(newCorrectIds), scoresBeforeManche(scores, get().roundScores))
           set({ camaleonteGuessResult: 'correct', camaleonteCorrectIds: newCorrectIds, winner: win, scores: finalScores, roundScores })
           return
         }
@@ -501,8 +430,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       if (!riccioStrikeActive) {
         const win = checkWinCondition(players, players.length)
         if (win) {
-          const correctSet = new Set(camaleonteCorrectIds)
-          const { scores: newScores, roundScores } = calcFinalScores(players, win, correctSet, scores)
+          const { scores: newScores, roundScores } = calcFinalScores(players, win, new Set(camaleonteCorrectIds), scoresBeforeManche(scores, get().roundScores))
           set({ camaleonteGuessResult: 'wrong', winner: win, scores: newScores, roundScores })
           return
         }
@@ -570,14 +498,14 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (get().screen === 'deal') reportAchievements(['ancoraUna'])
   },
 
-  // New session with the same players and settings: scores restart from zero,
-  // while the pairs already played stay excluded.
+  // New session with the same players and settings: scores restart from zero
+  // (startGame does it), while the pairs already played stay excluded.
   replayWithSameGroup: () => {
     const { playerNames } = get()
     if (playerNames.length < MIN_PLAYERS) return
 
     const rotated = [...playerNames.slice(1), playerNames[0]]
-    set({ playerNames: rotated, scores: {} })
+    set({ playerNames: rotated })
     get().startGame('initial')
     if (get().screen === 'deal') reportAchievements(['ancoraUna'])
   },

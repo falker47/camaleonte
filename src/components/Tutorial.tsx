@@ -365,7 +365,7 @@ export default function Tutorial({ onClose }: { onClose: () => void }) {
           <span className="text-xs font-semibold text-slate-400 tabular-nums">{step + 1} di {STEPS.length}</span>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"
+            className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors relative before:absolute before:-inset-1.5 before:content-['']"
             aria-label="Chiudi"
           >
             ✕

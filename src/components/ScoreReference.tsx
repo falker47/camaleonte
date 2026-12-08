@@ -120,7 +120,7 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
           <h2 id={titleId} className="text-white font-bold text-lg">Tabella punteggi</h2>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors"
+            className="w-8 h-8 rounded-full glass text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold transition-colors relative before:absolute before:-inset-1.5 before:content-['']"
             aria-label="Chiudi"
           >
             ✕

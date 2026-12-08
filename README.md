@@ -59,13 +59,13 @@ I ruoli speciali si aggiungono ai ruoli principali e non richiedono altri dispos
 
 ## Parole, durata e salvataggi
 
-Il gioco contiene **554 set di parole suddivisi in 7 categorie**: Natura, Oggetti, Intrattenimento, Luoghi, Persone, Cibo e Concetti. Molti set comprendono una terza parola, utilizzata nelle configurazioni con più Talpe.
+Il gioco contiene **570 set di parole suddivisi in 7 categorie**: Natura, Oggetti, Intrattenimento, Luoghi, Persone, Cibo e Concetti. Molti set comprendono una terza parola, utilizzata nelle configurazioni con più Talpe.
 
 Le parole già uscite restano ricordate sul dispositivo, anche chiudendo l'app, e non tornano finché non sono uscite tutte le altre. A quel punto il giro ricomincia, senza riproporre subito l'ultima.
 
 Nel Setup scegli l'**età del giocatore più giovane**: 6+, 10+ o 14+. Ogni parola ha un'età minima, data da quanto è difficile e da quanto è delicato il suo tema, e si distribuiscono solo le parole adatte a quell'età. A 6+ restano parole semplici, facili da leggere da soli; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano anche morte, guerra, dittatori, droghe, alcol e azzardo. Se in un set una parola è troppo difficile, il set si gioca con le altre. Si parte da 14+, e la scelta resta salvata insieme all'ultimo gruppo.
 
-Dal pulsante **Categorie** del Setup scegli da quali categorie pescare le parole, e nello stesso pannello indichi l'età del più giovane. All'inizio sono tutte accese. Ne resta sempre accesa almeno una e, se con più Talpe o con l'età scelta le categorie restano senza parole adatte, il gioco lo segnala prima di iniziare. Anche questa scelta resta salvata insieme all'ultimo gruppo.
+Dal pulsante **Categorie** del Setup scegli da quali categorie pescare le parole, e nello stesso pannello indichi l'età del più giovane. All'inizio sono tutte accese. Ne resta sempre accesa almeno una e, se con più Talpe o con l'età scelta le categorie restano senza parole adatte, il gioco lo segnala prima di iniziare. Sempre lì, **Aiuto al Camaleonte** (spento all'inizio) mostra sulla carta del Camaleonte la categoria della parola: utile con chi gioca per le prime volte o con i più piccoli, i punti non cambiano. Anche queste scelte restano salvate insieme all'ultimo gruppo.
 
 Puoi scegliere una durata di **1, 2 o 3 giri**, oppure giocare senza limite. Ogni giro comprende una manche per ciascun partecipante: per esempio, con 5 giocatori e 2 giri si disputano 10 manche.
 

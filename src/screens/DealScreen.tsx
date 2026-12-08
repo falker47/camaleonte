@@ -10,6 +10,7 @@ export default function DealScreen() {
   const config = useGameStore(s => s.config)
   const advanceDeal = useGameStore(s => s.advanceDeal)
   const privacyEpoch = useGameStore(s => s.privacyEpoch)
+  const category = useGameStore(s => s.wordPair?.category)
 
   const current = players[dealIndex]
   const total = players.length
@@ -54,6 +55,7 @@ export default function DealScreen() {
         role={current.role}
         specialRole={current.specialRole}
         specialRoleExtra={opponentName}
+        category={config.categoryHint ? category : undefined}
         onDone={advanceDeal}
         isLast={dealIndex === total - 1}
       />

@@ -23,7 +23,7 @@ export default function FinalResultScreen() {
   const isTie = leaders.length > 1
 
   return (
-    <div className="relative flex flex-col flex-1 min-h-0 overflow-y-auto px-5 py-7">
+    <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden">
       <Particles
         count={24}
         colors={['#fbbf24', '#2dd4bf', '#818cf8', '#f472b6', '#ffffff']}
@@ -37,6 +37,7 @@ export default function FinalResultScreen() {
         origin="top"
       />
 
+      <div className="relative flex flex-col flex-1 min-h-0 overflow-y-auto px-5 pt-7 pb-6">
       <div
         className="absolute inset-x-8 top-10 h-56 pointer-events-none"
         style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.16) 0%, rgba(45,212,191,0.08) 38%, transparent 72%)' }}
@@ -144,13 +145,16 @@ export default function FinalResultScreen() {
         <h3 className="px-1 text-base font-black text-white">Ultima manche</h3>
         <RoundReveal className="mt-2.5" />
       </section>
+      </div>
 
+      {/* Always in view, as in the manche result: the ranking scrolls under the buttons. */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9, duration: 0.4 }}
-        className="relative z-10 mt-auto pt-6"
+        className="relative z-10 shrink-0 px-5 pt-2 pb-4 bg-slate-950/95"
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-gradient-to-t from-slate-950/95 to-transparent" />
         <motion.button
           onClick={replayWithSameGroup}
           className="w-full glass-button font-black py-5 rounded-2xl text-lg"

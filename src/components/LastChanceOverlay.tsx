@@ -1,11 +1,16 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useBackClose } from '../hooks/useBackClose'
+import StagePortal from './StagePortal'
 
 interface Props {
   onDismiss: () => void
 }
 
 export default function LastChanceOverlay({ onDismiss }: Props) {
+  // Back closes the overlay instead of asking to quit the game.
+  useBackClose(true, onDismiss)
+
   useEffect(() => {
     try { navigator?.vibrate?.([100, 50, 100]) } catch {}
 
@@ -14,8 +19,9 @@ export default function LastChanceOverlay({ onDismiss }: Props) {
   }, [onDismiss])
 
   return (
+    <StagePortal>
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center cursor-pointer"
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center cursor-pointer"
       style={{ background: 'linear-gradient(180deg, #0a0010 0%, #1a0a20 50%, #0a0010 100%)' }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -24,7 +30,7 @@ export default function LastChanceOverlay({ onDismiss }: Props) {
       onClick={onDismiss}
     >
       {/* Glow */}
-      <div className="absolute w-72 h-72 rounded-full animate-pulse"
+      <div className="absolute w-72 h-72 rounded-full motion-safe:animate-pulse"
         style={{ background: 'radial-gradient(circle, rgba(220,38,38,0.18) 0%, transparent 70%)' }}
       />
 
@@ -61,9 +67,10 @@ export default function LastChanceOverlay({ onDismiss }: Props) {
       </motion.div>
 
       {/* Hint */}
-      <p className="absolute bottom-[calc(var(--safe-bottom)+1.5rem)] text-xs tracking-[2px] text-slate-600">
+      <p className="absolute bottom-[calc(var(--safe-bottom)+1.5rem)] text-xs tracking-[2px] text-slate-400">
         TOCCA PER CONTINUARE
       </p>
     </motion.div>
+    </StagePortal>
   )
 }

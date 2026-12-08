@@ -22,6 +22,9 @@ interface ParticleData {
   delay: number
   angle: number
   distance: number
+  sway: number
+  spin: number
+  duration: number
 }
 
 export default function Particles({ count = 20, colors, origin = 'center', style = 'burst' }: Props) {
@@ -35,6 +38,10 @@ export default function Particles({ count = 20, colors, origin = 'center', style
       delay: randomBetween(0, 0.3),
       angle: randomBetween(0, 360),
       distance: randomBetween(60, 150),
+      // Drawn once with the rest: random values in render restarted the fall at every re-render.
+      sway: randomBetween(-30, 30),
+      spin: randomBetween(-180, 180),
+      duration: randomBetween(2, 3),
     }))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count, colors.join(','), origin, style])
@@ -78,7 +85,7 @@ export default function Particles({ count = 20, colors, origin = 'center', style
           )
         }
 
-        const swayX = randomBetween(-30, 30)
+        const swayX = p.sway
         return (
           <motion.div
             key={p.id}
@@ -95,10 +102,10 @@ export default function Particles({ count = 20, colors, origin = 'center', style
               y: '110vh',
               x: [0, swayX, -swayX, swayX * 0.5],
               opacity: [1, 1, 0.8, 0],
-              rotate: randomBetween(-180, 180),
+              rotate: p.spin,
             }}
             transition={{
-              duration: randomBetween(2, 3),
+              duration: p.duration,
               delay: p.delay,
               ease: 'easeIn',
             }}
