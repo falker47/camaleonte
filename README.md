@@ -10,7 +10,7 @@ Ogni partecipante riceve un'informazione segreta. Alcuni conoscono la stessa par
 
 ## Come si gioca
 
-1. **Prepara la partita.** Inserisci i nomi dei giocatori e scegli quanti Camaleonti e Talpe inserire: il gioco propone solo la Talpa con 3 o 4 giocatori, solo il Camaleonte con 5 ed entrambi da 6 in su. Se vuoi, attiva i ruoli speciali e scegli le categorie di parole, dove indichi anche l'età del giocatore più giovane.
+1. **Prepara la partita.** Inserisci i nomi dei giocatori e scegli quanti Camaleonti e Talpe inserire: il gioco propone solo il Camaleonte fino a 5 giocatori ed entrambi da 6 in su. Accanto ai giocatori indichi l'età del più giovane e, sotto i ruoli, se il Camaleonte vede la categoria della parola. Se vuoi, attiva i ruoli speciali e scegli le categorie di parole, anche una scritta da voi. Il «?» in alto a destra apre «Come si gioca».
 2. **Scopri il tuo segreto.** Ogni giocatore prende il telefono, rivela privatamente la propria carta e lo passa al successivo.
 3. **Dai un indizio.** A turno, ciascuno pronuncia una parola o una frase breve legata alla propria parola segreta, cercando di non renderla troppo evidente. Il gioco indica chi inizia: il primo della distribuzione ancora in gioco, che cambia a ogni manche. Poi si segue l'ordine della distribuzione.
 4. **Discutete e votate.** Il gruppo decide chi eliminare. Se volete, un timer di 2 minuti scandisce la discussione. Un voto sbagliato si annulla con "Annulla". In caso di parità si procede a una nuova votazione e, se necessario, a uno spareggio.
@@ -59,13 +59,17 @@ I ruoli speciali si aggiungono ai ruoli principali e non richiedono altri dispos
 
 ## Parole, durata e salvataggi
 
-Il gioco contiene **570 set di parole suddivisi in 7 categorie**: Natura, Oggetti, Intrattenimento, Luoghi, Persone, Cibo e Concetti. Molti set comprendono una terza parola, utilizzata nelle configurazioni con più Talpe.
+Il gioco contiene **570 set di parole suddivisi in 7 categorie**: Natura, Oggetti, Intrattenimento, Luoghi, Persone, Cibo e Concetti. Molti set comprendono una terza parola, utilizzata nelle configurazioni con più Talpe. L'ottava categoria, **Le nostre parole**, la scrivete voi.
 
 Le parole già uscite restano ricordate sul dispositivo, anche chiudendo l'app, e non tornano finché non sono uscite tutte le altre. A quel punto il giro ricomincia, senza riproporre subito l'ultima.
 
-Nel Setup scegli l'**età del giocatore più giovane**: 6+, 10+ o 14+. Ogni parola ha un'età minima, data da quanto è difficile e da quanto è delicato il suo tema, e si distribuiscono solo le parole adatte a quell'età. A 6+ restano parole semplici, facili da leggere da soli; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano anche morte, guerra, dittatori, droghe, alcol e azzardo. Se in un set una parola è troppo difficile, il set si gioca con le altre. Si parte da 14+, e la scelta resta salvata insieme all'ultimo gruppo.
+Nel Setup, nella riga dei giocatori, scegli l'**età del giocatore più giovane**: 6+, 10+ o 14+. Ogni parola ha un'età minima, data da quanto è difficile e da quanto è delicato il suo tema, e si distribuiscono solo le parole adatte a quell'età. A 6+ restano parole semplici, facili da leggere da soli; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano anche morte, guerra, dittatori, droghe, alcol e azzardo. Se in un set una parola è troppo difficile, il set si gioca con le altre. Si parte da 14+, e la scelta resta salvata insieme all'ultimo gruppo.
 
-Dal pulsante **Categorie** del Setup scegli da quali categorie pescare le parole, e nello stesso pannello indichi l'età del più giovane. All'inizio sono tutte accese. Ne resta sempre accesa almeno una e, se con più Talpe o con l'età scelta le categorie restano senza parole adatte, il gioco lo segnala prima di iniziare. Sempre lì, **Aiuto al Camaleonte** (spento all'inizio) mostra sulla carta del Camaleonte la categoria della parola: utile con chi gioca per le prime volte o con i più piccoli, i punti non cambiano. Anche queste scelte restano salvate insieme all'ultimo gruppo.
+Dal pulsante **Categorie** del Setup scegli da quali categorie pescare le parole. All'inizio sono tutte attive. Ne resta sempre attiva almeno una e, se con più Talpe o con l'età scelta le categorie restano senza parole adatte, il gioco lo segnala prima di iniziare. Anche questa scelta resta salvata insieme all'ultimo gruppo.
+
+Nello stesso pannello, **Le nostre parole** raccoglie i set che scrivete voi: due parole simili, più una terza facoltativa per giocare con 2 Talpe. Solo lettere, al massimo 100 set. Escono con la stessa probabilità degli altri, anche a 6+ e 10+; per giocare solo con le vostre lasciate attiva solo questa categoria. Restano salvate sul telefono anche cambiando gruppo, e con l'aiuto acceso il Camaleonte legge «Categoria: Le nostre parole».
+
+Sotto i ruoli, **Il Camaleonte vede la categoria della parola?** (Sì o No) mostra sulla carta del Camaleonte la categoria della parola, e i punti non cambiano. Con 3 o 4 giocatori, dove il Camaleonte è solo contro tutti, si accende da solo; da 5 in su parte spento. In ogni caso lo cambi tu: è utile anche con chi gioca per le prime volte o con i più piccoli. Anche questa scelta resta salvata insieme all'ultimo gruppo.
 
 Puoi scegliere una durata di **1, 2 o 3 giri**, oppure giocare senza limite. Ogni giro comprende una manche per ciascun partecipante: per esempio, con 5 giocatori e 2 giri si disputano 10 manche.
 

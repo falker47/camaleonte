@@ -6,6 +6,7 @@ import { getAgeBand, getExcludedCategories, getWordsForAge, getWordsLeftOut, pic
 import { assignRoles } from '../utils/assignRoles'
 import { checkWinCondition } from '../utils/winCondition'
 import { createKnownWords, isCamaleonteGuessRight } from '../utils/matchWord'
+import { toCustomWordPairs, type CustomEntry } from '../utils/customWords'
 import { getAliases, getAllAliases } from '../data/wordAliases'
 import { canStartNextManche, getMancheNumberForStart, getSessionResultScreen, type MancheStartReason } from '../utils/gameDuration'
 import { clearStoredGameSnapshot } from './gameStorage'
@@ -42,6 +43,8 @@ interface GameState {
   oracoloRevealedIds: string[]
   /** Entries already dealt on this device (stable keys), kept across games and launches. */
   seenPairKeys: string[]
+  /** «Le nostre parole»: entries written by the household, newest first, saved on this phone. */
+  customWords: CustomEntry[]
   voteSession: VoteSession
   guessSession: GuessSession
   oracoloPendingRevealId: string | null
@@ -50,7 +53,7 @@ interface GameState {
   goTo: (screen: Screen) => void
   setPlayerNames: (names: string[]) => void
   setConfig: (config: GameConfig) => void
-  setCategoryHint: (on: boolean) => void
+  setCustomWords: (entries: CustomEntry[]) => void
   setVoteSession: (update: Partial<VoteSession> | ((session: VoteSession) => VoteSession)) => void
   setGuessSession: (update: Partial<GuessSession> | ((session: GuessSession) => GuessSession)) => void
   stageOracoloReveal: (targetId: string) => void
@@ -72,13 +75,15 @@ interface GameState {
 
 let knownWords: Set<string> | null = null
 
-/** Every word of the game and its aliases, built at the first guess. */
-function getKnownWords(): Set<string> {
-  knownWords ??= createKnownWords([
-    ...wordPairs.flatMap(pair => [pair.wordA, pair.wordB, pair.wordC].filter((word): word is string => typeof word === 'string')),
-    ...getAllAliases(),
-  ])
-  return knownWords
+function getEntryWords(pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>): string[] {
+  return [pair.wordA, pair.wordB, pair.wordC].filter((word): word is string => typeof word === 'string')
+}
+
+/** Every word of the game and its aliases, built at the first guess; plus the group's own words. */
+function getKnownWords(customWords: readonly CustomEntry[]): ReadonlySet<string> {
+  knownWords ??= createKnownWords([...wordPairs.flatMap(getEntryWords), ...getAllAliases()])
+  if (customWords.length === 0) return knownWords
+  return new Set([...knownWords, ...createKnownWords(customWords.flatMap(getEntryWords))])
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -103,6 +108,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   oracoloRevealActive: false,
   oracoloRevealedIds: [],
   seenPairKeys: [],
+  customWords: [],
   voteSession: createInitialVoteSession(),
   guessSession: createInitialGuessSession(),
   oracoloPendingRevealId: null,
@@ -117,9 +123,8 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   setPlayerNames: (names) => set({ playerNames: names }),
 
-  // The category hint is set in the Categorie panel, not with the rest of Setup: keep it.
-  setConfig: (config) => set(state => ({ config: { ...config, categoryHint: config.categoryHint ?? state.config.categoryHint } })),
-  setCategoryHint: (on) => set(state => ({ config: { ...state.config, categoryHint: on } })),
+  setConfig: (config) => set({ config }),
+  setCustomWords: (entries) => set({ customWords: entries }),
 
   setVoteSession: (update) => set(state => ({
     voteSession: typeof update === 'function'
@@ -143,13 +148,14 @@ export const useGameStore = create<GameState>((set, get) => ({
   })),
 
   startGame: (reason = 'initial') => {
-    const { playerNames, config, seenPairKeys, manche, scores, roundScores } = get()
+    const { playerNames, config, seenPairKeys, customWords, manche, scores, roundScores } = get()
 
     if (reason === 'continue' && !canStartNextManche(manche, playerNames.length, config.duration)) return
 
     const nextManche = getMancheNumberForStart(manche, reason)
     const ageBand = getAgeBand(config)
-    const pick = pickWordPair(wordPairs, seenPairKeys, {
+    // The group's own entries join the deck like any other: same odds, same memory.
+    const pick = pickWordPair([...wordPairs, ...toCustomWordPairs(customWords)], seenPairKeys, {
       needsTriple: config.talpaCount > 1,
       ageBand,
       excludedCategories: getExcludedCategories(config),
@@ -405,10 +411,10 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   submitCamaleonteGuess: (guess) => {
-    const { wordPair, players, scores, camaleonteCorrectIds, eliminatedThisTurno, riccioStrikeActive } = get()
+    const { wordPair, players, scores, camaleonteCorrectIds, eliminatedThisTurno, riccioStrikeActive, customWords } = get()
     if (!wordPair || !eliminatedThisTurno) return
 
-    const isCorrect = isCamaleonteGuessRight(guess, wordPair, getAliases(wordPair.wordA), getKnownWords())
+    const isCorrect = isCamaleonteGuessRight(guess, wordPair, getAliases(wordPair.wordA), getKnownWords(customWords))
 
     if (isCorrect) {
       reportAchievements(['colpoDiCoda'])

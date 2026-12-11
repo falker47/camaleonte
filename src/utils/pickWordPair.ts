@@ -42,24 +42,28 @@ const agesByEntry = new Map(Object.entries(WORD_AGE_EXCEPTIONS).map(([entryKey, 
   new Map(Object.entries(words).map(([word, age]) => [normalizeWord(word), age])),
 ]))
 
+type AgedPair = Pick<WordPair, 'wordA' | 'wordB' | 'wordC' | 'anyAge'>
+
 /**
  * The youngest age a word of this entry suits: the entry's own exception, then
  * the word list's age, and 14 for a word nobody rated (safest with children).
+ * The group's own words suit every age: the group chose them.
  */
-export function getWordAge(word: string, pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>): AgeBand {
+export function getWordAge(word: string, pair: AgedPair): AgeBand {
+  if (pair.anyAge === true) return 6
   const key = normalizeWord(word)
   return agesByEntry.get(getPairKey(pair))?.get(key) ?? ageByWord.get(key) ?? 14
 }
 
 /** The words of an entry that suit the age band, in list order. Only these are dealt. */
-export function getWordsForAge(pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>, ageBand: AgeBand): string[] {
+export function getWordsForAge(pair: AgedPair, ageBand: AgeBand): string[] {
   return [pair.wordA, pair.wordB, pair.wordC]
     .filter((word): word is string => typeof word === 'string')
     .filter(word => getWordAge(word, pair) <= ageBand)
 }
 
 /** The words of an entry too hard for the age band: never dealt. */
-export function getWordsLeftOut(pair: Pick<WordPair, 'wordA' | 'wordB' | 'wordC'>, ageBand: AgeBand): string[] {
+export function getWordsLeftOut(pair: AgedPair, ageBand: AgeBand): string[] {
   return [pair.wordA, pair.wordB, pair.wordC]
     .filter((word): word is string => typeof word === 'string')
     .filter(word => getWordAge(word, pair) > ageBand)

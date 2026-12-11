@@ -5,11 +5,20 @@ import {
   MAX_CAMALEONTE,
   MAX_TALPE,
   SUGGESTED_ROLES,
+  getSuggestedCategoryHint,
 } from '../.test-build/constants/gameConfig.js'
 
-test('3-4 players suggest 0 Camaleonti and 1 Talpa', () => {
-  assert.deepEqual(SUGGESTED_ROLES[3], [0, 1])
-  assert.deepEqual(SUGGESTED_ROLES[4], [0, 1])
+test('3-4 players suggest 1 Camaleonte and 0 Talpe', () => {
+  assert.deepEqual(SUGGESTED_ROLES[3], [1, 0])
+  assert.deepEqual(SUGGESTED_ROLES[4], [1, 0])
+})
+
+test('the Aiuto al Camaleonte is suggested up to 4 players, not from 5 up', () => {
+  assert.equal(getSuggestedCategoryHint(3), true)
+  assert.equal(getSuggestedCategoryHint(4), true)
+  for (let playerCount = 5; playerCount <= 12; playerCount += 1) {
+    assert.equal(getSuggestedCategoryHint(playerCount), false, `${playerCount} players`)
+  }
 })
 
 test('suggestions from 5 players up are unchanged', () => {
