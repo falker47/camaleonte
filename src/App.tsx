@@ -198,6 +198,8 @@ export default function App() {
 
     // The keyboard may shrink the Android WebView vertically. Keep the artwork
     // at its original size while the foreground content resizes and scrolls.
+    // --stage-tall goes from 0 on a 640px stage to 1 from 900px up: screens use it
+    // to scale their components with the phone, unaffected by the keyboard.
     let measuredWidth = -1
     const measureScene = () => {
       const { width, height } = stage.getBoundingClientRect()
@@ -205,6 +207,7 @@ export default function App() {
       if (roundedWidth === measuredWidth || height <= 0) return
       measuredWidth = roundedWidth
       stage.style.setProperty('--stage-scene-height', `${Math.ceil(height)}px`)
+      stage.style.setProperty('--stage-tall', String(Math.min(1, Math.max(0, (height - 640) / 260))))
     }
 
     measureScene()

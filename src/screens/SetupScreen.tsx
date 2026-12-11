@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { rememberLastGroup } from '../store/gamePersistence'
@@ -6,6 +6,9 @@ import type { GameConfig, GameDuration } from '../store/types'
 import BackButton from '../components/BackButton'
 import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
 import CategoriesOverlay, { type CategoryOption } from '../components/CategoriesOverlay'
+import { AgeChips } from '../components/AgeChips'
+import Tutorial from '../components/Tutorial'
+import { SignIcon } from '../components/SignIcon'
 import oracoloImage from '../assets/roles/oracolo.webp'
 import riccioImage from '../assets/roles/riccio.webp'
 import duellantiImage from '../assets/roles/duellanti.webp'
@@ -13,11 +16,14 @@ import buffoneImage from '../assets/roles/buffone.webp'
 import eternoImage from '../assets/roles/eterno.webp'
 import romeoGiuliettaImage from '../assets/roles/romeo-giulietta.webp'
 import { springTap } from '../constants/animations'
-import { MAX_PLAYERS, MIN_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES } from '../constants/gameConfig'
+import { MAX_PLAYERS, MAX_CAMALEONTE, MAX_TALPE, MAX_PLAYER_NAME_LENGTH, SUGGESTED_ROLES, getSuggestedCategoryHint } from '../constants/gameConfig'
 import { getSuggestedGameDuration, getTotalManche, resolveGameDuration } from '../utils/gameDuration'
 import { wordPairs } from '../data/wordPairs'
 import { WORD_CATEGORY_INFO } from '../data/wordCategories'
 import { getAgeBand, getExcludedCategories, getWordCategories, isPairAllowed } from '../utils/pickWordPair'
+import { getPlayerGridLayout, getPlayerGridMinHeight, PLAYER_GRID_GAP } from '../utils/playerGridLayout'
+import { getInitialSetup } from '../utils/setupDefaults'
+import { CUSTOM_CATEGORY, addCustomEntry, getActiveExclusions, toCustomWordPairs } from '../utils/customWords'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
   { value: 1, valueLabel: '1', unitLabel: 'giro' },
@@ -26,32 +32,15 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
   { value: 'unlimited', valueLabel: '∞', unitLabel: 'senza limite' },
 ]
 
+/** How many <Gap> the lobby has: they share what the player fields leave. */
+const LOBBY_GAPS = 4
+/** Past this the leftover stays around the player fields (tablets). */
+const MAX_GAP_EXTRA = 24
+
 const WORD_CATEGORIES = getWordCategories(wordPairs, WORD_CATEGORY_INFO.map(category => category.name))
 const CATEGORY_INFO = new Map(WORD_CATEGORY_INFO.map(category => [category.name, category]))
 
 interface Slot { id: number; name: string }
-
-/**
- * Setup reopens on the group that played last (same session or a previous one):
- * names, roles, special roles, duration and age band. Choices that differ from the
- * suggestions stay marked as manual, so the auto-suggest effects keep them.
- */
-function getInitialSetup(playerNames: string[], config: GameConfig) {
-  const names = playerNames
-    .map(name => name.trim().slice(0, MAX_PLAYER_NAME_LENGTH))
-    .filter(name => name.length > 0)
-    .slice(0, MAX_PLAYERS)
-  const hasGroup = names.length >= MIN_PLAYERS
-  const suggestion = SUGGESTED_ROLES[names.length]
-
-  return {
-    slots: (hasGroup ? names : ['', '', '']).map((name, id) => ({ id, name })),
-    rolesManualOverride: hasGroup && suggestion != null
-      && (config.camaleonteCount !== suggestion[0] || config.talpaCount !== suggestion[1]),
-    durationManualOverride: hasGroup && config.duration !== getSuggestedGameDuration(names.length),
-    specialRoles: hasGroup ? config.specialRoles ?? {} : {},
-  }
-}
 
 export default function SetupScreen() {
   const config = useGameStore(s => s.config)
@@ -59,6 +48,8 @@ export default function SetupScreen() {
   const setConfig = useGameStore(s => s.setConfig)
   const startGame = useGameStore(s => s.startGame)
   const goTo = useGameStore(s => s.goTo)
+  const customWords = useGameStore(s => s.customWords)
+  const setCustomWords = useGameStore(s => s.setCustomWords)
 
   const [initial] = useState(() => {
     const { playerNames, config: storedConfig } = useGameStore.getState()
@@ -74,9 +65,6 @@ export default function SetupScreen() {
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const pendingFocus = useRef<number | null>(null)
-  const ctaInputRef = useRef<HTMLInputElement | null>(null)
-  const [ctaValue, setCtaValue] = useState('')
-  const [ctaError, setCtaError] = useState('')
   const [buffoneEnabled, setBuffoneEnabled] = useState(initial.specialRoles.buffone === true)
   const [eternoEnabled, setEternoEnabled] = useState(initial.specialRoles.eterno === true)
   const [duellantiEnabled, setDuellantiEnabled] = useState(initial.specialRoles.duellanti === true)
@@ -90,6 +78,37 @@ export default function SetupScreen() {
   // added in a later version starts on.
   const [excludedCategories, setExcludedCategories] = useState(() => getExcludedCategories(config))
   const [showCategories, setShowCategories] = useState(false)
+  const [showTutorial, setShowTutorial] = useState(false)
+  // Aiuto al Camaleonte: on for small groups until the group chooses (see getSuggestedCategoryHint).
+  const [categoryHint, setCategoryHint] = useState(initial.categoryHint)
+  const [categoryHintManualOverride, setCategoryHintManualOverride] = useState(initial.categoryHintManualOverride)
+
+  // The player fields fill the space the other sections leave: measured, not guessed.
+  // What the fields cannot use goes to the gaps between sections, so the measure
+  // adds it back: the space for the players does not change when the gaps do.
+  // When the screen gets shorter, the fields still hold the area at their height: what
+  // then overflows the lobby is taken off, so they shrink with it.
+  const lobbyRef = useRef<HTMLDivElement>(null)
+  const playerAreaRef = useRef<HTMLDivElement>(null)
+  const appliedGapExtra = useRef(0)
+  const [playerSpace, setPlayerSpace] = useState(0)
+  useLayoutEffect(() => {
+    const lobby = lobbyRef.current
+    const area = playerAreaRef.current
+    if (!lobby || !area) return
+    const measure = () => {
+      const overflow = Math.max(0, lobby.scrollHeight - lobby.clientHeight)
+      // Rounded down: clientHeight rounds to the nearest pixel, and the half pixel
+      // it adds made the lobby scroll by 1px when the fields filled the area exactly.
+      const areaHeight = Math.floor(area.getBoundingClientRect().height)
+      setPlayerSpace(Math.max(0, areaHeight - overflow) + appliedGapExtra.current * LOBBY_GAPS)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(area)
+    observer.observe(lobby)
+    return () => observer.disconnect()
+  }, [])
 
   // Auto-focus new field after adding
   useEffect(() => {
@@ -118,6 +137,11 @@ export default function SetupScreen() {
     if (validNames.length < 3) return
     setDuration(current => resolveGameDuration(current, durationManualOverride, validNames.length))
   }, [validNames.length, durationManualOverride])
+
+  useEffect(() => {
+    if (categoryHintManualOverride || validNames.length < 3) return
+    setCategoryHint(getSuggestedCategoryHint(validNames.length))
+  }, [validNames.length, categoryHintManualOverride])
 
   // Clamp role counts when players are removed
   useEffect(() => {
@@ -203,6 +227,11 @@ export default function SetupScreen() {
     setTalpaCount(v)
   }
 
+  const handleCategoryHintChange = (on: boolean) => {
+    setCategoryHintManualOverride(true)
+    setCategoryHint(on)
+  }
+
   const handleDurationChange = (value: GameDuration) => {
     setDurationManualOverride(true)
     setDuration(value)
@@ -218,9 +247,6 @@ export default function SetupScreen() {
     (camaleonteCount !== suggestion[0] || talpaCount !== suggestion[1])
   const suggestedDuration = validNames.length >= 3
     ? getSuggestedGameDuration(validNames.length)
-    : null
-  const totalManche = validNames.length >= 3
-    ? getTotalManche(validNames.length, duration)
     : null
 
   const impostorCount = camaleonteCount + talpaCount
@@ -250,34 +276,54 @@ export default function SetupScreen() {
 
   // The deck this setup would play: categories turned on, the youngest player's
   // age and, with more than one Talpa, only sets with three words for that age.
+  // «Le nostre parole» counts only once it has entries.
+  const activeExclusions = useMemo(
+    () => getActiveExclusions(excludedCategories, WORD_CATEGORIES, customWords.length > 0),
+    [excludedCategories, customWords.length],
+  )
   const deck = useMemo(() => {
+    const categoryNames = customWords.length > 0 ? [...WORD_CATEGORIES, CUSTOM_CATEGORY] : WORD_CATEGORIES
     const filter = { needsTriple: talpaCount > 1, ageBand, excludedCategories: [] }
     const counts = new Map<string, number>()
     let uncategorized = 0
-    for (const pair of wordPairs) {
+    for (const pair of [...wordPairs, ...toCustomWordPairs(customWords)]) {
       if (!isPairAllowed(pair, filter)) continue
       if (pair.category) counts.set(pair.category, (counts.get(pair.category) ?? 0) + 1)
       else uncategorized += 1
     }
-    const enabledNames = WORD_CATEGORIES.filter(name => !excludedCategories.includes(name))
+    const enabledNames = categoryNames.filter(name => !activeExclusions.includes(name))
     const size = enabledNames.reduce((sum, name) => sum + (counts.get(name) ?? 0), uncategorized)
-    const options: CategoryOption[] = WORD_CATEGORIES.map(name => {
+    const options: CategoryOption[] = categoryNames.map(name => {
       const count = counts.get(name) ?? 0
       const enabled = enabledNames.includes(name)
       let lockedReason: string | null = null
-      if (enabled && enabledNames.length === 1) lockedReason = 'Serve almeno una categoria accesa.'
+      if (enabled && enabledNames.length === 1) lockedReason = 'Serve almeno una categoria attiva.'
       else if (enabled && size > 0 && size === count) lockedReason = `Senza ${name} non resterebbero parole per questa partita.`
       const info = CATEGORY_INFO.get(name)
       return { name, description: info?.description ?? null, image: info?.image ?? null, count, enabled, lockedReason }
     })
-    return { size, options, enabledNames }
-  }, [talpaCount, ageBand, excludedCategories])
-  const disabledCategoryNames = WORD_CATEGORIES.filter(name => !deck.enabledNames.includes(name))
+    return { size, options, enabledNames, categoryNames }
+  }, [talpaCount, ageBand, activeExclusions, customWords])
+  const disabledCategoryNames = deck.categoryNames.filter(name => !deck.enabledNames.includes(name))
 
   const toggleCategory = (name: string) => {
-    setExcludedCategories(current => current.includes(name)
-      ? current.filter(category => category !== name)
-      : [...current, name])
+    setExcludedCategories(activeExclusions.includes(name)
+      ? activeExclusions.filter(category => category !== name)
+      : [...activeExclusions, name])
+  }
+
+  /** Adds an entry to «Le nostre parole», which turns it on; returns what is wrong, if anything. */
+  const addCustomWords = (words: string[]): string | null => {
+    const result = addCustomEntry(customWords, words)
+    if ('error' in result) return result.error
+    setCustomWords(result.entries)
+    setExcludedCategories(activeExclusions.filter(name => name !== CUSTOM_CATEGORY))
+    return null
+  }
+
+  // Emptied, our category leaves the deck; getActiveExclusions turns the others back on if needed.
+  const removeCustomWords = (index: number) => {
+    setCustomWords(customWords.filter((_, i) => i !== index))
   }
 
   const canStart =
@@ -316,36 +362,25 @@ export default function SetupScreen() {
     }
   }
 
-  const handleCtaKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Enter') return
-    e.preventDefault()
-    const trimmed = ctaValue.trim()
-    if (!trimmed) return
+  // The «+ Aggiungi» tile: a new field, ready to type in.
+  const addPlayerAndFocus = () => {
     if (slots.length >= MAX_PLAYERS) return
-    // Check duplicate
-    const isDuplicate = slots.some(s => s.name.trim().toLowerCase() === trimmed.toLowerCase())
-    if (isDuplicate) {
-      setCtaError('Nome già inserito')
-      return
-    }
-    setCtaError('')
-    // Fill first empty slot if one exists, otherwise add a new one
-    const emptyIndex = slots.findIndex(s => s.name.trim().length === 0)
-    if (emptyIndex !== -1) {
-      const next = [...slots]
-      next[emptyIndex] = { ...next[emptyIndex], name: trimmed }
-      setSlots(next)
-    } else {
-      setSlots([...slots, { id: nextSlotId.current++, name: trimmed }])
-    }
-    setCtaValue('')
-    // Re-focus CTA input – mobile browsers auto-advance to next input on Enter
-    requestAnimationFrame(() => ctaInputRef.current?.focus())
+    pendingFocus.current = slots.length
+    addPlayer()
   }
+
+  // Why «Inizia partita» is off: said on the button itself, so nothing else moves.
+  const blockReason =
+    validNames.length < 3 ? 'Servono almeno 3 giocatori'
+      : hasDuplicates ? 'Ci sono nomi duplicati'
+        : showEmptySlotErrors ? (emptySlotCount === 1 ? 'Completa o rimuovi il nome mancante' : 'Completa o rimuovi i nomi mancanti')
+          : impostorCount === 0 ? 'Aggiungi almeno 1 impostore'
+            : deck.size === 0 ? 'Nessuna parola: attiva altre categorie'
+              : null
 
   const handleStart = () => {
     const filtered = names.filter(n => n.trim().length > 0)
-    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, ageBand, excludedCategories }
+    const nextConfig: GameConfig = { camaleonteCount, talpaCount, duration, specialRoles: { buffone: buffoneEnabled && filtered.length >= 5, eterno: eternoEnabled && filtered.length >= 4, duellanti: duellantiEnabled && filtered.length >= 4, romeoGiulietta: romeoGiuliettaEnabled && filtered.length >= 5, riccio: riccioEnabled && filtered.length >= 5, oracolo: oracoloEnabled && filtered.length >= 4 }, ageBand, excludedCategories: activeExclusions, categoryHint }
     setPlayerNames(filtered)
     setConfig(nextConfig)
     rememberLastGroup(filtered, nextConfig)
@@ -362,130 +397,175 @@ export default function SetupScreen() {
     { on: romeoGiuliettaEnabled && validNames.length >= 5, emoji: '💕', name: 'Romeo e Giulietta' },
   ].filter(role => role.on)
 
+  // Player fields: columns, height and name size from the space left for them.
+  // The «+ Aggiungi» tile takes a cell of its own until the group is full.
+  const canAddPlayer = slots.length < MAX_PLAYERS
+  const gridCells = slots.length + (canAddPlayer ? 1 : 0)
+  const playerGrid = getPlayerGridLayout(gridCells, playerSpace)
+  const gapExtra = Math.min(MAX_GAP_EXTRA, Math.floor(playerGrid.spare / LOBBY_GAPS))
+  const playerLabelFont = Math.round(playerGrid.font * 0.8)
+  const playerLabelLeft = playerGrid.cols === 1 ? 14 : 8
+  // The ✕ is as wide as two letters of the name, as tall as the field allows.
+  const playerRemoveWidth = Math.round(playerGrid.font * 2)
+  const playerRemoveHeight = Math.min(playerGrid.cell, 44)
+  useLayoutEffect(() => { appliedGapExtra.current = gapExtra }, [gapExtra])
+
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-4 py-3 gap-3 overflow-y-auto">
-      <div className="flex items-center gap-3">
-        <BackButton onClick={() => goTo('home')} />
-        <h2 className="text-xl font-bold text-white">Nuova partita</h2>
-      </div>
-
-      {/* CTA Input */}
-      <div>
-        <div className="relative">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-teal-400 text-lg font-bold pointer-events-none">+</span>
-          <input
-            ref={ctaInputRef}
-            type="text"
-            value={ctaValue}
-            onChange={e => { setCtaValue(e.target.value); setCtaError('') }}
-            onKeyDown={handleCtaKeyDown}
-            enterKeyHint="send"
-            placeholder="Aggiungi giocatore..."
-            aria-label="Aggiungi giocatore"
-            disabled={slots.length >= MAX_PLAYERS}
-            className="w-full rounded-2xl pl-10 pr-12 py-3 text-base bg-teal-500/8 border-2 border-teal-400/45 text-white placeholder-slate-500 focus:outline-none focus:border-teal-400/70 focus:shadow-[0_0_30px_rgba(20,184,166,0.12)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-            style={{ userSelect: 'text', touchAction: 'auto' }}
-            maxLength={MAX_PLAYER_NAME_LENGTH}
-          />
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 text-[10px] border border-white/10 rounded px-1.5 py-0.5 font-mono pointer-events-none">⏎</span>
+    <div ref={lobbyRef} className="flex-1 min-h-0 px-4 py-3 overflow-y-auto">
+      {/* The lobby fills the screen on every phone: sections scale with its height
+          (byHeight) and the player names take the rest. The min-height keeps the
+          layout still when the Android keyboard shrinks the WebView: it scrolls instead. */}
+      <div
+        className="flex flex-col"
+        style={{ minHeight: 'max(100%, calc(var(--stage-scene-height, 0px) - 1.5rem - 1px))' }}
+      >
+        <div className="flex items-center gap-3 mb-2">
+          <BackButton onClick={() => goTo('home')} />
+          <h2 className="text-xl font-bold text-white">Nuova partita</h2>
+          {/* «Come si gioca», as on Home: to find one's way among ages, roles and categories. */}
+          <motion.button
+            type="button"
+            onClick={() => setShowTutorial(true)}
+            className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-300/40 bg-slate-950/75 text-teal-200 shadow-[0_6px_16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm transition-colors hover:border-teal-200/70 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+            aria-label="Come si gioca"
+            {...springTap}
+          >
+            <span aria-hidden="true" className="font-brand text-[24px] leading-none [text-box:trim-both_cap_alphabetic] [text-shadow:0_2px_0_rgba(0,0,0,0.45)]">?</span>
+          </motion.button>
         </div>
-        {ctaError && (
-          <p className="text-rose-400 text-xs mt-1 ml-1">{ctaError}</p>
-        )}
-      </div>
 
-      {/* Player names */}
-      <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5">
-          Giocatori ({validNames.length})
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          <AnimatePresence initial={false}>
-            {slots.map((slot, i) => (
-              <motion.div
-                key={slot.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                className="relative"
-              >
-                <div className="relative">
-                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-teal-400 text-xs font-bold pointer-events-none z-10">
-                    {i + 1}.
-                  </span>
-                  {slots.length > 3 && (
-                    <button
-                      onClick={() => removePlayer(i)}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-400 text-sm z-10 w-9 h-9 flex items-center justify-center rounded-lg"
-                      aria-label={`Rimuovi ${slot.name.trim() || `giocatore ${i + 1}`}`}
+        {/* Player names: everything the other sections leave goes here, sized for 12
+            players, so adding names never moves the rest (see getPlayerGridLayout). */}
+        <div className="flex flex-col flex-1">
+          {/* The youngest player's age sits with the players: it is about who plays. */}
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <h3 className="whitespace-nowrap text-sm font-semibold text-slate-400 uppercase tracking-wide">
+              Giocatori ({validNames.length})
+            </h3>
+            <AgeChips ageBand={ageBand} onChange={setAgeBand} />
+          </div>
+          <div
+            ref={playerAreaRef}
+            className="flex flex-1 flex-col justify-center"
+            style={{ minHeight: getPlayerGridMinHeight(gridCells) }}
+          >
+            <div
+              className="grid"
+              style={{ gridTemplateColumns: `repeat(${playerGrid.cols}, minmax(0, 1fr))`, gap: PLAYER_GRID_GAP }}
+            >
+              <AnimatePresence initial={false}>
+                {slots.map((slot, i) => {
+                  const invalid = duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0)
+                  return (
+                    <motion.div
+                      key={slot.id}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+                      className="relative"
                     >
-                      ✕
-                    </button>
-                  )}
-                  <input
-                    ref={el => { inputRefs.current[i] = el }}
-                    type="text"
-                    value={slot.name}
-                    onChange={e => updateName(i, e.target.value)}
-                    onKeyDown={e => handleKeyDown(i, e)}
-                    placeholder={`Gioc. ${i + 1}`}
-                    aria-label={`Nome giocatore ${i + 1}`}
-                    aria-invalid={duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0)}
-                    className={`w-full glass-input rounded-lg pl-6 ${slots.length > 3 ? 'pr-8' : 'pr-2.5'} py-2 text-sm ${duplicateIndices.has(i) || (showEmptySlotErrors && slot.name.trim().length === 0) ? 'border-rose-500/60' : ''}`}
-                    style={{ userSelect: 'text', touchAction: 'auto' }}
-                    maxLength={MAX_PLAYER_NAME_LENGTH}
-                  />
-                </div>
-                {duplicateIndices.has(i) && (
-                  <p className="text-rose-400 text-[11px] mt-0.5 ml-1">Duplicato</p>
-                )}
-                {showEmptySlotErrors && slot.name.trim().length === 0 && (
-                  <p className="text-rose-400 text-[11px] mt-0.5 ml-1">Nome mancante</p>
-                )}
-              </motion.div>
-            ))}
-          </AnimatePresence>
+                      <div className="relative">
+                        <span
+                          className={`absolute top-1/2 -translate-y-1/2 font-bold pointer-events-none z-10 ${invalid ? 'text-rose-400' : 'text-teal-400'}`}
+                          style={{ left: playerLabelLeft, fontSize: playerLabelFont }}
+                        >
+                          {i + 1}.
+                        </span>
+                        {slots.length > 3 && (
+                          <button
+                            onClick={() => removePlayer(i)}
+                            className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-400 z-10 flex items-center justify-center rounded-lg"
+                            style={{ width: playerRemoveWidth, height: playerRemoveHeight, fontSize: playerLabelFont }}
+                            aria-label={`Rimuovi ${slot.name.trim() || `giocatore ${i + 1}`}`}
+                          >
+                            ✕
+                          </button>
+                        )}
+                        <input
+                          ref={el => { inputRefs.current[i] = el }}
+                          type="text"
+                          value={slot.name}
+                          onChange={e => updateName(i, e.target.value)}
+                          onKeyDown={e => handleKeyDown(i, e)}
+                          enterKeyHint="next"
+                          placeholder={`Gioc. ${i + 1}`}
+                          aria-label={`Nome giocatore ${i + 1}`}
+                          aria-invalid={invalid}
+                          className={`w-full glass-input rounded-lg ${playerGrid.cols === 1 ? 'rounded-xl' : ''} ${invalid ? '!border-rose-500/80 !bg-rose-500/10' : ''}`}
+                          style={{
+                            userSelect: 'text',
+                            touchAction: 'auto',
+                            height: playerGrid.cell,
+                            fontSize: playerGrid.font,
+                            paddingLeft: playerLabelLeft + playerLabelFont * (i >= 9 ? 1.5 : 0.95) + 4,
+                            paddingRight: slots.length > 3 ? playerRemoveWidth : 10,
+                          }}
+                          maxLength={MAX_PLAYER_NAME_LENGTH}
+                        />
+                      </div>
+                    </motion.div>
+                  )
+                })}
+              </AnimatePresence>
+              {canAddPlayer && (
+                <motion.button
+                  type="button"
+                  onClick={addPlayerAndFocus}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-teal-400/45 bg-teal-500/8 font-semibold text-teal-300 transition-colors hover:border-teal-300/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+                  style={{ height: playerGrid.cell, fontSize: playerLabelFont }}
+                  aria-label="Aggiungi giocatore"
+                  {...springTap}
+                >
+                  <SignIcon sign="+" size={`${playerLabelFont}px`} />
+                  Aggiungi
+                </motion.button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Game duration */}
-      <div>
-        {/* The selected button already says how many rounds: the header adds the manche. */}
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5 flex items-baseline justify-between gap-2">
-          Durata partita
-          {totalManche !== null && duration !== 'unlimited' && (
-            <span className="normal-case tracking-normal text-xs font-medium">
-              <span className="text-white font-bold">{totalManche}</span> manche
-            </span>
-          )}
-        </h3>
+        <Gap extra={gapExtra} />
+
+        {/* Game duration: each choice says how long it lasts, so no title is needed. */}
         <div className="glass rounded-2xl p-1 flex gap-1">
           {DURATION_OPTIONS.map(option => {
             const selected = duration === option.value
             const recommended = suggestedDuration === option.value
+            const unlimited = option.value === 'unlimited'
+            const manche = validNames.length >= 3 ? getTotalManche(validNames.length, option.value) : null
             return (
               <motion.button
                 key={String(option.value)}
                 type="button"
-                aria-label={option.value === 'unlimited' ? 'Senza limite' : `${option.value} ${option.value === 1 ? 'giro' : 'giri'}`}
+                aria-label={unlimited ? 'Senza limite' : `${option.value} ${option.unitLabel}`}
                 aria-pressed={selected}
                 onClick={() => handleDurationChange(option.value)}
-                className={`relative min-w-0 flex-1 rounded-xl py-2.5 px-1 flex flex-col items-center justify-center transition-colors ${
+                style={{ paddingBlock: byHeight(0.375, 0.5625) }}
+                className={`relative min-w-0 flex-1 rounded-xl px-1 flex flex-col items-center justify-center transition-colors ${
                   selected
                     ? 'bg-teal-500/18 text-white border border-teal-400/35 shadow-[0_4px_18px_rgba(20,184,166,0.12)]'
                     : 'text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-300'
                 }`}
                 {...springTap}
               >
-                <span className={`font-black leading-none ${option.value === 'unlimited' ? 'text-2xl' : 'text-lg'}`}>
-                  {option.valueLabel}
+                <span className="flex items-baseline gap-1 leading-none">
+                  <span className="font-black" style={{ fontSize: unlimited ? byHeight(1.25, 1.5) : byHeight(1.0625, 1.25) }}>
+                    {option.valueLabel}
+                  </span>
+                  {!unlimited && (
+                    <span className="whitespace-nowrap" style={{ fontSize: byHeight(0.75, 0.8125) }}>{option.unitLabel}</span>
+                  )}
                 </span>
-                <span className="text-[11px] leading-none mt-1 whitespace-nowrap">
-                  {option.unitLabel}
+                <span className="leading-none mt-1 whitespace-nowrap" style={{ fontSize: byHeight(0.6875, 0.75) }}>
+                  {unlimited
+                    ? option.unitLabel
+                    : manche !== null
+                      ? <><span className={selected ? 'font-bold text-white' : 'font-semibold'}>{manche}</span> manche</>
+                      : '\u00a0'}
                 </span>
                 {recommended && (
-                  <span className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)]">
+                  <span className="pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-teal-300/25 bg-slate-900/95 px-1 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] leading-none text-teal-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)]">
                     Consigliato
                   </span>
                 )}
@@ -493,239 +573,237 @@ export default function SetupScreen() {
             )
           })}
         </div>
-      </div>
 
-      {/* Role counts */}
-      <div>
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5 flex items-baseline justify-between gap-2">
-          Ruoli
-          {validNames.length >= 3 && impostorCount >= 1 && (
-            <RoleCounts civili={civilianCount} camaleonti={camaleonteCount} talpe={talpaCount} />
-          )}
-        </h3>
-        <div className="grid grid-cols-2 gap-2">
-          <RoleCounter
-            label="Il Camaleonte"
-            description={"Non ha nessuna parola.\nDeve bluffare e indovinarla!"}
-            value={camaleonteCount}
-            min={0}
-            max={effectiveMaxCamaleonte}
-            color="teal"
-            onChange={handleCamaleonteChange}
-          />
-          <RoleCounter
-            label="La Talpa"
-            description={"Ha una parola diversa...\nMa non lo sa!"}
-            value={talpaCount}
-            min={0}
-            max={effectiveMaxTalpa}
-            color="orange"
-            onChange={handleTalpaChange}
-          />
+        <Gap extra={gapExtra} />
+
+        {/* Role counts */}
+        <div>
+          <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5 flex items-baseline justify-between gap-2">
+            Ruoli
+            {validNames.length >= 3 && impostorCount >= 1 && (
+              <RoleCounts civili={civilianCount} camaleonti={camaleonteCount} talpe={talpaCount} />
+            )}
+          </h3>
+          <div className="grid grid-cols-2 gap-2">
+            <RoleCounter
+              label="Il Camaleonte"
+              description="Senza parola: bluffa!"
+              suggested={isCustomRoles ? suggestion?.[0] : undefined}
+              value={camaleonteCount}
+              min={0}
+              max={effectiveMaxCamaleonte}
+              color="teal"
+              onChange={handleCamaleonteChange}
+            />
+            <RoleCounter
+              label="La Talpa"
+              description="Altra parola, non lo sa!"
+              suggested={isCustomRoles ? suggestion?.[1] : undefined}
+              value={talpaCount}
+              min={0}
+              max={effectiveMaxTalpa}
+              color="orange"
+              onChange={handleTalpaChange}
+            />
+          </div>
+          <HintChoice on={categoryHint} disabled={camaleonteCount === 0} onChange={handleCategoryHintChange} />
         </div>
 
-        {/* Validation errors */}
-        {validNames.length < 3 && (
-          <p className="text-rose-400 text-xs mt-2">Servono almeno 3 giocatori</p>
-        )}
-        {validNames.length >= 3 && impostorCount === 0 && (
-          <p className="text-rose-400 text-xs mt-2">Aggiungi almeno 1 impostore</p>
-        )}
-        {hasDuplicates && (
-          <p className="text-rose-400 text-xs mt-2">Ci sono nomi duplicati</p>
-        )}
-        {showEmptySlotErrors && (
-          <p className="text-rose-400 text-xs mt-2">
-            {emptySlotCount === 1 ? 'Completa o rimuovi il nome mancante' : 'Completa o rimuovi i nomi mancanti'}
-          </p>
-        )}
+        <Gap extra={gapExtra} />
 
         {/* Special roles and word deck side by side, like the role counters.
             What is active shows inside each button: role emoji, age badge. */}
-        <div className="grid grid-cols-2 gap-2 mt-3">
+        <div className="grid grid-cols-2 gap-2">
           <motion.button
             type="button"
             onClick={() => setShowSpecialRoles(true)}
-            className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1.5 min-w-0"
+            className="glass rounded-2xl px-3 flex items-center justify-between gap-1.5 min-w-0"
+            style={{ paddingBlock: byHeight(0.375, 0.75) }}
             {...springTap}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-lg" aria-hidden="true">⭐</span>
+              <span aria-hidden="true" style={{ fontSize: byHeight(1.125, 1.375) }}>⭐</span>
               <div className="text-left min-w-0">
-                <p className="text-white text-sm font-semibold truncate">Ruoli speciali</p>
+                <p className="text-white font-semibold truncate" style={{ fontSize: byHeight(0.875, 0.9375) }}>Ruoli speciali</p>
                 {activeSpecialRoles.length > 0
                   ? (
-                    <p className="text-sm leading-4 tracking-[0.15em] truncate">
+                    <p className="leading-4 tracking-[0.15em] truncate" style={{ fontSize: byHeight(0.875, 1) }}>
                       <span aria-hidden="true">{activeSpecialRoles.map(role => role.emoji).join('')}</span>
                       <span className="sr-only">{activeSpecialRoles.map(role => role.name).join(', ')}</span>
                     </p>
                   )
-                  : <p className="text-slate-400 text-xs">Nessuno attivo</p>}
+                  : <p className="text-slate-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>Nessuno attivo</p>}
               </div>
             </div>
             <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
 
-          {/* Word categories and age band: what the deck draws from. */}
+          {/* Word categories: what the deck draws from. */}
           <motion.button
             type="button"
             onClick={() => setShowCategories(true)}
-            className="glass rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1.5 min-w-0"
+            className="glass rounded-2xl px-3 flex items-center justify-between gap-1.5 min-w-0"
+            style={{ paddingBlock: byHeight(0.375, 0.75) }}
             {...springTap}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-lg" aria-hidden="true">🗂️</span>
+              <span aria-hidden="true" style={{ fontSize: byHeight(1.125, 1.375) }}>🗂️</span>
               <div className="text-left min-w-0">
-                <p className="text-white text-sm font-semibold truncate flex items-center gap-1.5">
-                  Categorie
-                  {ageBand < 14 && (
-                    <span className="rounded-md border border-teal-400/30 bg-teal-500/15 px-1 py-px text-[10px] font-bold leading-none text-teal-200">
-                      {ageBand}+<span className="sr-only"> anni</span>
-                    </span>
-                  )}
-                </p>
+                <p className="text-white font-semibold truncate" style={{ fontSize: byHeight(0.875, 0.9375) }}>Categorie</p>
                 {disabledCategoryNames.length === 0
-                  ? <p className="text-slate-400 text-xs">Tutte accese</p>
-                  : <p className="text-teal-400 text-xs">{deck.enabledNames.length} di {WORD_CATEGORIES.length} accese</p>}
+                  ? <p className="text-slate-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>Tutte attive</p>
+                  : <p className="text-teal-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>{deck.enabledNames.length} di {deck.categoryNames.length} attive</p>}
               </div>
             </div>
             <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
           </motion.button>
         </div>
-        {/* Under the whole roles block, so it does not split the counters from the buttons. */}
-        {isCustomRoles && (
-          <p className="text-amber-400/80 text-xs mt-2">
-            I valori predefiniti sono quelli consigliati per un gioco bilanciato. Modificarli potrebbe sbilanciare la partita.
-          </p>
-        )}
-        {deck.size === 0 && (
-          <p className="text-rose-400 text-xs mt-2">Nessuna parola disponibile con queste categorie: accendine altre</p>
-        )}
+        <Gap extra={gapExtra} />
+
+        <motion.button
+          onClick={handleStart}
+          disabled={!canStart}
+          style={{ fontSize: byHeight(1.125, 1.25), height: byHeight(3.25, 4.25) }}
+          className={`w-full shrink-0 rounded-2xl font-bold transition-all flex flex-col items-center justify-center leading-tight ${
+            canStart
+              ? 'glass-button'
+              : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
+          }`}
+          whileHover={canStart ? springTap.whileHover : {}}
+          whileTap={canStart ? springTap.whileTap : {}}
+          transition={springTap.transition}
+        >
+          Inizia partita
+          {blockReason && (
+            <span className="mt-0.5 font-semibold text-rose-300/90" style={{ fontSize: byHeight(0.75, 0.8125) }}>{blockReason}</span>
+          )}
+        </motion.button>
+
+        <AnimatePresence>
+          {showSpecialRoles && (
+            <SpecialRolesOverlay
+              roles={[
+                {
+                  id: 'oracolo',
+                  label: 'L\'Oracolo',
+                  emoji: '🔮',
+                  description: 'Se eliminato, svela il ruolo di un giocatore a scelta.',
+                  image: oracoloImage,
+                  accent: '#a78bfa',
+                  enabled: oracoloEnabled,
+                  minPlayers: 4,
+                  slotCost: 1,
+                },
+                {
+                  id: 'riccio',
+                  label: 'Il Riccio',
+                  emoji: '🦔',
+                  description: 'Se eliminato, trascina con sé un altro giocatore.',
+                  image: riccioImage,
+                  accent: '#fbbf24',
+                  enabled: riccioEnabled,
+                  minPlayers: 5,
+                  slotCost: 1,
+                },
+                {
+                  id: 'duellanti',
+                  label: 'I Duellanti',
+                  emoji: '⚔️',
+                  description: 'Due nemici: il primo eliminato cede 1 punto all\'altro.',
+                  image: duellantiImage,
+                  accent: '#60a5fa',
+                  enabled: duellantiEnabled,
+                  minPlayers: 4,
+                  slotCost: 2,
+                },
+                {
+                  id: 'buffone',
+                  label: 'Il Buffone',
+                  emoji: '🃏',
+                  description: 'Civile: +2 punti se si fa eliminare al primo turno.',
+                  image: buffoneImage,
+                  accent: '#f87171',
+                  enabled: buffoneEnabled,
+                  minPlayers: 5,
+                  slotCost: 1,
+                },
+                {
+                  id: 'eterno',
+                  label: 'L\'Eterno',
+                  emoji: '🎐',
+                  description: 'Vota anche da eliminato; in parità decide chi esce.',
+                  image: eternoImage,
+                  accent: '#22d3ee',
+                  enabled: eternoEnabled,
+                  minPlayers: 4,
+                  slotCost: 1,
+                },
+                {
+                  id: 'romeoGiulietta',
+                  label: 'Romeo & Giulietta',
+                  emoji: '💕',
+                  description: 'Due giocatori legati: se uno cade, cade anche l\'altro.',
+                  image: romeoGiuliettaImage,
+                  accent: '#f472b6',
+                  enabled: romeoGiuliettaEnabled,
+                  minPlayers: 5,
+                  slotCost: 2,
+                },
+              ]}
+              playerCount={validNames.length}
+              slotsRemaining={slotsRemaining}
+              onToggle={(id) => {
+                const roleMap: Record<string, { enabled: boolean; set: (v: boolean | ((prev: boolean) => boolean)) => void; cost: number }> = {
+                  buffone: { enabled: buffoneEnabled, set: setBuffoneEnabled, cost: 1 },
+                  eterno: { enabled: eternoEnabled, set: setEternoEnabled, cost: 1 },
+                  duellanti: { enabled: duellantiEnabled, set: setDuellantiEnabled, cost: 2 },
+                  romeoGiulietta: { enabled: romeoGiuliettaEnabled, set: setRomeoGiuliettaEnabled, cost: 2 },
+                  riccio: { enabled: riccioEnabled, set: setRiccioEnabled, cost: 1 },
+                  oracolo: { enabled: oracoloEnabled, set: setOracoloEnabled, cost: 1 },
+                }
+                const role = roleMap[id]
+                if (!role) return
+                if (role.enabled) {
+                  role.set(false)
+                } else if (slotsRemaining >= role.cost) {
+                  role.set(true)
+                }
+              }}
+              onClose={() => setShowSpecialRoles(false)}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showTutorial && <Tutorial onClose={() => setShowTutorial(false)} />}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showCategories && (
+            <CategoriesOverlay
+              categories={deck.options}
+              customEntries={customWords}
+              onAddCustom={addCustomWords}
+              onRemoveCustom={removeCustomWords}
+              onToggle={toggleCategory}
+              onClose={() => setShowCategories(false)}
+            />
+          )}
+        </AnimatePresence>
       </div>
-
-      <motion.button
-        onClick={handleStart}
-        disabled={!canStart}
-        className={`w-full py-4 rounded-2xl font-bold text-lg transition-all mt-auto ${
-          canStart
-            ? 'glass-button'
-            : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
-        }`}
-        whileHover={canStart ? springTap.whileHover : {}}
-        whileTap={canStart ? springTap.whileTap : {}}
-        transition={springTap.transition}
-      >
-        Inizia partita
-      </motion.button>
-
-      <AnimatePresence>
-        {showSpecialRoles && (
-          <SpecialRolesOverlay
-            roles={[
-              {
-                id: 'oracolo',
-                label: 'L\'Oracolo',
-                emoji: '🔮',
-                description: 'Se eliminato, svela il ruolo di un giocatore a scelta.',
-                image: oracoloImage,
-                accent: '#a78bfa',
-                enabled: oracoloEnabled,
-                minPlayers: 4,
-                slotCost: 1,
-              },
-              {
-                id: 'riccio',
-                label: 'Il Riccio',
-                emoji: '🦔',
-                description: 'Se eliminato, trascina con sé un altro giocatore.',
-                image: riccioImage,
-                accent: '#fbbf24',
-                enabled: riccioEnabled,
-                minPlayers: 5,
-                slotCost: 1,
-              },
-              {
-                id: 'duellanti',
-                label: 'I Duellanti',
-                emoji: '⚔️',
-                description: 'Due nemici: il primo eliminato cede 1 punto all\'altro.',
-                image: duellantiImage,
-                accent: '#60a5fa',
-                enabled: duellantiEnabled,
-                minPlayers: 4,
-                slotCost: 2,
-              },
-              {
-                id: 'buffone',
-                label: 'Il Buffone',
-                emoji: '🃏',
-                description: 'Civile: +2 punti se si fa eliminare al primo turno.',
-                image: buffoneImage,
-                accent: '#f87171',
-                enabled: buffoneEnabled,
-                minPlayers: 5,
-                slotCost: 1,
-              },
-              {
-                id: 'eterno',
-                label: 'L\'Eterno',
-                emoji: '🎐',
-                description: 'Vota anche da eliminato; in parità decide chi esce.',
-                image: eternoImage,
-                accent: '#22d3ee',
-                enabled: eternoEnabled,
-                minPlayers: 4,
-                slotCost: 1,
-              },
-              {
-                id: 'romeoGiulietta',
-                label: 'Romeo & Giulietta',
-                emoji: '💕',
-                description: 'Due giocatori legati: se uno cade, cade anche l\'altro.',
-                image: romeoGiuliettaImage,
-                accent: '#f472b6',
-                enabled: romeoGiuliettaEnabled,
-                minPlayers: 5,
-                slotCost: 2,
-              },
-            ]}
-            playerCount={validNames.length}
-            slotsRemaining={slotsRemaining}
-            onToggle={(id) => {
-              const roleMap: Record<string, { enabled: boolean; set: (v: boolean | ((prev: boolean) => boolean)) => void; cost: number }> = {
-                buffone: { enabled: buffoneEnabled, set: setBuffoneEnabled, cost: 1 },
-                eterno: { enabled: eternoEnabled, set: setEternoEnabled, cost: 1 },
-                duellanti: { enabled: duellantiEnabled, set: setDuellantiEnabled, cost: 2 },
-                romeoGiulietta: { enabled: romeoGiuliettaEnabled, set: setRomeoGiuliettaEnabled, cost: 2 },
-                riccio: { enabled: riccioEnabled, set: setRiccioEnabled, cost: 1 },
-                oracolo: { enabled: oracoloEnabled, set: setOracoloEnabled, cost: 1 },
-              }
-              const role = roleMap[id]
-              if (!role) return
-              if (role.enabled) {
-                role.set(false)
-              } else if (slotsRemaining >= role.cost) {
-                role.set(true)
-              }
-            }}
-            onClose={() => setShowSpecialRoles(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {showCategories && (
-          <CategoriesOverlay
-            categories={deck.options}
-            ageBand={ageBand}
-            onChangeAgeBand={setAgeBand}
-            onToggle={toggleCategory}
-            onClose={() => setShowCategories(false)}
-          />
-        )}
-      </AnimatePresence>
     </div>
   )
+}
+
+/** A size from `min` rem on a 640px stage to `max` rem from 900px up (see --stage-tall in App). */
+function byHeight(min: number, max: number) {
+  return `calc(${min}rem + var(--stage-tall, 0) * ${max - min}rem)`
+}
+
+/** Space between lobby sections: 8px on the smallest phones, 14px from 900px up,
+ *  plus an equal share of what the player fields cannot use. */
+function Gap({ extra }: { extra: number }) {
+  return <div aria-hidden="true" className="shrink-0" style={{ height: `calc(${byHeight(0.5, 0.875)} + ${extra}px)` }} />
 }
 
 /** How the group splits, next to the "Ruoli" header: the number in the role colour. */
@@ -754,41 +832,93 @@ interface RoleCounterProps {
   min: number
   max: number
   color: 'teal' | 'orange'
+  /** The balanced value, when the group has moved away from it. */
+  suggested?: number
   onChange: (v: number) => void
 }
 
-function RoleCounter({ label, description, value, min, max, color, onChange }: RoleCounterProps) {
+function RoleCounter({ label, description, suggested, value, min, max, color, onChange }: RoleCounterProps) {
   const dotColor = color === 'teal' ? 'bg-teal-400' : 'bg-orange-600'
+  const counterButtonSize = byHeight(2.25, 2.5)
+  const offSuggestion = suggested !== undefined && suggested !== value
   // Name on top, counter below: Camaleonte and Talpa sit side by side.
   return (
-    <div className="flex flex-col glass rounded-2xl px-3 py-2.5">
+    <div className="flex flex-col glass rounded-2xl px-3" style={{ paddingBlock: byHeight(0.5, 0.75) }}>
       <div className="flex items-center gap-2">
         <div className={`w-2.5 h-2.5 shrink-0 rounded-full ${dotColor}`} />
-        <p className="text-white text-sm font-semibold">{label}</p>
+        <p className="text-white font-semibold" style={{ fontSize: byHeight(0.875, 0.9375) }}>{label}</p>
       </div>
-      <p className="text-slate-400 text-[11px] leading-snug mt-0.5 whitespace-pre-line">{description}</p>
-      <div className="flex items-center justify-center gap-3 mt-auto pt-2">
+      {/* Off the balanced value, the line says which one it is instead. */}
+      <p className={`leading-snug mt-0.5 truncate ${offSuggestion ? 'text-amber-400 font-semibold' : 'text-slate-400'}`} style={{ fontSize: byHeight(0.6875, 0.78125) }}>
+        {offSuggestion ? `Consigliato: ${suggested}` : description}
+      </p>
+      {/* Text, buttons and number grow together with the phone. */}
+      <div className="flex flex-1 items-end justify-center gap-3 pt-1.5">
         <button
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
           aria-label={`${label}: uno in meno`}
-          className={`w-9 h-9 rounded-full border border-white/10 font-bold flex items-center justify-center transition-colors ${
+          style={{ width: counterButtonSize, height: counterButtonSize }}
+          className={`rounded-full border border-white/10 flex items-center justify-center transition-colors ${
             value <= min ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
           }`}
         >
-          −
+          <SignIcon sign="−" size={byHeight(0.875, 1)} />
         </button>
-        <span className="text-white font-bold w-4 text-center" aria-live="polite">{value}</span>
+        <span className="text-white font-bold min-w-4 text-center" style={{ fontSize: byHeight(1, 1.1875), lineHeight: counterButtonSize }} aria-live="polite">{value}</span>
         <button
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
           aria-label={`${label}: uno in più`}
-          className={`w-9 h-9 rounded-full border border-white/10 font-bold flex items-center justify-center transition-colors ${
+          style={{ width: counterButtonSize, height: counterButtonSize }}
+          className={`rounded-full border border-white/10 flex items-center justify-center transition-colors ${
             value >= max ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
           }`}
         >
-          +
+          <SignIcon sign="+" size={byHeight(0.875, 1)} />
         </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Aiuto al Camaleonte, on a line of its own under the roles: the question in full and
+ * Sì / No, so nobody has to guess what it does. With no Camaleonte it greys out.
+ */
+function HintChoice({ on, disabled, onChange }: { on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  const shown = on && !disabled
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Il Camaleonte vede la categoria della parola?"
+      className={`mt-2 flex items-center justify-between gap-3 glass rounded-2xl px-3 ${disabled ? 'opacity-40' : ''}`}
+      style={{ paddingBlock: byHeight(0.375, 0.5) }}
+    >
+      <span aria-hidden="true" className="flex items-center gap-2 leading-tight text-balance text-slate-200" style={{ fontSize: byHeight(0.75, 0.875) }}>
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-teal-400" />
+        Il Camaleonte vede la categoria della parola?
+      </span>
+      <div className="flex shrink-0 gap-1">
+        {[true, false].map(value => {
+          const selected = shown === value
+          return (
+            <button
+              key={String(value)}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={disabled}
+              onClick={() => onChange(value)}
+              className={`rounded-lg px-2.5 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300 ${selected
+                ? (value ? 'bg-teal-400 text-slate-950' : 'bg-slate-500 text-white')
+                : 'bg-white/5 text-slate-300 ring-1 ring-inset ring-white/15'}`}
+              style={{ height: byHeight(1.75, 2.25), minWidth: byHeight(2.25, 2.75), fontSize: byHeight(0.8125, 0.9375) }}
+            >
+              {value ? 'Sì' : 'No'}
+            </button>
+          )
+        })}
       </div>
     </div>
   )

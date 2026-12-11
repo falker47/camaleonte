@@ -3,6 +3,8 @@ import { Preferences } from '@capacitor/preferences'
 const GAME_SNAPSHOT_KEY = 'camaleonte.active-game'
 const LAST_GROUP_KEY = 'camaleonte.last-group'
 const SEEN_PAIRS_KEY = 'camaleonte.seen-pairs'
+// «Le nostre parole»: the household's own entries, apart from games and groups.
+const CUSTOM_WORDS_KEY = 'camaleonte.custom-words'
 
 let writeQueue: Promise<void> = Promise.resolve()
 
@@ -43,4 +45,13 @@ export async function readStoredSeenPairs(): Promise<string | null> {
 
 export function writeStoredSeenPairs(value: string): Promise<void> {
   return enqueueWrite(() => Preferences.set({ key: SEEN_PAIRS_KEY, value }))
+}
+
+export async function readStoredCustomWords(): Promise<string | null> {
+  const { value } = await Preferences.get({ key: CUSTOM_WORDS_KEY })
+  return value
+}
+
+export function writeStoredCustomWords(value: string): Promise<void> {
+  return enqueueWrite(() => Preferences.set({ key: CUSTOM_WORDS_KEY, value }))
 }

@@ -12,11 +12,14 @@ import {
   type PersistedGameState,
   type SavedGameSummary,
 } from './gameSnapshot'
+import { parseCustomWords, serializeCustomWords } from '../utils/customWords'
 import {
   clearStoredGameSnapshot,
+  readStoredCustomWords,
   readStoredGameSnapshot,
   readStoredLastGroup,
   readStoredSeenPairs,
+  writeStoredCustomWords,
   writeStoredGameSnapshot,
   writeStoredLastGroup,
   writeStoredSeenPairs,
@@ -26,6 +29,8 @@ let persistenceStarted = false
 let restoringSnapshot = false
 // Until the stored memory has been read, saving would overwrite it with a shorter list.
 let seenPairsRestored = false
+// Same for «Le nostre parole»: an empty list must not replace the saved one.
+let customWordsRestored = false
 
 function isPersistableGameState(state: ReturnType<typeof useGameStore.getState>): boolean {
   return state.screen !== 'home'
@@ -109,6 +114,17 @@ export function startGamePersistence(): void {
     saveSeenPairs(state.seenPairKeys)
   })
 
+  useGameStore.subscribe((state, previous) => {
+    if (!customWordsRestored || state.customWords === previous.customWords) return
+    void writeStoredCustomWords(serializeCustomWords(state.customWords)).catch(error => {
+      console.error('Unable to save our words', error)
+    })
+  })
+
+  void restoreCustomWords().catch(error => {
+    console.error('Unable to restore our words', error)
+  })
+
   void restoreLastGroup().catch(error => {
     console.error('Unable to restore last group', error)
   })
@@ -135,11 +151,23 @@ async function restoreSeenPairs(): Promise<void> {
   if (current.length > 0) saveSeenPairs(merged)
 }
 
+/** Brings back «Le nostre parole»; entries added before the read finished stay first. */
+async function restoreCustomWords(): Promise<void> {
+  const stored = parseCustomWords(await readStoredCustomWords())
+  const current = useGameStore.getState().customWords
+  if (current.length === 0) {
+    useGameStore.setState({ customWords: stored })
+    customWordsRestored = true
+    return
+  }
+  customWordsRestored = true
+  const merged = parseCustomWords(serializeCustomWords([...current, ...stored]))
+  useGameStore.getState().setCustomWords(merged)
+}
+
 /** Remembers who played last, so Setup can start from the same group next time. */
 export function rememberLastGroup(names: string[], config: GameConfig): void {
-  // The category hint is set in the Categorie panel, straight into the store.
-  const categoryHint = config.categoryHint ?? useGameStore.getState().config.categoryHint
-  void writeStoredLastGroup(serializeLastGroup({ names, config: { ...config, categoryHint } })).catch(error => {
+  void writeStoredLastGroup(serializeLastGroup({ names, config })).catch(error => {
     console.error('Unable to save last group', error)
   })
 }

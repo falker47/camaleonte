@@ -36,6 +36,8 @@ export interface WordPair {
   wordB: string
   wordC?: string
   category?: string
+  /** Written by the group («Le nostre parole»): nobody rated it, it is dealt at every age. */
+  anyAge?: boolean
   /**
    * Only on the pair dealt: words of the entry the age band left out. Nobody
    * gets them, but a Camaleonte guess that is one of them is still wrong.

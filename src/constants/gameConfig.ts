@@ -18,12 +18,18 @@ export const AGE_BAND_OPTIONS: { value: AgeBand; label: string; group: string; d
 
 // --- Suggested roles: [camaleonti, talpe] per player count ---
 
+// With 3-4 players: 1 Camaleonte and no Talpa, helped by the category hint.
 export const SUGGESTED_ROLES: Record<number, [number, number]> = {
-  3: [0, 1], 4: [0, 1],
+  3: [1, 0], 4: [1, 0],
   5: [1, 0], 6: [1, 1],
   7: [1, 1], 8: [1, 2],
   9: [1, 2], 10: [1, 2],
   11: [2, 2], 12: [2, 2],
+}
+
+/** Aiuto al Camaleonte (`categoryHint`) suggested for small groups: up to 4 players. */
+export function getSuggestedCategoryHint(playerCount: number): boolean {
+  return playerCount <= 4
 }
 
 // --- Scoring ---

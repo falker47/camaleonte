@@ -8,7 +8,8 @@ import { MiniBunting } from './HomeDecorations'
 import ScoreReference from './ScoreReference'
 import { useDialog } from '../hooks/useDialog'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
-import { AgeSteps } from './CategoriesOverlay'
+import type { AgeBand } from '../store/types'
+import { AgeChips, getAgeColor } from './AgeChips'
 
 type Role = 'civile' | 'talpa' | 'camaleonte'
 
@@ -229,7 +230,15 @@ function WinScene() {
   )
 }
 
-/** The lobby's own age steps, moving from one band to the next by themselves. */
+/** What each age band adds: a band deals its own words and those of the younger ones. */
+const AGE_CONTENTS: Record<AgeBand, string> = {
+  6: 'Parole semplici',
+  10: 'Parole più difficili',
+  14: 'Alcol, violenza, azzardo',
+}
+
+/** The lobby's own age chips, moving from one band to the next by themselves; below, what
+    is in the deck at that age and what is left out. */
 function CustomScene() {
   const [age, setAge] = useState(0)
   useEffect(() => {
@@ -237,10 +246,22 @@ function CustomScene() {
     return () => clearInterval(timer)
   }, [])
 
-  // At its real size the panel fills the scene: the category chips that sat above it no longer fit.
+  const chosen = AGE_BAND_OPTIONS[age].value
   return (
-    <motion.div {...pop(0, 0.1)} className="w-full max-w-[300px] text-left">
-      <AgeSteps demo ageBand={AGE_BAND_OPTIONS[age].value} labelId="tutorial-age" />
+    <motion.div {...pop(0, 0.1)} className="flex w-full max-w-[300px] flex-col items-center gap-2.5 rounded-2xl border border-white/10 bg-slate-950/55 px-3 py-3">
+      <AgeChips demo ageBand={chosen} />
+      <ul className="m-0 flex w-full max-w-[230px] list-none flex-col gap-1 p-0">
+        {AGE_BAND_OPTIONS.map(option => {
+          const included = option.value <= chosen
+          return (
+            <li key={option.value} className={`flex items-center gap-2 text-xs leading-tight transition-opacity duration-300 ${included ? 'text-slate-100' : 'text-slate-500 opacity-60'}`}>
+              <span className={`w-3 shrink-0 text-center font-black ${included ? 'text-emerald-300' : 'text-slate-500'}`}>{included ? '✓' : '✕'}</span>
+              <span className="w-7 shrink-0 font-brand leading-none" style={{ color: getAgeColor(option.value) }}>{option.label}</span>
+              <span className={included ? '' : 'line-through'}>{AGE_CONTENTS[option.value]}</span>
+            </li>
+          )
+        })}
+      </ul>
     </motion.div>
   )
 }
@@ -277,7 +298,7 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'Tre ruoli',
-    text: 'I Civili ricevono tutti la stessa parola. La Talpa ne riceve una diversa e non sa di essere la Talpa. Il Camaleonte non riceve nessuna parola, e lo sa.',
+    text: 'I Civili ricevono tutti la stessa parola. La Talpa ne riceve una diversa e non sa di essere la Talpa. Il Camaleonte non riceve nessuna parola, e lo sa. Fino a 5 giocatori si parte senza Talpa; in 3 o 4 il Camaleonte vede anche la categoria della parola.',
     Scene: RolesScene,
   },
   {
@@ -308,9 +329,9 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'Parole su misura',
-    text: 'Nel setup scegli le categorie di parole e l\'età del più giovane. A 6+ escono parole semplici, adatte anche ai bambini; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano temi delicati come alcol, violenza e gioco d\'azzardo.',
+    text: 'Accanto a «Giocatori» scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
     Scene: CustomScene,
-    // The lobby's age steps at their real size.
+    // The lobby's age chips at their real size.
     zoom: 1,
   },
   {

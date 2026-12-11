@@ -106,6 +106,15 @@ Quando si aggiunge o cambia un ruolo speciale, controllare almeno:
 - Copy e naming visibili all'utente devono restare in italiano.
 - L'app e' mobile-first, con contenitore massimo tipo telefono (`max-w-md`) e
   interazioni pensate per un dispositivo passato di mano in mano.
+- Ogni schermata occupa tutta l'altezza del telefono: niente vuoto in fondo o
+  sopra l'ultimo bottone, e scroll solo se lo spazio manca davvero. Si progetta
+  la misura compatta (360x640) e i componenti crescono con lo schermo insieme
+  al loro contenuto (testo, numeri, bottoni), con `byHeight` legato a
+  `--stage-tall` (0 a 640px, 1 da 900px, ferma con la tastiera aperta). I
+  blocchi di contorno crescono poco; lo spazio che resta va al contenuto
+  principale della schermata, che si adatta a quanti elementi ha (nella lobby i
+  giocatori: `getPlayerGridLayout`). Riferimento: `byHeight` e `Gap` in
+  `SetupScreen`. Verificare almeno 360x640 e 412x915.
 - Conservare lo stile esistente: sfondo scuro, vetro/glass classes,
   Tailwind inline, animazioni Framer Motion leggere.
 - Non introdurre dipendenze UI pesanti senza necessita reale.
