@@ -2,16 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 // The Home logo's chameleon without the lettering, so the rules match the brand.
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
-import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
-import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import { MiniBunting } from './HomeDecorations'
 import ScoreReference from './ScoreReference'
 import { useDialog } from '../hooks/useDialog'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
-import type { AgeBand } from '../store/types'
+import type { AgeBand, Role } from '../store/types'
 import { AgeChips, getAgeColor } from './AgeChips'
-
-type Role = 'civile' | 'talpa' | 'camaleonte'
+import { RoleAvatar } from './RoleAvatar'
 
 /** Scene pieces enter one after the other, every time their step opens. */
 const pop = (i: number, base = 0.15) => ({
@@ -20,22 +17,8 @@ const pop = (i: number, base = 0.15) => ({
   transition: { delay: base + i * 0.14, type: 'spring' as const, stiffness: 380, damping: 24 },
 })
 
-function CivileAvatar({ className }: { className: string }) {
-  return (
-    <span className={`${className} inline-flex shrink-0 items-center justify-center rounded-full bg-indigo-500/30 ring-1 ring-indigo-300/50 text-indigo-100`}>
-      <svg viewBox="0 0 24 24" fill="currentColor" className="h-1/2 w-1/2" aria-hidden="true">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4V20Z" />
-      </svg>
-    </span>
-  )
-}
-
 function Avatar({ role, className = 'h-9 w-9' }: { role: Role; className?: string }) {
-  if (role === 'civile') return <CivileAvatar className={className} />
-  const src = role === 'talpa' ? talpaAvatar : camaleonteAvatar
-  const ring = role === 'talpa' ? 'ring-orange-400/60' : 'ring-teal-300/60'
-  return <img src={src} alt="" width={128} height={128} className={`${className} shrink-0 rounded-full ring-1 ${ring}`} />
+  return <RoleAvatar role={role} className={className} />
 }
 
 /** A tiny copy of the role card dealt in game: festoon, marker label, word. */
@@ -113,7 +96,7 @@ function WordsScene() {
       <div className="flex items-center gap-3">
         <motion.div {...pop(1)} className="flex flex-col items-center gap-1">
           <div className="flex -space-x-2">
-            <CivileAvatar className="h-8 w-8" /><CivileAvatar className="h-8 w-8" /><CivileAvatar className="h-8 w-8" />
+            <Avatar role="civile" className="h-8 w-8" /><Avatar role="civile" className="h-8 w-8" /><Avatar role="civile" className="h-8 w-8" />
           </div>
           <span className="font-brand text-lg leading-none text-white tracking-wide">FOCACCIA</span>
         </motion.div>
@@ -329,7 +312,7 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'Parole su misura',
-    text: 'Accanto a «Giocatori» scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
+    text: 'Sotto i giocatori scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
     Scene: CustomScene,
     // The lobby's age chips at their real size.
     zoom: 1,
