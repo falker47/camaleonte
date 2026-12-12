@@ -10,6 +10,7 @@ import { useDialog } from '../hooks/useDialog'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
 import type { AgeBand } from '../store/types'
 import { AgeChips, getAgeColor } from './AgeChips'
+import { CivileAvatar } from './CivileAvatar'
 
 type Role = 'civile' | 'talpa' | 'camaleonte'
 
@@ -19,17 +20,6 @@ const pop = (i: number, base = 0.15) => ({
   animate: { opacity: 1, y: 0, scale: 1 },
   transition: { delay: base + i * 0.14, type: 'spring' as const, stiffness: 380, damping: 24 },
 })
-
-function CivileAvatar({ className }: { className: string }) {
-  return (
-    <span className={`${className} inline-flex shrink-0 items-center justify-center rounded-full bg-indigo-500/30 ring-1 ring-indigo-300/50 text-indigo-100`}>
-      <svg viewBox="0 0 24 24" fill="currentColor" className="h-1/2 w-1/2" aria-hidden="true">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4V20Z" />
-      </svg>
-    </span>
-  )
-}
 
 function Avatar({ role, className = 'h-9 w-9' }: { role: Role; className?: string }) {
   if (role === 'civile') return <CivileAvatar className={className} />
@@ -329,7 +319,7 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'Parole su misura',
-    text: 'Accanto a «Giocatori» scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
+    text: 'Sotto i giocatori scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
     Scene: CustomScene,
     // The lobby's age chips at their real size.
     zoom: 1,

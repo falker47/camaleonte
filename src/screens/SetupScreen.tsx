@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { rememberLastGroup } from '../store/gamePersistence'
@@ -7,8 +7,11 @@ import BackButton from '../components/BackButton'
 import SpecialRolesOverlay from '../components/SpecialRolesOverlay'
 import CategoriesOverlay, { type CategoryOption } from '../components/CategoriesOverlay'
 import { AgeChips } from '../components/AgeChips'
+import { CivileAvatar } from '../components/CivileAvatar'
 import Tutorial from '../components/Tutorial'
 import { SignIcon } from '../components/SignIcon'
+import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
+import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import oracoloImage from '../assets/roles/oracolo.webp'
 import riccioImage from '../assets/roles/riccio.webp'
 import duellantiImage from '../assets/roles/duellanti.webp'
@@ -33,7 +36,7 @@ const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: st
 ]
 
 /** How many <Gap> the lobby has: they share what the player fields leave. */
-const LOBBY_GAPS = 4
+const LOBBY_GAPS = 5
 /** Past this the leftover stays around the player fields (tablets). */
 const MAX_GAP_EXTRA = 24
 
@@ -96,8 +99,16 @@ export default function SetupScreen() {
     const lobby = lobbyRef.current
     const area = playerAreaRef.current
     if (!lobby || !area) return
+    let measured = false
     const measure = () => {
-      const overflow = Math.max(0, lobby.scrollHeight - lobby.clientHeight)
+      // The keyboard shrinks the lobby but not the stage scene, which the content keeps
+      // as its min-height: the fields keep the space they had and what the keyboard
+      // hides is scrolled to. Measured then, they would shrink to three small columns
+      // while typing a name (and even 1px less can change the columns).
+      const sceneHeight = parseFloat(getComputedStyle(lobby).getPropertyValue('--stage-scene-height')) || 0
+      if (measured && lobby.clientHeight < sceneHeight - 1) return
+      measured = true
+      const overflow = Math.max(0, lobby.scrollHeight - Math.max(lobby.clientHeight, sceneHeight))
       // Rounded down: clientHeight rounds to the nearest pixel, and the half pixel
       // it adds made the lobby scroll by 1px when the fields filled the area exactly.
       const areaHeight = Math.floor(area.getBoundingClientRect().height)
@@ -421,7 +432,8 @@ export default function SetupScreen() {
       >
         <div className="flex items-center gap-3 mb-2">
           <BackButton onClick={() => goTo('home')} />
-          <h2 className="text-xl font-bold text-white">Nuova partita</h2>
+          {/* Trimmed to the capitals, so it sits on the middle line of ‹ and ?. */}
+          <h2 className="text-xl font-bold text-white"><span className="block [text-box:trim-both_cap_alphabetic]">Nuova partita</span></h2>
           {/* «Come si gioca», as on Home: to find one's way among ages, roles and categories. */}
           <motion.button
             type="button"
@@ -437,13 +449,6 @@ export default function SetupScreen() {
         {/* Player names: everything the other sections leave goes here, sized for 12
             players, so adding names never moves the rest (see getPlayerGridLayout). */}
         <div className="flex flex-col flex-1">
-          {/* The youngest player's age sits with the players: it is about who plays. */}
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <h3 className="whitespace-nowrap text-sm font-semibold text-slate-400 uppercase tracking-wide">
-              Giocatori ({validNames.length})
-            </h3>
-            <AgeChips ageBand={ageBand} onChange={setAgeBand} />
-          </div>
           <div
             ref={playerAreaRef}
             className="flex flex-1 flex-col justify-center"
@@ -527,6 +532,11 @@ export default function SetupScreen() {
 
         <Gap extra={gapExtra} />
 
+        {/* The youngest player's age, right under the players: it is about who plays. */}
+        <AgeChips ageBand={ageBand} onChange={setAgeBand} />
+
+        <Gap extra={gapExtra} />
+
         {/* Game duration: each choice says how long it lasts, so no title is needed. */}
         <div className="glass rounded-2xl p-1 flex gap-1">
           {DURATION_OPTIONS.map(option => {
@@ -576,33 +586,32 @@ export default function SetupScreen() {
 
         <Gap extra={gapExtra} />
 
-        {/* Role counts */}
+        {/* Roles: faces and numbers, no words. The civilians are the rest: they move
+            as the Camaleonte and the Talpa do. */}
         <div>
-          <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-1.5 flex items-baseline justify-between gap-2">
-            Ruoli
-            {validNames.length >= 3 && impostorCount >= 1 && (
-              <RoleCounts civili={civilianCount} camaleonti={camaleonteCount} talpe={talpaCount} />
-            )}
-          </h3>
-          <div className="grid grid-cols-2 gap-2">
-            <RoleCounter
-              label="Il Camaleonte"
-              description="Senza parola: bluffa!"
+          <div data-role-row className="grid gap-1.5" style={{ gridTemplateColumns: 'auto minmax(0, 1fr) minmax(0, 1fr)' }}>
+            <div className="glass flex items-center gap-1 rounded-2xl pl-2.5 pr-2" style={{ height: ROLE_TILE }}>
+              <CivileAvatar className="ring-2 ring-indigo-300/60" style={{ width: ROLE_FACE, height: ROLE_FACE }} />
+              <RoleCount value={civilianCount} name={civilianCount === 1 ? 'civile' : 'civili'} />
+            </div>
+            <RoleStepper
+              label="Camaleonte"
+              plural="Camaleonti"
+              avatar={camaleonteAvatar}
+              ring="rgba(45,212,191,0.8)"
               suggested={isCustomRoles ? suggestion?.[0] : undefined}
               value={camaleonteCount}
-              min={0}
               max={effectiveMaxCamaleonte}
-              color="teal"
               onChange={handleCamaleonteChange}
             />
-            <RoleCounter
-              label="La Talpa"
-              description="Altra parola, non lo sa!"
+            <RoleStepper
+              label="Talpa"
+              plural="Talpe"
+              avatar={talpaAvatar}
+              ring="rgba(234,88,12,0.85)"
               suggested={isCustomRoles ? suggestion?.[1] : undefined}
               value={talpaCount}
-              min={0}
               max={effectiveMaxTalpa}
-              color="orange"
               onChange={handleTalpaChange}
             />
           </div>
@@ -611,52 +620,31 @@ export default function SetupScreen() {
 
         <Gap extra={gapExtra} />
 
-        {/* Special roles and word deck side by side, like the role counters.
-            What is active shows inside each button: role emoji, age badge. */}
+        {/* Special roles and word deck side by side. A second line only when there is
+            something to say: the active roles' emoji, the categories turned off. */}
         <div className="grid grid-cols-2 gap-2">
-          <motion.button
-            type="button"
+          <MenuButton
+            icon="⭐"
+            title="Ruoli speciali"
             onClick={() => setShowSpecialRoles(true)}
-            className="glass rounded-2xl px-3 flex items-center justify-between gap-1.5 min-w-0"
-            style={{ paddingBlock: byHeight(0.375, 0.75) }}
-            {...springTap}
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span aria-hidden="true" style={{ fontSize: byHeight(1.125, 1.375) }}>⭐</span>
-              <div className="text-left min-w-0">
-                <p className="text-white font-semibold truncate" style={{ fontSize: byHeight(0.875, 0.9375) }}>Ruoli speciali</p>
-                {activeSpecialRoles.length > 0
-                  ? (
-                    <p className="leading-4 tracking-[0.15em] truncate" style={{ fontSize: byHeight(0.875, 1) }}>
-                      <span aria-hidden="true">{activeSpecialRoles.map(role => role.emoji).join('')}</span>
-                      <span className="sr-only">{activeSpecialRoles.map(role => role.name).join(', ')}</span>
-                    </p>
-                  )
-                  : <p className="text-slate-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>Nessuno attivo</p>}
-              </div>
-            </div>
-            <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
-          </motion.button>
-
+            detail={activeSpecialRoles.length > 0 && (
+              <p className="truncate leading-tight tracking-[0.15em]" style={{ fontSize: byHeight(0.875, 1) }}>
+                <span aria-hidden="true">{activeSpecialRoles.map(role => role.emoji).join('')}</span>
+                <span className="sr-only">{activeSpecialRoles.map(role => role.name).join(', ')}</span>
+              </p>
+            )}
+          />
           {/* Word categories: what the deck draws from. */}
-          <motion.button
-            type="button"
+          <MenuButton
+            icon="🗂️"
+            title="Categorie"
             onClick={() => setShowCategories(true)}
-            className="glass rounded-2xl px-3 flex items-center justify-between gap-1.5 min-w-0"
-            style={{ paddingBlock: byHeight(0.375, 0.75) }}
-            {...springTap}
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span aria-hidden="true" style={{ fontSize: byHeight(1.125, 1.375) }}>🗂️</span>
-              <div className="text-left min-w-0">
-                <p className="text-white font-semibold truncate" style={{ fontSize: byHeight(0.875, 0.9375) }}>Categorie</p>
-                {disabledCategoryNames.length === 0
-                  ? <p className="text-slate-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>Tutte attive</p>
-                  : <p className="text-teal-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>{deck.enabledNames.length} di {deck.categoryNames.length} attive</p>}
-              </div>
-            </div>
-            <span className="text-slate-500 text-sm" aria-hidden="true">›</span>
-          </motion.button>
+            detail={disabledCategoryNames.length > 0 && (
+              <p className="truncate leading-tight text-teal-400" style={{ fontSize: byHeight(0.75, 0.8125) }}>
+                {deck.enabledNames.length} di {deck.categoryNames.length} attive
+              </p>
+            )}
+          />
         </div>
         <Gap extra={gapExtra} />
 
@@ -806,85 +794,121 @@ function Gap({ extra }: { extra: number }) {
   return <div aria-hidden="true" className="shrink-0" style={{ height: `calc(${byHeight(0.5, 0.875)} + ${extra}px)` }} />
 }
 
-/** How the group splits, next to the "Ruoli" header: the number in the role colour. */
-function RoleCounts({ civili, camaleonti, talpe }: { civili: number; camaleonti: number; talpe: number }) {
-  const parts = [
-    { n: civili, word: civili === 1 ? 'civile' : 'civili', color: 'text-indigo-300' },
-    { n: camaleonti, word: camaleonti === 1 ? 'camaleonte' : 'camaleonti', color: 'text-teal-300' },
-    { n: talpe, word: talpe === 1 ? 'talpa' : 'talpe', color: 'text-orange-400' },
-  ].filter(part => part.n > 0)
+/** Height of the role tiles, and the size of the faces and of the − + circles in them. */
+const ROLE_TILE = byHeight(2.75, 3.25)
+const ROLE_FACE = byHeight(1.75, 2.125)
+const ROLE_CIRCLE = byHeight(1.75, 2.125)
+
+/** A role count that rolls to its new value, so the civilians are seen to move.
+ *  Screen readers hear it once, with the role's name: «3 civili». */
+function RoleCount({ value, name }: { value: number; name: string }) {
   return (
-    <span className="normal-case tracking-normal text-xs font-medium">
-      {parts.map((part, i) => (
-        <span key={part.word}>
-          {i > 0 && <span className="text-slate-600" aria-hidden="true"> · </span>}
-          <span className={`${part.color} font-bold`}>{part.n}</span> {part.word}
-        </span>
-      ))}
+    <span
+      className="relative inline-flex min-w-[0.7em] justify-center overflow-hidden font-bold tabular-nums text-white"
+      style={{ fontSize: byHeight(1.125, 1.3125), lineHeight: ROLE_TILE }}
+      aria-live="polite"
+    >
+      <span className="sr-only">{value} {name}</span>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={value}
+          aria-hidden="true"
+          initial={{ y: '-60%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '60%', opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
     </span>
   )
 }
 
-interface RoleCounterProps {
+interface RoleStepperProps {
   label: string
-  description: string
+  plural: string
+  avatar: string
+  /** The face's ring, in the role's colour. */
+  ring: string
   value: number
-  min: number
   max: number
-  color: 'teal' | 'orange'
   /** The balanced value, when the group has moved away from it. */
   suggested?: number
   onChange: (v: number) => void
 }
 
-function RoleCounter({ label, description, suggested, value, min, max, color, onChange }: RoleCounterProps) {
-  const dotColor = color === 'teal' ? 'bg-teal-400' : 'bg-orange-600'
-  const counterButtonSize = byHeight(2.25, 2.5)
+/** Camaleonte or Talpa: − face number +. The buttons are as tall as the tile; the circle shows. */
+function RoleStepper({ label, plural, avatar, ring, suggested, value, max, onChange }: RoleStepperProps) {
   const offSuggestion = suggested !== undefined && suggested !== value
-  // Name on top, counter below: Camaleonte and Talpa sit side by side.
+  const step = (sign: '+' | '−') => {
+    const disabled = sign === '+' ? value >= max : value <= 0
+    return (
+      <button
+        type="button"
+        onClick={() => onChange(sign === '+' ? Math.min(max, value + 1) : Math.max(0, value - 1))}
+        disabled={disabled}
+        aria-label={`${label}: uno ${sign === '+' ? 'in più' : 'in meno'}`}
+        className={`flex shrink-0 items-center justify-center ${disabled ? 'cursor-not-allowed' : ''}`}
+        style={{ width: ROLE_CIRCLE }}
+      >
+        <span
+          className={`flex items-center justify-center rounded-full border border-white/10 transition-colors ${
+            disabled ? 'bg-white/3 text-slate-600' : 'bg-white/5 text-white hover:bg-white/10'
+          }`}
+          style={{ width: ROLE_CIRCLE, height: ROLE_CIRCLE }}
+        >
+          <SignIcon sign={sign} size={byHeight(0.8125, 0.9375)} />
+        </span>
+      </button>
+    )
+  }
   return (
-    <div className="flex flex-col glass rounded-2xl px-3" style={{ paddingBlock: byHeight(0.5, 0.75) }}>
-      <div className="flex items-center gap-2">
-        <div className={`w-2.5 h-2.5 shrink-0 rounded-full ${dotColor}`} />
-        <p className="text-white font-semibold" style={{ fontSize: byHeight(0.875, 0.9375) }}>{label}</p>
-      </div>
-      {/* Off the balanced value, the line says which one it is instead. */}
-      <p className={`leading-snug mt-0.5 truncate ${offSuggestion ? 'text-amber-400 font-semibold' : 'text-slate-400'}`} style={{ fontSize: byHeight(0.6875, 0.78125) }}>
-        {offSuggestion ? `Consigliato: ${suggested}` : description}
-      </p>
-      {/* Text, buttons and number grow together with the phone. */}
-      <div className="flex flex-1 items-end justify-center gap-3 pt-1.5">
-        <button
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          aria-label={`${label}: uno in meno`}
-          style={{ width: counterButtonSize, height: counterButtonSize }}
-          className={`rounded-full border border-white/10 flex items-center justify-center transition-colors ${
-            value <= min ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
-          }`}
+    <div className="glass relative flex min-w-0 items-stretch justify-between rounded-2xl px-1" style={{ height: ROLE_TILE }}>
+      {step('−')}
+      <span className="flex items-center gap-1">
+        <img src={avatar} alt="" width={128} height={128} className="shrink-0 rounded-full object-cover" style={{ width: ROLE_FACE, height: ROLE_FACE, boxShadow: `0 0 0 2px ${ring}` }} />
+        <RoleCount value={value} name={value === 1 ? label : plural} />
+      </span>
+      {step('+')}
+      {/* Off the balanced value, the suggested one hangs under the tile, like
+          «Consigliato» under the duration: nothing else moves. */}
+      {offSuggestion && (
+        <span
+          data-suggested
+          className="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-300/35 bg-slate-900/95 px-1.5 py-0.5 text-[9px] font-black uppercase leading-none tracking-[0.04em] text-amber-300 shadow-[0_3px_10px_rgba(0,0,0,0.35)]"
         >
-          <SignIcon sign="−" size={byHeight(0.875, 1)} />
-        </button>
-        <span className="text-white font-bold min-w-4 text-center" style={{ fontSize: byHeight(1, 1.1875), lineHeight: counterButtonSize }} aria-live="polite">{value}</span>
-        <button
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value >= max}
-          aria-label={`${label}: uno in più`}
-          style={{ width: counterButtonSize, height: counterButtonSize }}
-          className={`rounded-full border border-white/10 flex items-center justify-center transition-colors ${
-            value >= max ? 'bg-white/3 text-slate-600 cursor-not-allowed' : 'bg-white/5 hover:bg-white/10 text-white'
-          }`}
-        >
-          <SignIcon sign="+" size={byHeight(0.875, 1)} />
-        </button>
-      </div>
+          Consigliato: {suggested}
+        </span>
+      )}
     </div>
   )
 }
 
+/** Ruoli speciali / Categorie: big icon and title, no › (a tile, like the duration's:
+ *  «Ruoli speciali» needs the room at 360px); `detail` only when something is set.
+ *  Started from the left, so the two icons line up: centred, «Categorie» sat off to the right. */
+function MenuButton({ icon, title, detail, onClick }: { icon: string; title: string; detail: ReactNode; onClick: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      className="glass flex min-w-0 items-center gap-1.5 rounded-2xl px-2.5"
+      style={{ minHeight: byHeight(3.25, 3.875) }}
+      {...springTap}
+    >
+      <span aria-hidden="true" className="shrink-0 leading-none" style={{ fontSize: byHeight(1.5, 1.875) }}>{icon}</span>
+      <div className="min-w-0 text-left">
+        <p className="truncate font-semibold leading-tight text-white" style={{ fontSize: byHeight(1, 1.125) }}>{title}</p>
+        {detail}
+      </div>
+    </motion.button>
+  )
+}
+
 /**
- * Aiuto al Camaleonte, on a line of its own under the roles: the question in full and
- * Sì / No, so nobody has to guess what it does. With no Camaleonte it greys out.
+ * Aiuto al Camaleonte, on a line of its own under the roles: the question and Sì / No,
+ * so nobody has to guess what it does. With no Camaleonte it greys out.
  */
 function HintChoice({ on, disabled, onChange }: { on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
   const shown = on && !disabled
@@ -892,12 +916,12 @@ function HintChoice({ on, disabled, onChange }: { on: boolean; disabled: boolean
     <div
       role="radiogroup"
       aria-label="Il Camaleonte vede la categoria della parola?"
-      className={`mt-2 flex items-center justify-between gap-3 glass rounded-2xl px-3 ${disabled ? 'opacity-40' : ''}`}
+      className={`mt-2.5 flex items-center justify-between gap-3 glass rounded-2xl px-3 ${disabled ? 'opacity-40' : ''}`}
       style={{ paddingBlock: byHeight(0.375, 0.5) }}
     >
       <span aria-hidden="true" className="flex items-center gap-2 leading-tight text-balance text-slate-200" style={{ fontSize: byHeight(0.75, 0.875) }}>
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-teal-400" />
-        Il Camaleonte vede la categoria della parola?
+        <img src={camaleonteAvatar} alt="" width={128} height={128} className="h-5 w-5 shrink-0 rounded-full object-cover" />
+        Il Camaleonte vede la categoria?
       </span>
       <div className="flex shrink-0 gap-1">
         {[true, false].map(value => {
