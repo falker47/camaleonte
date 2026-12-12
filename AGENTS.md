@@ -113,8 +113,9 @@ Quando si aggiunge o cambia un ruolo speciale, controllare almeno:
   `--stage-tall` (0 a 640px, 1 da 900px, ferma con la tastiera aperta). I
   blocchi di contorno crescono poco; lo spazio che resta va al contenuto
   principale della schermata, che si adatta a quanti elementi ha (nella lobby i
-  giocatori: `getPlayerGridLayout`). Riferimento: `byHeight` e `Gap` in
-  `SetupScreen`. Verificare almeno 360x640 e 412x915.
+  giocatori: `getPlayerGridLayout`). Riferimento: `byHeight`
+  (`src/utils/byHeight.ts`) e `Gap` in `SetupScreen`. Verificare almeno
+  360x640 e 412x915.
 - Conservare lo stile esistente: sfondo scuro, vetro/glass classes,
   Tailwind inline, animazioni Framer Motion leggere.
 - Non introdurre dipendenze UI pesanti senza necessita reale.
@@ -141,6 +142,9 @@ Quando si aggiunge o cambia un ruolo speciale, controllare almeno:
 - Per modifiche PWA/asset/config Capacitor, usare `npm run build`; se la modifica
   impatta Android, usare `npm run build:android`.
 - Se una verifica non puo' essere eseguita, dirlo chiaramente nel resoconto.
+- Prima di commit, PR o rilascio, senza aspettare la richiesta: una passata di
+  pulizia sul diff (in Claude Code `/simplify`): via codice morto e doppioni,
+  niente lavoro inutile a ogni render, animazioni su transform e opacity.
 
 ## Memoria Del Progetto
 

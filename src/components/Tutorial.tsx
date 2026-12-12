@@ -2,17 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 // The Home logo's chameleon without the lettering, so the rules match the brand.
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
-import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
-import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import { MiniBunting } from './HomeDecorations'
 import ScoreReference from './ScoreReference'
 import { useDialog } from '../hooks/useDialog'
 import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
-import type { AgeBand } from '../store/types'
+import type { AgeBand, Role } from '../store/types'
 import { AgeChips, getAgeColor } from './AgeChips'
-import { CivileAvatar } from './CivileAvatar'
-
-type Role = 'civile' | 'talpa' | 'camaleonte'
+import { RoleAvatar } from './RoleAvatar'
 
 /** Scene pieces enter one after the other, every time their step opens. */
 const pop = (i: number, base = 0.15) => ({
@@ -22,10 +18,7 @@ const pop = (i: number, base = 0.15) => ({
 })
 
 function Avatar({ role, className = 'h-9 w-9' }: { role: Role; className?: string }) {
-  if (role === 'civile') return <CivileAvatar className={className} />
-  const src = role === 'talpa' ? talpaAvatar : camaleonteAvatar
-  const ring = role === 'talpa' ? 'ring-orange-400/60' : 'ring-teal-300/60'
-  return <img src={src} alt="" width={128} height={128} className={`${className} shrink-0 rounded-full ring-1 ${ring}`} />
+  return <RoleAvatar role={role} className={className} />
 }
 
 /** A tiny copy of the role card dealt in game: festoon, marker label, word. */
@@ -103,7 +96,7 @@ function WordsScene() {
       <div className="flex items-center gap-3">
         <motion.div {...pop(1)} className="flex flex-col items-center gap-1">
           <div className="flex -space-x-2">
-            <CivileAvatar className="h-8 w-8" /><CivileAvatar className="h-8 w-8" /><CivileAvatar className="h-8 w-8" />
+            <Avatar role="civile" className="h-8 w-8" /><Avatar role="civile" className="h-8 w-8" /><Avatar role="civile" className="h-8 w-8" />
           </div>
           <span className="font-brand text-lg leading-none text-white tracking-wide">FOCACCIA</span>
         </motion.div>

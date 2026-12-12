@@ -9,11 +9,11 @@ export const MAX_PARTICLES = 20
 
 // --- Age of the youngest player: which words can be dealt ---
 
-// Same words as the tutorial; each description fits on one line in Categorie.
-export const AGE_BAND_OPTIONS: { value: AgeBand; label: string; group: string; description: string }[] = [
-  { value: 6, label: '6+', group: 'Bambini', description: 'Parole semplici, adatte ai bambini' },
-  { value: 10, label: '10+', group: 'Ragazzi', description: 'Si aggiungono parole più difficili' },
-  { value: 14, label: '14+', group: 'Grandi', description: 'Anche alcol, violenza e gioco d\'azzardo' },
+// Each age with who it is for, as the lobby shows it: «10+ ragazzi».
+export const AGE_BAND_OPTIONS: { value: AgeBand; label: string; group: string }[] = [
+  { value: 6, label: '6+', group: 'bambini' },
+  { value: 10, label: '10+', group: 'ragazzi' },
+  { value: 14, label: '14+', group: 'grandi' },
 ]
 
 // --- Suggested roles: [camaleonti, talpe] per player count ---
