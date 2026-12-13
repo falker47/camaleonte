@@ -312,7 +312,7 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'Parole su misura',
-    text: 'Sotto i giocatori scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
+    text: 'Sotto i giri scegli l\'età del più giovane: ogni età aggiunge parole a quelle delle età più piccole. Dal pulsante Categorie scegli da dove pescarle, anche dalle vostre: «Le nostre parole».',
     Scene: CustomScene,
     // The lobby's age chips at their real size.
     zoom: 1,
