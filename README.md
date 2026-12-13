@@ -10,7 +10,7 @@ Ogni partecipante riceve un'informazione segreta. Alcuni conoscono la stessa par
 
 ## Come si gioca
 
-1. **Prepara la partita.** Inserisci i nomi dei giocatori e scegli quanti Camaleonti e Talpe inserire: il gioco propone solo il Camaleonte fino a 5 giocatori ed entrambi da 6 in su. Sotto i giocatori indichi l'età del più giovane e, sotto i ruoli, se il Camaleonte vede la categoria della parola. Se vuoi, attiva i ruoli speciali e scegli le categorie di parole, anche una scritta da voi. Il «?» in alto a destra apre «Come si gioca».
+1. **Prepara la partita.** Inserisci i nomi dei giocatori e scegli quanti Camaleonti e Talpe inserire: il gioco propone solo il Camaleonte fino a 5 giocatori ed entrambi da 6 in su. Subito sotto i ruoli scegli se il Camaleonte vede la categoria della parola; più in basso, quanti giri giocare e l'età del più giovane. Se vuoi, attiva i ruoli speciali e scegli le categorie di parole, anche una scritta da voi. Il «?» in alto a destra apre «Come si gioca».
 2. **Scopri il tuo segreto.** Ogni giocatore prende il telefono, rivela privatamente la propria carta e lo passa al successivo.
 3. **Dai un indizio.** A turno, ciascuno pronuncia una parola o una frase breve legata alla propria parola segreta, cercando di non renderla troppo evidente. Il gioco indica chi inizia: il primo della distribuzione ancora in gioco, che cambia a ogni manche. Poi si segue l'ordine della distribuzione.
 4. **Discutete e votate.** Il gruppo decide chi eliminare. Se volete, un timer di 2 minuti scandisce la discussione. Un voto sbagliato si annulla con "Annulla". In caso di parità si procede a una nuova votazione e, se necessario, a uno spareggio.
@@ -63,7 +63,7 @@ Il gioco contiene **570 set di parole suddivisi in 7 categorie**: Natura, Oggett
 
 Le parole già uscite restano ricordate sul dispositivo, anche chiudendo l'app, e non tornano finché non sono uscite tutte le altre. A quel punto il giro ricomincia, senza riproporre subito l'ultima.
 
-Nel Setup, sotto i giocatori, scegli l'**età del giocatore più giovane**: 6+, 10+ o 14+. Ogni parola ha un'età minima, data da quanto è difficile e da quanto è delicato il suo tema, e si distribuiscono solo le parole adatte a quell'età. A 6+ restano parole semplici, facili da leggere da soli; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano anche morte, guerra, dittatori, droghe, alcol e azzardo. Se in un set una parola è troppo difficile, il set si gioca con le altre. Si parte da 14+, e la scelta resta salvata insieme all'ultimo gruppo.
+Nel Setup, sotto i giri, scegli l'**età del giocatore più giovane**: 6+, 10+ o 14+. Ogni parola ha un'età minima, data da quanto è difficile e da quanto è delicato il suo tema, e si distribuiscono solo le parole adatte a quell'età. A 6+ restano parole semplici, facili da leggere da soli; a 10+ se ne aggiungono di più difficili; solo a 14+ entrano anche morte, guerra, dittatori, droghe, alcol e azzardo. Se in un set una parola è troppo difficile, il set si gioca con le altre. Si parte da 14+, e la scelta resta salvata insieme all'ultimo gruppo.
 
 Dal pulsante **Categorie** del Setup scegli da quali categorie pescare le parole. All'inizio sono tutte attive. Ne resta sempre attiva almeno una e, se con più Talpe o con l'età scelta le categorie restano senza parole adatte, il gioco lo segnala prima di iniziare. Anche questa scelta resta salvata insieme all'ultimo gruppo.
 

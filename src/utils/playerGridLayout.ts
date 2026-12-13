@@ -1,24 +1,28 @@
 /**
  * How the lobby lays out the player names in the space it keeps for them.
  * The space stays the same from 3 to 12 players, so the rest of the lobby never
- * moves: few players get wide, tall fields with big names; past a threshold the
- * fields share the row (2, then 3 columns) and the names get smaller.
+ * moves. The fields stay compact, a little taller than the name: one wide column
+ * only when the whole list fits at full size, else they share the row (2, then 3
+ * columns) and the names get smaller. The lobby keeps room for a full group
+ * (PLAYER_GRID_FULL_HEIGHT): with fewer names the rest stays around them.
  */
+
+import { MAX_PLAYERS, MIN_PLAYERS } from '../constants/gameConfig.js'
 
 export const PLAYER_GRID_GAP = 8
 
 interface Mode { cols: number; minCell: number; maxCell: number; maxFont: number }
 
 // maxFont: the size a typical name still fits in that width. maxCell keeps the
-// name about a quarter of the field height: no tall box around small text.
+// name about 40% of the field height: no tall, empty box around it.
 const MODES: Mode[] = [
-  { cols: 1, minCell: 52, maxCell: 88, maxFont: 24 },
-  { cols: 2, minCell: 46, maxCell: 80, maxFont: 20 },
-  { cols: 3, minCell: 34, maxCell: 64, maxFont: 16 },
+  { cols: 1, minCell: 56, maxCell: 56, maxFont: 22 },
+  { cols: 2, minCell: 40, maxCell: 52, maxFont: 20 },
+  { cols: 3, minCell: 34, maxCell: 44, maxFont: 16 },
 ]
+const COMPACT = MODES[MODES.length - 1]
 const MIN_FONT = 14
-const FONT_PER_CELL = 0.34
-const MIN_PLAYERS = 3
+const FONT_PER_CELL = 0.4
 
 export interface PlayerGridLayout {
   cols: number
@@ -27,8 +31,10 @@ export interface PlayerGridLayout {
   cell: number
   /** Name size in px. */
   font: number
-  /** Height left over once the fields have reached their largest size, in px. */
-  spare: number
+}
+
+function gridHeight(rows: number, cell: number) {
+  return rows * cell + (rows - 1) * PLAYER_GRID_GAP
 }
 
 function fitMode(count: number, height: number) {
@@ -51,13 +57,19 @@ export function getPlayerGridLayout(count: number, height: number): PlayerGridLa
   for (let fewer = MIN_PLAYERS; fewer < count; fewer += 1) {
     font = Math.min(font, fitMode(fewer, height).font)
   }
-  const used = layout.rows * layout.cell + (layout.rows - 1) * PLAYER_GRID_GAP
-  return { ...layout, font: Math.round(font), spare: Math.max(0, Math.floor(height - used)) }
+  return { ...layout, font: Math.round(font) }
+}
+
+/** `count` fields in three columns, the most compact way to show them. */
+function compactHeight(count: number, cell: number) {
+  return gridHeight(Math.max(1, Math.ceil(count / COMPACT.cols)), cell)
 }
 
 /** The least height the fields need: three columns at the smallest size. */
 export function getPlayerGridMinHeight(count: number): number {
-  const last = MODES[MODES.length - 1]
-  const rows = Math.max(1, Math.ceil(count / last.cols))
-  return rows * last.minCell + (rows - 1) * PLAYER_GRID_GAP
+  return compactHeight(count, COMPACT.minCell)
 }
+
+/** What a full group needs at full size, in three columns: the lobby keeps this for
+ *  the names and gives the rest to the gaps between its other sections. */
+export const PLAYER_GRID_FULL_HEIGHT = compactHeight(MAX_PLAYERS, COMPACT.maxCell)

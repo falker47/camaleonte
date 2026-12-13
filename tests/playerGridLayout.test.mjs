@@ -31,13 +31,12 @@ test('adding players never makes the names bigger', () => {
   }
 })
 
-test('names stay about a quarter of the field height, and the leftover is small', () => {
-  for (let height = 80; height <= 330; height += 2) {
+test('the fields stay compact: the name fills a good part of the height', () => {
+  for (let height = 80; height <= 480; height += 2) {
     for (let count = 3; count <= 12; count += 1) {
       const layout = getPlayerGridLayout(count, Math.max(height, getPlayerGridMinHeight(count)))
-      assert.ok(layout.font / layout.cell >= 0.22, `${count} players in ${height}px: ${layout.font}px in ${layout.cell}px`)
-      assert.ok(layout.spare <= 80, `${count} players in ${height}px: ${layout.spare}px left`)
-      assert.equal(used(layout) + layout.spare, Math.max(height, getPlayerGridMinHeight(count)))
+      assert.ok(layout.font / layout.cell >= 0.35, `${count} players in ${height}px: ${layout.font}px in ${layout.cell}px`)
+      assert.ok(layout.cell <= 56, `${count} players in ${height}px: ${layout.cell}px fields`)
     }
   }
 })
