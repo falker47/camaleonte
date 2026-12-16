@@ -1,17 +1,63 @@
 import { useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { springTap } from '../constants/animations'
 import { CAMALEONTE_GUESS_POINTS } from '../constants/gameConfig'
-import { createInitialGuessSession } from '../store/gameSnapshot'
+import { createInitialGuessSession, GUESS_SECONDS } from '../store/gameSnapshot'
 import { getSessionResultScreen } from '../utils/gameDuration'
 import WordKeyboard from '../components/WordKeyboard'
-import RoleCounts from '../components/RoleCounts'
+import { PlayersLeft } from '../components/RoleCounts'
 import { RoleAvatar } from '../components/RoleAvatar'
 import { hasOpenOverlay } from '../hooks/useBackClose'
+import { fitFontSize } from '../utils/roundReveal'
+import { byHeight } from '../utils/byHeight'
+import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import { useSettled } from '../hooks/useSettled'
 
 const MAX_GUESS_LENGTH = 40
+
+const QUESTION = 'Qual è la parola dei Custodi?'
+// The whole question on one line, after the face: 1.3em wide plus a 0.4em gap (its classes below).
+const QUESTION_SIZE = fitFontSize(QUESTION, 26, 16, true, 1.7)
+
+// The input screen grows with the phone's height: compact on 640px, roomy from 900px.
+const INPUT_SPACING = { paddingTop: byHeight(0.5, 1), gap: byHeight(0.75, 1) }
+const TOP_GAP = { gap: byHeight(0.625, 1.5) }
+const RING_SIZE = byHeight(3.5, 5.5)
+const RING = { width: RING_SIZE, height: RING_SIZE }
+const RING_NUMBER = { fontSize: `calc(${RING_SIZE} * 0.39)` }
+const ANSWER = { minHeight: byHeight(3.25, 4.25), fontSize: byHeight(1.125, 1.5) }
+const SUBMIT = { paddingBlock: byHeight(0.875, 1.25) }
+
+/** Seconds left in a ring that empties as time runs out: amber, then rose and pulsing for the last 10. */
+function Countdown({ left }: { left: number }) {
+  const reduceMotion = useReducedMotion()
+  const urgent = left <= 10
+  return (
+    <div role="timer" aria-label={`${left} secondi`} className={`relative grid place-items-center ${urgent ? 'text-rose-400' : 'text-amber-400'}`} style={RING}>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+        <circle cx="24" cy="24" r="21" fill="rgba(2, 6, 23, 0.55)" stroke="rgba(255, 255, 255, 0.08)" strokeWidth="4" />
+        <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" pathLength={GUESS_SECONDS} strokeDasharray={`${left} ${GUESS_SECONDS}`} />
+      </svg>
+      <motion.span
+        key={urgent ? left : 'calm'}
+        className="relative font-black tabular-nums leading-none"
+        style={RING_NUMBER}
+        initial={urgent && !reduceMotion ? { scale: 1.3 } : false}
+        animate={{ scale: 1 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+        aria-hidden="true"
+      >
+        {left}
+      </motion.span>
+    </div>
+  )
+}
+
+const RESULT_TONES = {
+  correct: { flash: 'rgba(52, 211, 153, 0.18)', mascot: 'drop-shadow-[0_0_22px_rgba(52,211,153,0.45)]', pill: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300' },
+  wrong: { flash: 'rgba(244, 63, 94, 0.16)', mascot: 'grayscale opacity-75', pill: 'bg-rose-500/15 border-rose-400/30 text-rose-300' },
+}
 
 export default function GuessScreen() {
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
@@ -23,6 +69,7 @@ export default function GuessScreen() {
   const nextTurno = useGameStore(s => s.nextTurno)
   const guessSession = useGameStore(s => s.guessSession)
   const setGuessSession = useGameStore(s => s.setGuessSession)
+  const reduceMotion = useReducedMotion()
 
   const { phase, draft: guess, timeLeft, privacyLocked } = guessSession
 
@@ -114,7 +161,7 @@ export default function GuessScreen() {
           </p>
           <p className="text-teal-400 text-sm font-semibold mt-1">
             {phase === 'privacy'
-              ? 'Avrai 60 secondi per indovinare la parola!'
+              ? `Avrai ${GUESS_SECONDS} secondi per indovinare la parola!`
               : `Tentativo in pausa — restano ${timeLeft} secondi.`}
           </p>
         </div>
@@ -132,21 +179,14 @@ export default function GuessScreen() {
   // Input screen — secret word guess
   if (phase === 'input') {
     return (
-      <div className="flex flex-col items-center flex-1 px-3 pt-4 pb-5 gap-4 short:pt-2 short:pb-3 short:gap-3">
+      <div className="flex flex-col items-center flex-1 px-3 pb-5 short:pb-3" style={INPUT_SPACING}>
         {/* Question and answer at the top, keyboard within thumb reach at the bottom. */}
-        <div className="flex flex-col items-center justify-center flex-1 w-full gap-4 px-2 short:gap-2.5">
-          <div className={`glass rounded-2xl px-5 py-2 short:py-1 text-center transition-colors ${timeLeft <= 10 ? 'border-rose-500/30' : 'border-amber-500/20'}`}
-            style={{ borderWidth: 1 }}
-          >
-            <span className={`text-3xl short:text-2xl font-black tabular-nums ${timeLeft <= 10 ? 'text-rose-400' : 'text-amber-400'}`}>
-              {timeLeft}
-            </span>
-            <p className="text-slate-500 text-xs">secondi</p>
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <h2 className="text-2xl short:text-xl font-black text-white text-center">
-              <RoleAvatar role="civile" ring={2} className="mr-2 inline-block size-[1.3em] align-[-0.3em]" />
-              La parola dei Custodi?
+        <div className="flex flex-col items-center justify-center flex-1 w-full px-2" style={TOP_GAP}>
+          <Countdown left={timeLeft} />
+          <div className="@container flex w-full flex-col items-center gap-2">
+            <h2 className="whitespace-nowrap font-black text-white text-center" style={{ fontSize: QUESTION_SIZE }}>
+              <RoleAvatar role="civile" ring={2} className="mr-[0.4em] inline-block size-[1.3em] align-[-0.3em]" />
+              {QUESTION}
             </h2>
             <p className="text-slate-400 text-center text-sm max-w-xs short:hidden">
               Nessuno vedrà cosa hai scritto.
@@ -156,12 +196,13 @@ export default function GuessScreen() {
             role="textbox"
             aria-readonly="true"
             aria-label="La tua risposta"
-            className="w-full max-w-xs glass-input rounded-2xl px-4 py-3.5 min-h-[60px] short:py-2.5 short:min-h-[52px] flex items-center justify-center text-lg font-semibold text-center whitespace-pre-wrap break-all"
+            className="w-full glass-input rounded-2xl px-4 py-2.5 flex items-center justify-center font-semibold text-center whitespace-pre-wrap break-all"
+            style={ANSWER}
           >
             {guess
               ? <span className="uppercase tracking-wide">{guess}</span>
               : <span className="text-slate-500 font-normal">Scrivi la parola...</span>}
-            <span className="ml-0.5 inline-block h-6 w-0.5 shrink-0 rounded-full bg-teal-400 animate-pulse" />
+            <span className="ml-0.5 inline-block h-[1.2em] w-0.5 shrink-0 rounded-full bg-teal-400 animate-pulse" />
           </div>
         </div>
         <div className="w-full flex flex-col gap-3">
@@ -169,7 +210,8 @@ export default function GuessScreen() {
           <motion.button
             onClick={handleSubmit}
             disabled={guess.trim().length === 0}
-            className={`w-full py-4 rounded-2xl font-bold text-lg transition-all ${
+            style={SUBMIT}
+            className={`w-full rounded-2xl font-bold text-lg transition-all ${
               guess.trim().length > 0
                 ? 'bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black shadow-[0_8px_32px_rgba(20,184,166,0.3)]'
                 : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'
@@ -185,39 +227,61 @@ export default function GuessScreen() {
     )
   }
 
-  // Result screen — show correct/wrong, then continue
+  // Result screen, laid out like the elimination: the Camaleonte, its name, the outcome, who is left.
   const isCorrect = camaleonteGuessResult === 'correct'
+  const name = eliminatedThisTurno?.name ?? ''
+  const tone = isCorrect ? RESULT_TONES.correct : RESULT_TONES.wrong
 
   return (
-    <div className="flex flex-col items-center justify-center flex-1 px-5 py-8 gap-6">
-      <div className="flex flex-col items-center gap-4 w-full max-w-xs">
-        {isCorrect ? (
-          <>
-            <div className="text-6xl">🎉</div>
-            <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(52, 211, 153, 0.2)' }}>
-              <p className="text-emerald-300 font-bold text-lg">Parola indovinata!</p>
-              <p className="text-white text-sm mt-1">{eliminatedThisTurno?.name} guadagna {CAMALEONTE_GUESS_POINTS} punti</p>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="text-6xl">❌</div>
-            <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(244, 63, 94, 0.2)' }}>
-              <p className="text-rose-300 font-bold text-lg">Risposta sbagliata!</p>
-            </div>
-          </>
-        )}
-        {!gameOver && (
-          <div className="w-full text-center">
-            <p className="text-amber-400 font-semibold mb-2.5">Il gioco continua!</p>
-            <RoleCounts players={players} />
-          </div>
-        )}
+    <div className="flex flex-col items-center justify-center flex-1 px-5 py-[min(2rem,2.5vh)] gap-[min(2rem,3vh)]">
+      {/* Background flash, skipped with "Riduci movimento" */}
+      {!reduceMotion && (
+        <motion.div
+          className="absolute inset-0 pointer-events-none z-0"
+          style={{ backgroundColor: tone.flash }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 1, 0] }}
+          transition={{ duration: 0.6 }}
+        />
+      )}
+
+      <div className="@container w-full flex flex-col items-center gap-2.5 relative z-10">
+        <motion.img
+          src={camaleonteMascotte}
+          alt="Il Camaleonte"
+          width={357}
+          height={270}
+          className={`block h-[min(7rem,15vh)] w-auto ${tone.mascot}`}
+          initial={{ scale: 0 }}
+          // A wrong answer shakes its head once it has landed.
+          animate={isCorrect || reduceMotion ? { scale: 1 } : { scale: 1, x: [0, -10, 10, -6, 6, 0] }}
+          transition={{ scale: { type: 'spring', stiffness: 300, damping: 15 }, x: { delay: 0.35, duration: 0.45 } }}
+        />
+        <p className="text-slate-400 text-sm uppercase tracking-widest">Tentativo del Camaleonte</p>
+        <motion.h2
+          className="w-full text-center font-black leading-tight text-white break-words"
+          style={{ fontSize: fitFontSize(name, 36, 22, true) }}
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.4 }}
+        >
+          {name}
+        </motion.h2>
+        <motion.span
+          className={`inline-block rounded-full border px-4 py-1.5 text-lg font-bold ${tone.pill}`}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          {isCorrect ? `Parola indovinata · +${CAMALEONTE_GUESS_POINTS} punti` : 'Parola sbagliata'}
+        </motion.span>
       </div>
+
+      <PlayersLeft players={players} />
 
       <motion.button
         onClick={handleContinue}
-        className="w-full max-w-xs glass-button font-bold py-5 rounded-2xl text-lg"
+        className="w-full max-w-xs glass-button font-bold py-5 rounded-2xl text-lg relative z-10"
         {...springTap}
       >
         Continua →

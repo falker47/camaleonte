@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import type { Player, Role } from '../store/types'
 import { byHeight } from '../utils/byHeight'
 import { RoleAvatar } from './RoleAvatar'
@@ -44,5 +45,20 @@ export default function RoleCounts({ players, small = false }: {
         )
       })}
     </div>
+  )
+}
+
+/** "Restano in gioco" with the role counts, coming in last under an outcome (elimination, guess). */
+export function PlayersLeft({ players }: { players: Player[] }) {
+  return (
+    <motion.div
+      className="w-full max-w-xs relative z-10"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
+    >
+      <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">Restano in gioco</p>
+      <RoleCounts players={players} />
+    </motion.div>
   )
 }

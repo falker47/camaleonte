@@ -111,11 +111,14 @@ export function isTieBreakInProgress(session: VoteSession): boolean {
   return session.tieBreakIds !== null || session.pendingDrawIds !== null || session.randomPickId !== null
 }
 
+/** Seconds the eliminated Camaleonte has to guess the word. */
+export const GUESS_SECONDS = 60
+
 export function createInitialGuessSession(): GuessSession {
   return {
     phase: 'privacy',
     draft: '',
-    timeLeft: 60,
+    timeLeft: GUESS_SECONDS,
     privacyLocked: false,
   }
 }
