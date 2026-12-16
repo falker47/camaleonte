@@ -11,6 +11,7 @@ import { RoleAvatar } from '../components/RoleAvatar'
 import { hasOpenOverlay } from '../hooks/useBackClose'
 import { fitFontSize } from '../utils/roundReveal'
 import { byHeight } from '../utils/byHeight'
+import { OUTCOME } from '../constants/outcomeLayout'
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import { useSettled } from '../hooks/useSettled'
 
@@ -27,7 +28,6 @@ const RING_SIZE = byHeight(3.5, 5.5)
 const RING = { width: RING_SIZE, height: RING_SIZE }
 const RING_NUMBER = { fontSize: `calc(${RING_SIZE} * 0.39)` }
 const ANSWER = { minHeight: byHeight(3.25, 4.25), fontSize: byHeight(1.125, 1.5) }
-const SUBMIT = { paddingBlock: byHeight(0.875, 1.25) }
 
 /** Seconds left in a ring that empties as time runs out: amber, then rose and pulsing for the last 10. */
 function Countdown({ left }: { left: number }) {
@@ -210,7 +210,7 @@ export default function GuessScreen() {
           <motion.button
             onClick={handleSubmit}
             disabled={guess.trim().length === 0}
-            style={SUBMIT}
+            style={OUTCOME.button}
             className={`w-full rounded-2xl font-bold text-lg transition-all ${
               guess.trim().length > 0
                 ? 'bg-teal-500 hover:bg-teal-400 active:bg-teal-600 text-black shadow-[0_8px_32px_rgba(20,184,166,0.3)]'
@@ -233,7 +233,7 @@ export default function GuessScreen() {
   const tone = isCorrect ? RESULT_TONES.correct : RESULT_TONES.wrong
 
   return (
-    <div className="flex flex-col items-center justify-center flex-1 px-5 py-[min(2rem,2.5vh)] gap-[min(2rem,3vh)]">
+    <div className="flex flex-col items-center justify-center flex-1 px-5" style={OUTCOME.screen}>
       {/* Background flash, skipped with "Riduci movimento" */}
       {!reduceMotion && (
         <motion.div
@@ -245,13 +245,14 @@ export default function GuessScreen() {
         />
       )}
 
-      <div className="@container w-full flex flex-col items-center gap-2.5 relative z-10">
+      <div className="@container w-full flex flex-col items-center relative z-10" style={OUTCOME.hero}>
         <motion.img
           src={camaleonteMascotte}
           alt="Il Camaleonte"
           width={357}
           height={270}
-          className={`block h-[min(7rem,15vh)] w-auto ${tone.mascot}`}
+          className={`block w-auto ${tone.mascot}`}
+          style={{ height: OUTCOME.mascot.normal }}
           initial={{ scale: 0 }}
           // A wrong answer shakes its head once it has landed.
           animate={isCorrect || reduceMotion ? { scale: 1 } : { scale: 1, x: [0, -10, 10, -6, 6, 0] }}
@@ -281,7 +282,8 @@ export default function GuessScreen() {
 
       <motion.button
         onClick={handleContinue}
-        className="w-full max-w-xs glass-button font-bold py-5 rounded-2xl text-lg relative z-10"
+        className="w-full max-w-xs glass-button font-bold rounded-2xl text-lg relative z-10"
+        style={OUTCOME.button}
         {...springTap}
       >
         Continua →
