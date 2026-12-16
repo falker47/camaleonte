@@ -114,7 +114,7 @@ export default function OracoloRevealScreen() {
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.4, stiffness: 300, damping: 15 }}
             >
-              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : <RoleAvatar role="civile" ring={2} className="mx-auto h-14 w-14" />}
+              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : <RoleAvatar role="civile" ring={2} className="mx-auto size-14" />}
             </motion.div>
             <div className="flex items-center justify-center gap-2 flex-wrap">
               <RoleTag role={revealedPlayer.role} size="lg" />

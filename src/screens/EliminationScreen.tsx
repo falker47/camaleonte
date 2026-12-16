@@ -164,7 +164,7 @@ export default function EliminationScreen() {
           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
         >
           {/* Approved sizes (112 / 96px) on normal phones, a little smaller on short screens. */}
-          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block h-[min(7rem,15vh)] w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block h-[min(6rem,13vh)] w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : <RoleAvatar role="civile" ring={2} className="block h-[min(6rem,13vh)] w-[min(6rem,13vh)]" />}
+          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block h-[min(7rem,15vh)] w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block h-[min(6rem,13vh)] w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : <RoleAvatar role="civile" ring={2} className="block size-[min(6rem,13vh)]" />}
         </motion.div>
         <p className="text-slate-400 text-sm uppercase tracking-widest">
           {postRiccioStrike ? '🦔 Colpito dal Riccio' : 'Fuori dal gioco'}

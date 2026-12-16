@@ -13,16 +13,15 @@ const NAMES: Record<Role, [string, string]> = {
  * Who is still in game, by role: face and number, as in the lobby's role row. Only the
  * roles dealt in this manche; one with nobody left turns grey.
  */
-export default function RoleCounts({ players, small = false, className = '' }: {
+export default function RoleCounts({ players, small = false }: {
   players: Player[]
   /** A little lower than the lobby's row, where the screen is busy (the round). */
   small?: boolean
-  className?: string
 }) {
   const roles = ROLES.filter(role => players.some(p => p.role === role))
   const face = small ? byHeight(1.875, 2.375) : byHeight(2.125, 2.5)
   return (
-    <div className={`grid gap-1.5 ${className}`} style={{ gridTemplateColumns: `repeat(${roles.length}, minmax(0, 1fr))` }}>
+    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${roles.length}, minmax(0, 1fr))` }}>
       {roles.map(role => {
         const left = players.filter(p => p.role === role && !p.eliminated).length
         return (
@@ -35,7 +34,7 @@ export default function RoleCounts({ players, small = false, className = '' }: {
               role={role}
               ring={2}
               className={left === 0 ? 'grayscale' : ''}
-              style={{ width: face, height: face }}
+              size={face}
             />
             <span className="font-bold tabular-nums text-white" style={{ fontSize: byHeight(1.375, 1.625) }} aria-hidden="true">
               {left}

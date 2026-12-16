@@ -1,9 +1,8 @@
 import { type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import talpaAvatar from '../assets/brand/talpa-avatar.webp'
-import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 import { useDialog } from '../hooks/useDialog'
 import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, CIVILE_POISON_MALUS, CIVILE_WIN_POINTS, CIVILE_WIN_POINTS_MANY_IMPOSTORS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS } from '../constants/gameConfig'
+import { RoleAvatar } from './RoleAvatar'
 
 const pt = (n: number) => `${n}\u00A0pt`
 
@@ -139,19 +138,19 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
             </ScoreTable>
           </Section>
 
-          <Section icon="😇" title="Civile" color="text-indigo-400">
+          <Section icon={<RoleAvatar role="civile" ring={0} className="size-4" />} title="Civile" color="text-indigo-400">
             <ScoreTable columns={POINTS_COLUMNS}>
               <ScoreRows rows={CIVILE_ROWS} />
             </ScoreTable>
           </Section>
 
-          <Section icon={<img src={camaleonteAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Camaleonte" color="text-teal-400">
+          <Section icon={<RoleAvatar role="camaleonte" ring={0} className="size-4" />} title="Camaleonte" color="text-teal-400">
             <ScoreTable columns={POINTS_COLUMNS}>
               <ScoreRows rows={CAMALEONTE_ROWS} />
             </ScoreTable>
           </Section>
 
-          <Section icon={<img src={talpaAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Talpa" color="text-orange-500">
+          <Section icon={<RoleAvatar role="talpa" ring={0} className="size-4" />} title="Talpa" color="text-orange-500">
             <ScoreTable columns={POINTS_COLUMNS}>
               <ScoreRows rows={TALPA_ROWS} />
             </ScoreTable>

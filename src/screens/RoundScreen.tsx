@@ -16,8 +16,7 @@ import { RoleAvatar } from '../components/RoleAvatar'
 import { byHeight } from '../utils/byHeight'
 
 // Player cards: from 44px on a short phone; on a tall one they share the free height, up to a limit.
-const CARD = byHeight(2.75, 3.75)
-const CARD_MAX = byHeight(3.5, 5)
+const CARD_SIZE = { minHeight: byHeight(2.75, 3.75), maxHeight: byHeight(3.5, 5) }
 const BADGE = byHeight(1.75, 2.25)
 
 export default function RoundScreen() {
@@ -166,9 +165,9 @@ export default function RoundScreen() {
                 <div
                   key={player.id}
                   className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-black/20 px-3"
-                  style={{ minHeight: CARD, maxHeight: CARD_MAX }}
+                  style={CARD_SIZE}
                 >
-                  <RoleAvatar role={player.role} className="opacity-80" style={{ width: BADGE, height: BADGE }} />
+                  <RoleAvatar role={player.role} className="opacity-80" size={BADGE} />
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate text-sm font-medium text-slate-400">{player.name}</span>
                     <span className={`block truncate text-[11px] ${eterno ? 'text-cyan-400/80' : 'text-slate-500'}`}>
@@ -188,11 +187,11 @@ export default function RoundScreen() {
                 disabled={allVoted}
                 aria-label={`Vota ${player.name}${voteCount > 0 ? `, ${voteCount} ${voteCount === 1 ? 'voto' : 'voti'}` : ''}`}
                 className={`relative flex min-w-0 items-center gap-2.5 glass rounded-2xl px-3 text-left transition-all ${isRevealed ? ROLE_BORDER_COLORS[player.role] : ''} ${voteCount > 0 ? 'ring-1 ring-rose-400/50 bg-rose-500/[0.06]' : 'hover:border-white/15'}`}
-                style={{ minHeight: CARD, maxHeight: CARD_MAX }}
+                style={CARD_SIZE}
                 {...(!allVoted ? springTap : {})}
               >
                 {isRevealed ? (
-                  <RoleAvatar role={player.role} style={{ width: BADGE, height: BADGE }} />
+                  <RoleAvatar role={player.role} size={BADGE} />
                 ) : (
                   <div
                     className={`rounded-full bg-gradient-to-br ${AVATAR_COLORS[index % AVATAR_COLORS.length]} flex items-center justify-center text-sm font-bold text-white shrink-0`}

@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import civileAvatar from '../assets/brand/civile-avatar.webp'
@@ -18,12 +17,12 @@ const RING_COLORS: Record<Role, string> = {
 
 const RING_WIDTHS = { 0: 'ring-0', 1: 'ring-1', 2: 'ring-2' } as const
 
-/** A role's face in a circle with its colour ring. Size it with `className` or `style`. */
-export function RoleAvatar({ role, ring = 1, className = '', style }: {
+/** A role's face in a circle with its colour ring. Size it with `size` (a CSS length) or with `className`. */
+export function RoleAvatar({ role, ring = 1, className = '', size }: {
   role: Role
   ring?: keyof typeof RING_WIDTHS
   className?: string
-  style?: CSSProperties
+  size?: string
 }) {
   return (
     <img
@@ -32,7 +31,7 @@ export function RoleAvatar({ role, ring = 1, className = '', style }: {
       width={128}
       height={128}
       className={`${className} shrink-0 rounded-full object-cover ${RING_WIDTHS[ring]} ${RING_COLORS[role]}`}
-      style={style}
+      style={size ? { width: size, height: size } : undefined}
     />
   )
 }
