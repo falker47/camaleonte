@@ -29,7 +29,7 @@ const SPECIAL_ROLE_CARD: Record<SpecialRole, { badge: string; chip: string; text
   buffone: {
     badge: '🃏 Il Buffone',
     chip: 'bg-red-500/20 border-red-400/35 text-red-300',
-    text: () => 'Se vieni eliminato al turno 1, guadagni +2 pt bonus!',
+    text: () => 'Se ti eliminano al turno 1, guadagni +2 pt bonus!',
   },
   eterno: {
     badge: "🎐 L'Eterno",
@@ -39,7 +39,7 @@ const SPECIAL_ROLE_CARD: Record<SpecialRole, { badge: string; chip: string; text
   duellante: {
     badge: '⚔️ Il Duellante',
     chip: 'bg-blue-500/20 border-blue-400/35 text-blue-300',
-    text: extra => <>Sfidi <span className="font-bold">{extra}</span>! Eliminalo per rubargli 1 pt.</>,
+    text: extra => <>Sfidi <span className="font-bold">{extra}</span>! Chi esce per primo cede 1 pt all'altro.</>,
   },
   romeo: {
     badge: '💕 Romeo',
@@ -54,12 +54,12 @@ const SPECIAL_ROLE_CARD: Record<SpecialRole, { badge: string; chip: string; text
   riccio: {
     badge: '🦔 Il Riccio',
     chip: 'bg-yellow-500/20 border-yellow-400/35 text-yellow-300',
-    text: () => 'Se vieni eliminato, potrai scegliere un giocatore da eliminare con te.',
+    text: () => 'Se ti eliminano, potrai scegliere un giocatore da eliminare con te.',
   },
   oracolo: {
     badge: "🔮 L'Oracolo",
     chip: 'bg-purple-500/20 border-purple-400/35 text-purple-300',
-    text: () => 'Se vieni eliminato, potrai svelare il ruolo di un giocatore a tua scelta.',
+    text: () => 'Se ti eliminano, potrai svelare il ruolo di un giocatore a tua scelta.',
   },
 }
 

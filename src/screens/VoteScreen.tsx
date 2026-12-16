@@ -219,7 +219,7 @@ export default function VoteScreen() {
             }`}
             {...(allVoted ? springTap : {})}
           >
-            {isEternoDecision ? 'Conferma scelta' : tieBreak ? 'Conferma eliminazione' : 'Elimina il più votato'}
+            {isEternoDecision ? 'Conferma scelta' : tieBreak ? 'Conferma eliminazione' : 'Elimina chi ha più voti'}
           </motion.button>
         )}
       </div>

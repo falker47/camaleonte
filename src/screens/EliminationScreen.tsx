@@ -100,7 +100,7 @@ export default function EliminationScreen() {
           <p className="text-slate-300 text-sm mt-1">
             Continuerà a <span className="text-cyan-400 font-bold">votare</span> e potrà decidere le parità.
           </p>
-          <p className="text-slate-400 text-xs mt-1">Non darà indizi e non potrà essere votato.</p>
+          <p className="text-slate-400 text-xs mt-1">Non darà indizi e non riceverà voti.</p>
         </>
       ),
     })

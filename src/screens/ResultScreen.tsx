@@ -237,7 +237,7 @@ export default function ResultScreen() {
                 {hasCamaleonte && (
                   <div>
                     <div className="text-teal-400 font-semibold">Il Camaleonte — {CAMALEONTE_SURVIVAL_POINTS}{'\u00A0'}pt sopravvive / {CAMALEONTE_GUESS_POINTS}{'\u00A0'}pt indovina</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminato, può tentare di indovinare la parola dei Custodi</div>
+                    <div className="text-slate-400 mt-0.5">Se esce, può tentare di indovinare la parola dei Custodi</div>
                   </div>
                 )}
                 {hasTalpa && (
@@ -249,7 +249,7 @@ export default function ResultScreen() {
                 {players.some(p => p.specialRole === 'buffone') && (
                   <div>
                     <div className="text-red-400 font-semibold">Il Buffone — +{BUFFONE_BONUS_POINTS}{'\u00A0'}pt bonus</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminato al primo turno di votazione</div>
+                    <div className="text-slate-400 mt-0.5">Se esce al primo turno di votazione</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'eterno') && (
@@ -261,7 +261,7 @@ export default function ResultScreen() {
                 {players.some(p => p.specialRole === 'duellante') && (
                   <div>
                     <div className="text-blue-400 font-semibold">I Duellanti — ±{DUELLANTE_TRANSFER_POINTS}{'\u00A0'}pt trasferimento</div>
-                    <div className="text-slate-400 mt-0.5">Il primo dei due eliminato perde 1 pt, l'avversario ne guadagna 1. Pareggio se eliminati nello stesso turno.</div>
+                    <div className="text-slate-400 mt-0.5">Chi dei due esce per primo perde 1 pt, l'altro ne guadagna 1. Pareggio se escono nello stesso turno.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'romeo' || p.specialRole === 'giulietta') && (
@@ -273,13 +273,13 @@ export default function ResultScreen() {
                 {players.some(p => p.specialRole === 'riccio') && (
                   <div>
                     <div className="text-yellow-400 font-semibold">Il Riccio — colpo finale</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminato, sceglie un giocatore da trascinare con sé.</div>
+                    <div className="text-slate-400 mt-0.5">Se esce, sceglie un giocatore da trascinare con sé.</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'oracolo') && (
                   <div>
                     <div className="text-purple-400 font-semibold">L'Oracolo — rivelazione</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminato, svela il ruolo di un giocatore a sua scelta.</div>
+                    <div className="text-slate-400 mt-0.5">Se esce, svela il ruolo di un giocatore a sua scelta.</div>
                   </div>
                 )}
               </div>
