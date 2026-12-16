@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { vibrate } from '../utils/vibrate'
+import { byHeight } from '../utils/byHeight'
 
 // Letters only: the guess match ignores accents, apostrophes and hyphens.
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
@@ -10,7 +11,10 @@ interface Props {
   onEnter: () => void
 }
 
-const KEY = 'flex h-11 items-center justify-center rounded-lg border border-white/10 bg-white/[0.07] text-base font-semibold text-white transition-colors active:bg-teal-500/35 active:border-teal-400/40'
+const KEY = 'flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.07] font-semibold text-white transition-[background-color,border-color,transform] duration-75 active:scale-[0.94] active:bg-teal-500/35 active:border-teal-400/40'
+// 48px keys on a 640px phone, up to 60px on a tall one, where the screen has room.
+const KEY_SIZE = { height: byHeight(3, 3.75), fontSize: byHeight(1.125, 1.375) }
+const ROW_GAP = { gap: byHeight(0.375, 0.625) }
 
 /**
  * On-screen keyboard for the Camaleonte guess, so the native keyboard never
@@ -58,13 +62,13 @@ export default function WordKeyboard({ onKey, onEnter }: Props) {
   }, [])
 
   return (
-    <div className="flex w-full flex-col gap-1.5" aria-label="Tastiera">
+    <div className="flex w-full flex-col" style={ROW_GAP} aria-label="Tastiera">
       {ROWS.map((row, i) => (
         <div key={row} className="flex gap-1">
           {i === 1 && <div className="flex-[0.5]" />}
           {i === 2 && <div className="flex-[1.5]" />}
           {[...row].map(letter => (
-            <button key={letter} type="button" onClick={() => press(letter)} className={`${KEY} flex-1 uppercase`}>
+            <button key={letter} type="button" onClick={() => press(letter)} className={`${KEY} flex-1 uppercase`} style={KEY_SIZE}>
               {letter}
             </button>
           ))}
@@ -78,7 +82,8 @@ export default function WordKeyboard({ onKey, onEnter }: Props) {
               onPointerLeave={stopHold}
               onPointerCancel={stopHold}
               onContextMenu={e => e.preventDefault()}
-              className={`${KEY} flex-[1.5] text-lg`}
+              className={`${KEY} flex-[1.5]`}
+              style={KEY_SIZE}
             >
               ⌫
             </button>
@@ -87,7 +92,7 @@ export default function WordKeyboard({ onKey, onEnter }: Props) {
       ))}
       <div className="flex gap-1">
         <div className="flex-[1.5]" />
-        <button type="button" onClick={() => press(' ')} className={`${KEY} flex-[7]`}>
+        <button type="button" onClick={() => press(' ')} className={`${KEY} flex-[7]`} style={KEY_SIZE}>
           <span className="text-xs text-slate-400">spazio</span>
         </button>
         <div className="flex-[1.5]" />
