@@ -51,11 +51,9 @@ void Promise.all([
   import('./App'),
   import('./components/AppReady'),
   import('./store/gamePersistence'),
-  import('./store/achievementTracking'),
   import('./index.css'),
-]).then(([{ StrictMode, createElement }, { createRoot }, { default: App }, { default: AppReady }, { startGamePersistence }, { startAchievementTracking }]) => {
+]).then(([{ StrictMode, createElement }, { createRoot }, { default: App }, { default: AppReady }, { startGamePersistence }]) => {
   startGamePersistence()
-  startAchievementTracking()
 
   createRoot(document.getElementById('root')!, {
     onUncaughtError: showLaunchError,
