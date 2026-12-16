@@ -792,8 +792,9 @@ const PLAYER_MOVE = { type: 'spring', stiffness: 500, damping: 40 } as const
 /** Height of the lobby's rows of tiles (roles, Ruoli speciali and Categorie, Inizia
  *  partita), and the size of the faces and of the − + circles in the role tiles. */
 const LOBBY_ROW = byHeight(3.25, 4.25)
-const ROLE_FACE = byHeight(2.125, 2.5)
+const ROLE_FACE = byHeight(2, 2.375)
 const ROLE_DISC = byHeight(1.75, 2)
+const COUNT_CELL = { height: LOBBY_ROW }
 
 const BADGE_TONES = {
   teal: 'border-teal-300/25 text-teal-300',
@@ -811,12 +812,14 @@ function HangingBadge({ tone, className, children }: { tone: keyof typeof BADGE_
 
 /** A role count that rolls to its new value, so the civilians are seen to move: old and
  *  new number share one grid cell, and only transform and opacity animate. `live` reads
- *  the change aloud; not for the civilians, who change with every name typed. */
+ *  the change aloud; not for the civilians, who change with every name typed. Each number
+ *  is trimmed to its digits in a cell as tall as the tile: the digits themselves, not the
+ *  font's line, sit on the tile's middle line. */
 function RoleCount({ value, singular, plural, live = false }: { value: number; singular: string; plural: string; live?: boolean }) {
   return (
     <span
-      className="inline-grid min-w-[0.7em] justify-items-center overflow-hidden font-bold tabular-nums text-white"
-      style={{ fontSize: byHeight(1.375, 1.625), lineHeight: LOBBY_ROW }}
+      className="inline-grid min-w-[0.7em] justify-items-center overflow-hidden font-bold leading-none tabular-nums text-white"
+      style={{ fontSize: byHeight(1.375, 1.625) }}
       aria-live={live ? 'polite' : undefined}
     >
       <span className="sr-only">{value} {value === 1 ? singular : plural}</span>
@@ -824,7 +827,8 @@ function RoleCount({ value, singular, plural, live = false }: { value: number; s
         <motion.span
           key={value}
           aria-hidden="true"
-          className="[grid-area:1/1]"
+          className="[grid-area:1/1] content-center [text-box:trim-both_cap_alphabetic]"
+          style={COUNT_CELL}
           initial={{ y: '-60%', opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '60%', opacity: 0 }}
