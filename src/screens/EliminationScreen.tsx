@@ -56,7 +56,7 @@ export default function EliminationScreen() {
       key: 'camaleonte',
       border: 'rgba(20, 184, 166, 0.2)',
       title: <p className="text-teal-400 font-semibold">Il Camaleonte eliminato!</p>,
-      body: <p className="text-slate-400 text-sm mt-1">Potrà tentare di indovinare la parola dei civili per vincere ancora.</p>,
+      body: <p className="text-slate-400 text-sm mt-1">Potrà tentare di indovinare la parola dei Custodi per vincere ancora.</p>,
     })
   }
   if (role === 'talpa') {
@@ -86,7 +86,7 @@ export default function EliminationScreen() {
     sections.push({
       key: 'civile',
       border: 'rgba(244, 63, 94, 0.2)',
-      title: <p className="text-rose-400 font-semibold">Un civile eliminato!</p>,
+      title: <p className="text-rose-400 font-semibold">Fuori un Custode!</p>,
       body: <p className="text-slate-400 text-sm mt-1">Attenzione, gli impostori guadagnano terreno.</p>,
     })
   }

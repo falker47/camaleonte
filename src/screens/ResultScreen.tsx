@@ -74,8 +74,8 @@ export default function ResultScreen() {
   const poisoned = camaleonteCorrectIds.length > 0
   const kind = getRoundOutcomeKind(players, winner, camaleonteCorrectIds, config)
   const OUTCOME_TEXT: Record<RoundOutcomeKind, { title: string; text: string }> = {
-    civili: { title: 'I Civili vincono!', text: 'Tutti gli impostori sono stati eliminati.' },
-    camaleonte: { title: 'Il Camaleonte vince!', text: poisoned ? 'Ha indovinato la parola dei civili.' : 'È sopravvissuto fino alla fine.' },
+    civili: { title: 'I Custodi vincono!', text: 'Tutti gli impostori sono stati eliminati.' },
+    camaleonte: { title: 'Il Camaleonte vince!', text: poisoned ? 'Ha indovinato la parola dei Custodi.' : 'È sopravvissuto fino alla fine.' },
     talpa: { title: 'La Talpa vince!', text: 'È sopravvissuta fino alla fine.' },
     impostori: {
       title: 'Gli impostori vincono!',
@@ -227,7 +227,7 @@ export default function ResultScreen() {
                   🎯 Soglia sopravvivenza: <span className="text-white font-semibold">ultimi {getSurvivalThreshold(players.length)}</span>
                 </div>
                 <div>
-                  <div className="text-indigo-400 font-semibold">Civile — {civileWinPoints}{'\u00A0'}pt</div>
+                  <div className="text-indigo-400 font-semibold">Custode — {civileWinPoints}{'\u00A0'}pt</div>
                   <div className="text-slate-400 mt-0.5">
                     {hasCamaleonte
                       ? `Se tutti gli impostori vengono eliminati (ma ${getCivileWinPoints(players, true)}\u00A0pt se il Camaleonte indovina)`
@@ -237,13 +237,13 @@ export default function ResultScreen() {
                 {hasCamaleonte && (
                   <div>
                     <div className="text-teal-400 font-semibold">Il Camaleonte — {CAMALEONTE_SURVIVAL_POINTS}{'\u00A0'}pt sopravvive / {CAMALEONTE_GUESS_POINTS}{'\u00A0'}pt indovina</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminato, può tentare di indovinare la parola dei civili</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminato, può tentare di indovinare la parola dei Custodi</div>
                   </div>
                 )}
                 {hasTalpa && (
                   <div>
                     <div className="text-orange-500 font-semibold">La Talpa — {TALPA_WIN_POINTS}{'\u00A0'}pt sopravvive</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni civile eliminato (max {MAX_TALPA_PARTIAL_POINTS}{'\u00A0'}pt)</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni Custode eliminato (max {MAX_TALPA_PARTIAL_POINTS}{'\u00A0'}pt)</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'buffone') && (
