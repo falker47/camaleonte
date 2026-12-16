@@ -6,10 +6,17 @@ import { PlayersLeft } from '../components/RoleCounts'
 import { RoleAvatar } from '../components/RoleAvatar'
 import { vibrate } from '../utils/vibrate'
 import { fitFontSize } from '../utils/roundReveal'
+import { byHeight } from '../utils/byHeight'
+import { OUTCOME } from '../constants/outcomeLayout'
 import { springTap } from '../constants/animations'
 import { ROLE_FLASH_COLORS } from '../constants/roleColors'
 import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
 import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
+
+const CARD_PADDING = byHeight(0.625, 0.875)
+const SECTION_SPACE = byHeight(0.5, 0.75)
+// Space above and below the line between two sections of the card.
+const SECTION_DIVIDER = { marginTop: SECTION_SPACE, paddingTop: SECTION_SPACE }
 
 interface Section {
   key: string
@@ -143,8 +150,16 @@ export default function EliminationScreen() {
     })
   }
 
+  const fit = sections.length > 1 ? 'busy' : 'normal'
+  const picture = isCamaleonte
+    ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block w-auto" style={{ height: OUTCOME.mascot[fit] }} />
+    : role === 'talpa'
+      ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block w-auto" style={{ height: OUTCOME.face[fit] }} />
+      : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮'
+        : <RoleAvatar role="civile" ring={2} className="block" size={OUTCOME.face[fit]} />
+
   return (
-    <div className="flex flex-col items-center justify-center flex-1 px-5 py-[min(2rem,2.5vh)] gap-[min(2rem,3vh)]">
+    <div className="flex flex-col items-center justify-center flex-1 px-5" style={OUTCOME.screen}>
       {/* Background flash, skipped with "Riduci movimento" */}
       {!reduceMotion && (
         <motion.div
@@ -156,15 +171,14 @@ export default function EliminationScreen() {
         />
       )}
 
-      <div className="@container w-full flex flex-col items-center gap-2.5 relative z-10">
+      <div className="@container w-full flex flex-col items-center relative z-10" style={OUTCOME.hero}>
         <motion.div
           className="text-6xl"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
         >
-          {/* Approved sizes (112 / 96px) on normal phones, a little smaller on short screens. */}
-          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block h-[min(7rem,15vh)] w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block h-[min(6rem,13vh)] w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : <RoleAvatar role="civile" ring={2} className="block size-[min(6rem,13vh)]" />}
+          {picture}
         </motion.div>
         <p className="text-slate-400 text-sm uppercase tracking-widest">
           {postRiccioStrike ? '🦔 Colpito dal Riccio' : 'Fuori dal gioco'}
@@ -210,14 +224,18 @@ export default function EliminationScreen() {
 
       {sections.length > 0 && (
         <motion.div
-          className="glass rounded-2xl px-5 py-3.5 text-center w-full max-w-xs relative z-10"
-          style={{ borderColor: sections[0].border }}
+          className="glass rounded-2xl px-5 text-center w-full max-w-xs relative z-10"
+          style={{ borderColor: sections[0].border, paddingBlock: CARD_PADDING }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
           {sections.map((section, i) => (
-            <div key={section.key} className={i > 0 ? 'mt-3 border-t border-white/10 pt-3' : ''}>
+            <div
+              key={section.key}
+              className={i > 0 ? 'border-t border-white/10' : undefined}
+              style={i > 0 ? SECTION_DIVIDER : undefined}
+            >
               {section.title}
               {section.body}
             </div>
@@ -229,7 +247,8 @@ export default function EliminationScreen() {
 
       <motion.button
         onClick={() => { if (processing.current) return; processing.current = true; vibrate(30); confirmElimination() }}
-        className="w-full max-w-xs glass-button font-bold py-5 rounded-2xl text-lg relative z-10"
+        className="w-full max-w-xs glass-button font-bold rounded-2xl text-lg relative z-10"
+        style={OUTCOME.button}
         {...springTap}
       >
         {isCamaleonte ? 'Vai al tentativo →' : 'Continua →'}
