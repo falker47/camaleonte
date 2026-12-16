@@ -93,9 +93,10 @@ export function fitsTile(name: string): boolean {
  * nearest size container (`@container`), between `minPx` and `maxPx`.
  * With `wholeLine` the whole text is kept on one line, not just its widest word.
  * Below `minPx` the text is allowed to wrap instead of becoming unreadable.
+ * `leadEm` reserves room for something before the text on the same line (an icon), in em.
  */
-export function fitFontSize(text: string, maxPx: number, minPx = 12, wholeLine = false): string {
-  const em = wholeLine ? Math.max(0.6, textWidthEm(text)) * SAFETY : widestWordEm(text)
+export function fitFontSize(text: string, maxPx: number, minPx = 12, wholeLine = false, leadEm = 0): string {
+  const em = (wholeLine ? Math.max(0.6, textWidthEm(text)) * SAFETY : widestWordEm(text)) + leadEm
   return `clamp(${minPx}px, calc(100cqi / ${em.toFixed(2)}), ${maxPx}px)`
 }
 

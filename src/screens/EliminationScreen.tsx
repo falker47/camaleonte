@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import RoleTag from '../components/RoleTag'
-import RoleCounts from '../components/RoleCounts'
+import { PlayersLeft } from '../components/RoleCounts'
 import { RoleAvatar } from '../components/RoleAvatar'
 import { vibrate } from '../utils/vibrate'
 import { fitFontSize } from '../utils/roundReveal'
@@ -225,15 +225,7 @@ export default function EliminationScreen() {
         </motion.div>
       )}
 
-      <motion.div
-        className="w-full max-w-xs relative z-10"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">Restano in gioco</p>
-        <RoleCounts players={afterThis} />
-      </motion.div>
+      <PlayersLeft players={afterThis} />
 
       <motion.button
         onClick={() => { if (processing.current) return; processing.current = true; vibrate(30); confirmElimination() }}

@@ -6,7 +6,7 @@ import { CAMALEONTE_GUESS_POINTS } from '../constants/gameConfig'
 import { createInitialGuessSession, GUESS_SECONDS } from '../store/gameSnapshot'
 import { getSessionResultScreen } from '../utils/gameDuration'
 import WordKeyboard from '../components/WordKeyboard'
-import RoleCounts from '../components/RoleCounts'
+import { PlayersLeft } from '../components/RoleCounts'
 import { RoleAvatar } from '../components/RoleAvatar'
 import { hasOpenOverlay } from '../hooks/useBackClose'
 import { fitFontSize } from '../utils/roundReveal'
@@ -17,14 +17,15 @@ import { useSettled } from '../hooks/useSettled'
 const MAX_GUESS_LENGTH = 40
 
 const QUESTION = 'Qual è la parola dei Custodi?'
-// Two capitals stand in for the face before the question, so the whole line fits.
-const QUESTION_SIZE = fitFontSize(`MM${QUESTION}`, 26, 16, true)
+// The whole question on one line, after the face: 1.3em wide plus a 0.4em gap (its classes below).
+const QUESTION_SIZE = fitFontSize(QUESTION, 26, 16, true, 1.7)
 
 // The input screen grows with the phone's height: compact on 640px, roomy from 900px.
 const INPUT_SPACING = { paddingTop: byHeight(0.5, 1), gap: byHeight(0.75, 1) }
 const TOP_GAP = { gap: byHeight(0.625, 1.5) }
-const RING = { width: byHeight(3.5, 5.5), height: byHeight(3.5, 5.5) }
-const RING_NUMBER = { fontSize: byHeight(1.375, 2.125) }
+const RING_SIZE = byHeight(3.5, 5.5)
+const RING = { width: RING_SIZE, height: RING_SIZE }
+const RING_NUMBER = { fontSize: `calc(${RING_SIZE} * 0.39)` }
 const ANSWER = { minHeight: byHeight(3.25, 4.25), fontSize: byHeight(1.125, 1.5) }
 const SUBMIT = { paddingBlock: byHeight(0.875, 1.25) }
 
@@ -184,7 +185,7 @@ export default function GuessScreen() {
           <Countdown left={timeLeft} />
           <div className="@container flex w-full flex-col items-center gap-2">
             <h2 className="whitespace-nowrap font-black text-white text-center" style={{ fontSize: QUESTION_SIZE }}>
-              <RoleAvatar role="civile" ring={2} className="mr-2 inline-block size-[1.3em] align-[-0.3em]" />
+              <RoleAvatar role="civile" ring={2} className="mr-[0.4em] inline-block size-[1.3em] align-[-0.3em]" />
               {QUESTION}
             </h2>
             <p className="text-slate-400 text-center text-sm max-w-xs short:hidden">
@@ -276,15 +277,7 @@ export default function GuessScreen() {
         </motion.span>
       </div>
 
-      <motion.div
-        className="w-full max-w-xs relative z-10"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">Restano in gioco</p>
-        <RoleCounts players={players} />
-      </motion.div>
+      <PlayersLeft players={players} />
 
       <motion.button
         onClick={handleContinue}

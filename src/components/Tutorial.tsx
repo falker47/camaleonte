@@ -9,6 +9,7 @@ import { AGE_BAND_OPTIONS } from '../constants/gameConfig'
 import type { AgeBand, Role } from '../store/types'
 import { AgeChips, getAgeColor } from './AgeChips'
 import { RoleAvatar } from './RoleAvatar'
+import { GUESS_SECONDS } from '../store/gameSnapshot'
 
 /** Scene pieces enter one after the other, every time their step opens. */
 const pop = (i: number, base = 0.15) => ({
@@ -176,7 +177,7 @@ function LastChanceScene() {
           animate={{ opacity: [1, 0.55, 1] }}
           transition={{ duration: 1, repeat: Infinity }}
         >
-          ⏱ 60 secondi
+          ⏱ {GUESS_SECONDS} secondi
         </motion.span>
         <div className="flex items-center gap-1.5 rounded-lg border border-teal-300/40 bg-slate-950/70 px-2.5 py-1">
           <motion.span
@@ -301,7 +302,7 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'L\'ultima chance',
-    text: 'Il Camaleonte eliminato ha 60 secondi per indovinare la parola dei Custodi e prendere punti lo stesso. Per questo conviene scovarlo presto, perché più indizi ascolta, più gli è facile indovinare.',
+    text: `Il Camaleonte eliminato ha ${GUESS_SECONDS} secondi per indovinare la parola dei Custodi e prendere punti lo stesso. Per questo conviene scovarlo presto, perché più indizi ascolta, più gli è facile indovinare.`,
     Scene: LastChanceScene,
   },
   {
