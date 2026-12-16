@@ -2,6 +2,8 @@ import { useRef, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import RoleTag from '../components/RoleTag'
+import RoleCounts from '../components/RoleCounts'
+import { RoleAvatar } from '../components/RoleAvatar'
 import { vibrate } from '../utils/vibrate'
 import { fitFontSize } from '../utils/roundReveal'
 import { springTap } from '../constants/animations'
@@ -41,10 +43,10 @@ export default function EliminationScreen() {
       ?? players.find(p => (p.specialRole === 'romeo' || p.specialRole === 'giulietta') && p.id !== eliminatedThisTurno.id && !p.eliminated))
     : null
 
-  // Count remaining impostors (excluding the one being eliminated right now)
-  const remainingCamaleonti = players.filter(p => !p.eliminated && p.role === 'camaleonte' && p.id !== eliminatedThisTurno.id).length
-  const remainingTalpe = players.filter(p => !p.eliminated && p.role === 'talpa' && p.id !== eliminatedThisTurno.id).length
-  const remainingImpostors = remainingCamaleonti + remainingTalpe
+  // Who stays once this elimination (and the linked partner's) is confirmed.
+  const leavingIds = [eliminatedThisTurno.id, linkedPartner?.id]
+  const afterThis = players.map(p => (leavingIds.includes(p.id) ? { ...p, eliminated: true } : p))
+  const noImpostorsLeft = !afterThis.some(p => !p.eliminated && p.role !== 'civile')
 
   // Every message goes in one card, one section each, so even the busiest
   // elimination (role + special role + linked partner) fits a short phone screen.
@@ -54,16 +56,7 @@ export default function EliminationScreen() {
       key: 'camaleonte',
       border: 'rgba(20, 184, 166, 0.2)',
       title: <p className="text-teal-400 font-semibold">Il Camaleonte eliminato!</p>,
-      body: (
-        <>
-          <p className="text-slate-400 text-sm mt-1">Potrà tentare di indovinare la parola dei civili per vincere ancora.</p>
-          {remainingTalpe > 0 && (
-            <p className="text-orange-500/70 text-xs mt-1.5">
-              Attenzione: {remainingTalpe === 1 ? 'c\'è ancora 1 talpa' : `ci sono ancora ${remainingTalpe} talpe`} in gioco!
-            </p>
-          )}
-        </>
-      ),
+      body: <p className="text-slate-400 text-sm mt-1">Potrà tentare di indovinare la parola dei civili per vincere ancora.</p>,
     })
   }
   if (role === 'talpa') {
@@ -71,13 +64,7 @@ export default function EliminationScreen() {
       key: 'talpa',
       border: 'rgba(234, 88, 12, 0.2)',
       title: <p className="text-orange-500 font-semibold">La Talpa scoperta!</p>,
-      body: remainingImpostors > 0 ? (
-        <p className="text-slate-400 text-sm mt-1">
-          {remainingImpostors === 1 ? 'Resta ancora 1 impostore' : `Restano ancora ${remainingImpostors} impostori`} da trovare.
-        </p>
-      ) : (
-        <p className="text-slate-400 text-sm mt-1">Era l'ultima!</p>
-      ),
+      body: noImpostorsLeft ? <p className="text-slate-400 text-sm mt-1">Era l'ultima!</p> : null,
     })
   }
   if (role === 'civile' && isBuffoneBonus) {
@@ -150,7 +137,7 @@ export default function EliminationScreen() {
       body: (
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-slate-300 text-sm">
           <span>Esce anche <span className="text-rose-300 font-bold">{linkedPartner.name}</span>!</span>
-          <RoleTag role={linkedPartner.role} size="md" />
+          <RoleTag role={linkedPartner.role} size="md" face />
         </div>
       ),
     })
@@ -177,7 +164,7 @@ export default function EliminationScreen() {
           transition={{ type: 'spring', stiffness: 300, damping: 15 }}
         >
           {/* Approved sizes (112 / 96px) on normal phones, a little smaller on short screens. */}
-          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block h-[min(7rem,15vh)] w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block h-[min(6rem,13vh)] w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : '😇'}
+          {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="block h-[min(7rem,15vh)] w-auto" /> : role === 'talpa' ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="block h-[min(6rem,13vh)] w-auto" /> : isBuffoneBonus ? '🃏' : isEterno ? '🎐' : isRiccio ? '🦔' : isOracolo ? '🔮' : <RoleAvatar role="civile" ring={2} className="block h-[min(6rem,13vh)] w-[min(6rem,13vh)]" />}
         </motion.div>
         <p className="text-slate-400 text-sm uppercase tracking-widest">
           {postRiccioStrike ? '🦔 Colpito dal Riccio' : 'Fuori dal gioco'}
@@ -237,6 +224,16 @@ export default function EliminationScreen() {
           ))}
         </motion.div>
       )}
+
+      <motion.div
+        className="w-full max-w-xs relative z-10"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+      >
+        <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">Restano in gioco</p>
+        <RoleCounts players={afterThis} />
+      </motion.div>
 
       <motion.button
         onClick={() => { if (processing.current) return; processing.current = true; vibrate(30); confirmElimination() }}
