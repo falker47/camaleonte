@@ -243,7 +243,7 @@ export default function ResultScreen() {
                 {hasTalpa && (
                   <div>
                     <div className="text-orange-500 font-semibold">La Talpa — {TALPA_WIN_POINTS}{'\u00A0'}pt sopravvive</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni Custode eliminato (max {MAX_TALPA_PARTIAL_POINTS}{'\u00A0'}pt)</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni Custode già fuori (max {MAX_TALPA_PARTIAL_POINTS}{'\u00A0'}pt)</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'buffone') && (
