@@ -109,7 +109,7 @@ export default function RoundScreen() {
       {active.some(p => p.specialRole === 'riccio') && isLastChance && (
         <div className="glass rounded-xl px-4 py-3 border border-yellow-400/20">
           <p className="text-yellow-400 text-sm font-semibold">🦔 Il Riccio potrebbe ribaltare tutto!</p>
-          <p className="text-slate-400 text-xs mt-1">Se eliminato, potrà trascinare un altro giocatore con sé.</p>
+          <p className="text-slate-400 text-xs mt-1">Se esce, potrà trascinare un altro giocatore con sé.</p>
         </div>
       )}
 

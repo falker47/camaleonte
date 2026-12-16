@@ -34,11 +34,11 @@ const TALPA_ROWS: ScoreRow[] = [
 
 // Same order and names as the Setup panel; only two roles change the points.
 const SPECIAL_ROLES = [
-  { name: "🔮 L'Oracolo", color: 'text-purple-400', effect: 'Se eliminato, svela il ruolo di un giocatore.' },
-  { name: '🦔 Il Riccio', color: 'text-yellow-400', effect: 'Se eliminato, trascina con sé un altro giocatore.' },
-  { name: '⚔️ I Duellanti', color: 'text-blue-400', effect: `Il primo eliminato cede ${pt(DUELLANTE_TRANSFER_POINTS)} all'altro. Se escono nello stesso turno, nessuno perde punti.`, points: true },
-  { name: '🃏 Il Buffone', color: 'text-red-400', effect: `+${pt(BUFFONE_BONUS_POINTS)} se eliminato al 1° turno.`, points: true },
-  { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: 'Vota anche da eliminato; in parità decide chi esce.' },
+  { name: "🔮 L'Oracolo", color: 'text-purple-400', effect: 'Se esce, svela il ruolo di un giocatore.' },
+  { name: '🦔 Il Riccio', color: 'text-yellow-400', effect: 'Se esce, trascina con sé un altro giocatore.' },
+  { name: '⚔️ I Duellanti', color: 'text-blue-400', effect: `Chi esce per primo cede ${pt(DUELLANTE_TRANSFER_POINTS)} all'altro. Se escono nello stesso turno, nessuno perde punti.`, points: true },
+  { name: '🃏 Il Buffone', color: 'text-red-400', effect: `+${pt(BUFFONE_BONUS_POINTS)} se esce al 1° turno.`, points: true },
+  { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: 'Vota anche quando è fuori; in parità decide chi esce.' },
   { name: '💕 Romeo e Giulietta', color: 'text-rose-300', effect: "Se uno cade, cade anche l'altro." },
 ]
 

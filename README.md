@@ -48,12 +48,12 @@ Puoi attivare sei ruoli opzionali per rendere le partite più imprevedibili.
 
 | Ruolo | Min. giocatori | Abilità |
 |---|---:|---|
-| **Buffone** | 5 | Guadagna 2 punti bonus se viene eliminato al primo turno. |
+| **Buffone** | 5 | Guadagna 2 punti bonus se esce al primo turno. |
 | **L'Eterno** | 4 | Continua a votare dopo l'eliminazione e decide chi eliminare in caso di parità. |
-| **Duellanti** | 4 | Due giocatori diventano rivali: il primo eliminato perde un punto, che passa all'altro. |
-| **Romeo & Giulietta** | 5 | Se uno dei due viene eliminato, viene eliminato anche l'altro. |
-| **Riccio** | 5 | Quando viene eliminato, può trascinare con sé un altro giocatore. |
-| **Oracolo** | 4 | Quando viene eliminato, può rivelare il ruolo di un altro giocatore. |
+| **Duellanti** | 4 | Due giocatori diventano rivali: chi esce per primo perde un punto, che passa all'altro. |
+| **Romeo & Giulietta** | 5 | Se uno dei due esce, esce anche l'altro. |
+| **Riccio** | 5 | Quando esce, può trascinare con sé un altro giocatore. |
+| **Oracolo** | 4 | Quando esce, può rivelare il ruolo di un altro giocatore. |
 
 I ruoli speciali si aggiungono ai ruoli principali e non richiedono altri dispositivi.
 
