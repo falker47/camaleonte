@@ -34,8 +34,11 @@ export function getSuggestedCategoryHint(playerCount: number): boolean {
 
 // --- Scoring ---
 
+// Civili who find two or more impostors score more: with one impostor they win
+// most manche, with more they win about half. A right guess takes one point off.
 export const CIVILE_WIN_POINTS = 2
-export const CIVILE_POISONED_POINTS = 1
+export const CIVILE_WIN_POINTS_MANY_IMPOSTORS = 3
+export const CIVILE_POISON_MALUS = 1
 // The same at every group size. The Camaleonte has no word, so surviving is the
 // hardest win of all, and always worth more than guessing once caught.
 export const CAMALEONTE_SURVIVAL_POINTS = 5
@@ -44,6 +47,13 @@ export const TALPA_WIN_POINTS = 4
 export const BUFFONE_BONUS_POINTS = 2
 export const DUELLANTE_TRANSFER_POINTS = 1
 export const MAX_TALPA_PARTIAL_POINTS = 2
+
+/** Points of each Civile when the Civili win; `poisoned`: a Camaleonte guessed the word. */
+export function getCivileWinPoints(players: Player[], poisoned = false): number {
+  const impostors = players.filter(p => p.role === 'camaleonte' || p.role === 'talpa').length
+  const points = impostors >= 2 ? CIVILE_WIN_POINTS_MANY_IMPOSTORS : CIVILE_WIN_POINTS
+  return poisoned ? points - CIVILE_POISON_MALUS : points
+}
 
 /** An eliminated Talpa scores the Civili eliminated in earlier turni, at most 2. */
 function getTalpaPartialPoints(players: Player[], talpaTurno: number): number {
@@ -75,13 +85,13 @@ export function calcFinalScores(
 ): { scores: Record<string, number>; roundScores: Record<string, number> } {
   const roundScores: Record<string, number> = {}
   const scores = { ...prevScores }
-  const camaleontePoisoned = camaleonteCorrectIds.size > 0
+  const civileWinPoints = getCivileWinPoints(players, camaleonteCorrectIds.size > 0)
 
   for (const p of players) {
     let pts = 0
 
     if (winner === 'civilians') {
-      if (p.role === 'civile') pts = camaleontePoisoned ? CIVILE_POISONED_POINTS : CIVILE_WIN_POINTS
+      if (p.role === 'civile') pts = civileWinPoints
       if (p.role === 'camaleonte' && camaleonteCorrectIds.has(p.id)) pts = CAMALEONTE_GUESS_POINTS
       if (p.role === 'talpa' && p.eliminated) pts = getTalpaPartialPoints(players, p.eliminatedInTurno ?? 0)
     }
