@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import { springTap } from '../constants/animations'
-import { getCamaleonteGuessPoints } from '../constants/gameConfig'
+import { CAMALEONTE_GUESS_POINTS } from '../constants/gameConfig'
 import { createInitialGuessSession } from '../store/gameSnapshot'
 import { getSessionResultScreen } from '../utils/gameDuration'
 import WordKeyboard from '../components/WordKeyboard'
@@ -14,7 +14,6 @@ const MAX_GUESS_LENGTH = 40
 export default function GuessScreen() {
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
   const linkedEliminatedThisTurno = useGameStore(s => s.linkedEliminatedThisTurno)
-  const players = useGameStore(s => s.players)
   const submitCamaleonteGuess = useGameStore(s => s.submitCamaleonteGuess)
   const camaleonteGuessResult = useGameStore(s => s.camaleonteGuessResult)
   const winner = useGameStore(s => s.winner)
@@ -22,7 +21,6 @@ export default function GuessScreen() {
   const guessSession = useGameStore(s => s.guessSession)
   const setGuessSession = useGameStore(s => s.setGuessSession)
 
-  const camaleonteGuessPoints = getCamaleonteGuessPoints(players.length)
   const { phase, draft: guess, timeLeft, privacyLocked } = guessSession
 
   const gameOver = winner !== null
@@ -193,7 +191,7 @@ export default function GuessScreen() {
           <div className="text-6xl">🎉</div>
           <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(52, 211, 153, 0.2)' }}>
             <p className="text-emerald-300 font-bold text-lg">Parola indovinata!</p>
-            <p className="text-white text-sm mt-1">{eliminatedThisTurno?.name} guadagna {camaleonteGuessPoints} punti</p>
+            <p className="text-white text-sm mt-1">{eliminatedThisTurno?.name} guadagna {CAMALEONTE_GUESS_POINTS} punti</p>
           </div>
           {!gameOver && (
             <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(251, 191, 36, 0.2)' }}>

@@ -11,6 +11,7 @@ import { BUNTING_COLORS } from '../components/HomeDecorations'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 import { formatMancheProgress } from '../utils/gameDuration'
+import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, CIVILE_POISONED_POINTS, CIVILE_WIN_POINTS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS } from '../constants/gameConfig'
 
 function AnimatedScore({ value }: { value: number }) {
   const displayValue = useAnimatedValue(value)
@@ -225,28 +226,28 @@ export default function ResultScreen() {
                   🎯 Soglia sopravvivenza: <span className="text-white font-semibold">ultimi {getSurvivalThreshold(players.length)}</span>
                 </div>
                 <div>
-                  <div className="text-indigo-400 font-semibold">Civile — 2{'\u00A0'}pt</div>
+                  <div className="text-indigo-400 font-semibold">Civile — {CIVILE_WIN_POINTS}{'\u00A0'}pt</div>
                   <div className="text-slate-400 mt-0.5">
                     {hasCamaleonte
-                      ? 'Se tutti gli impostori vengono eliminati (ma 1\u00A0pt solo se il Camaleonte indovina)'
+                      ? `Se tutti gli impostori vengono eliminati (ma ${CIVILE_POISONED_POINTS}\u00A0pt solo se il Camaleonte indovina)`
                       : 'Se tutti gli impostori vengono eliminati'}
                   </div>
                 </div>
                 {hasCamaleonte && (
                   <div>
-                    <div className="text-teal-400 font-semibold">Il Camaleonte — {players.length <= 4 ? '4' : '3'}{'\u00A0'}pt indovina / {players.length <= 4 ? '3' : '4'}{'\u00A0'}pt sopravvive</div>
+                    <div className="text-teal-400 font-semibold">Il Camaleonte — {CAMALEONTE_SURVIVAL_POINTS}{'\u00A0'}pt sopravvive / {CAMALEONTE_GUESS_POINTS}{'\u00A0'}pt indovina</div>
                     <div className="text-slate-400 mt-0.5">Se eliminato, può tentare di indovinare la parola dei civili</div>
                   </div>
                 )}
                 {hasTalpa && (
                   <div>
-                    <div className="text-orange-500 font-semibold">La Talpa — {players.length <= 4 ? '3' : '4'}{'\u00A0'}pt sopravvive</div>
-                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni civile eliminato (max 2{'\u00A0'}pt)</div>
+                    <div className="text-orange-500 font-semibold">La Talpa — {TALPA_WIN_POINTS}{'\u00A0'}pt sopravvive</div>
+                    <div className="text-slate-400 mt-0.5">Se eliminata: +1{'\u00A0'}pt per ogni civile eliminato (max {MAX_TALPA_PARTIAL_POINTS}{'\u00A0'}pt)</div>
                   </div>
                 )}
                 {players.some(p => p.specialRole === 'buffone') && (
                   <div>
-                    <div className="text-red-400 font-semibold">Il Buffone — +2{'\u00A0'}pt bonus</div>
+                    <div className="text-red-400 font-semibold">Il Buffone — +{BUFFONE_BONUS_POINTS}{'\u00A0'}pt bonus</div>
                     <div className="text-slate-400 mt-0.5">Se eliminato al primo turno di votazione</div>
                   </div>
                 )}
@@ -258,7 +259,7 @@ export default function ResultScreen() {
                 )}
                 {players.some(p => p.specialRole === 'duellante') && (
                   <div>
-                    <div className="text-blue-400 font-semibold">I Duellanti — ±1{'\u00A0'}pt trasferimento</div>
+                    <div className="text-blue-400 font-semibold">I Duellanti — ±{DUELLANTE_TRANSFER_POINTS}{'\u00A0'}pt trasferimento</div>
                     <div className="text-slate-400 mt-0.5">Il primo dei due eliminato perde 1 pt, l'avversario ne guadagna 1. Pareggio se eliminati nello stesso turno.</div>
                   </div>
                 )}
