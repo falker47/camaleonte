@@ -4,7 +4,7 @@ import { wordPairs } from '../data/wordPairs'
 import { shuffle } from '../utils/shuffle'
 import { getAgeBand, getExcludedCategories, getWordsForAge, getWordsLeftOut, pickWordPair } from '../utils/pickWordPair'
 import { assignRoles } from '../utils/assignRoles'
-import { checkWinCondition } from '../utils/winCondition'
+import { checkWinCondition, clampRoleCounts } from '../utils/winCondition'
 import { createKnownWords, isCamaleonteGuessRight } from '../utils/matchWord'
 import { toCustomWordPairs, type CustomEntry } from '../utils/customWords'
 import { getAliases, getAllAliases } from '../data/wordAliases'
@@ -148,7 +148,10 @@ export const useGameStore = create<GameState>((set, get) => ({
   })),
 
   startGame: (reason = 'initial') => {
-    const { playerNames, config, seenPairKeys, customWords, manche, scores, roundScores } = get()
+    const { playerNames, config: savedConfig, seenPairKeys, customWords, manche, scores, roundScores } = get()
+    // A save from before the limit can hold more impostors than the Civili can vote out.
+    const [camaleonteCount, talpaCount] = clampRoleCounts(playerNames.length, savedConfig.camaleonteCount, savedConfig.talpaCount)
+    const config = { ...savedConfig, camaleonteCount, talpaCount }
 
     if (reason === 'continue' && !canStartNextManche(manche, playerNames.length, config.duration)) return
 
@@ -182,6 +185,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
     const players = assignRoles(playerNames, config, pair)
     set({
+      config,
       players,
       wordPair: pair,
       seenPairKeys: seenKeys,

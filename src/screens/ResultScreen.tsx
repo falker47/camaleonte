@@ -11,7 +11,7 @@ import { BUNTING_COLORS } from '../components/HomeDecorations'
 import { useAnimatedValue } from '../hooks/useAnimatedValue'
 import { springTap } from '../constants/animations'
 import { formatMancheProgress } from '../utils/gameDuration'
-import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, CIVILE_POISONED_POINTS, CIVILE_WIN_POINTS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS } from '../constants/gameConfig'
+import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS, getCivileWinPoints } from '../constants/gameConfig'
 
 function AnimatedScore({ value }: { value: number }) {
   const displayValue = useAnimatedValue(value)
@@ -64,6 +64,7 @@ export default function ResultScreen() {
   const config = useGameStore(s => s.config)
   const hasCamaleonte = config.camaleonteCount > 0
   const hasTalpa = config.talpaCount > 0
+  const civileWinPoints = getCivileWinPoints(players)
   const mancheProgress = formatMancheProgress(manche, players.length, config.duration)
 
   const [showLegend, setShowLegend] = useState(false)
@@ -226,10 +227,10 @@ export default function ResultScreen() {
                   🎯 Soglia sopravvivenza: <span className="text-white font-semibold">ultimi {getSurvivalThreshold(players.length)}</span>
                 </div>
                 <div>
-                  <div className="text-indigo-400 font-semibold">Civile — {CIVILE_WIN_POINTS}{'\u00A0'}pt</div>
+                  <div className="text-indigo-400 font-semibold">Civile — {civileWinPoints}{'\u00A0'}pt</div>
                   <div className="text-slate-400 mt-0.5">
                     {hasCamaleonte
-                      ? `Se tutti gli impostori vengono eliminati (ma ${CIVILE_POISONED_POINTS}\u00A0pt solo se il Camaleonte indovina)`
+                      ? `Se tutti gli impostori vengono eliminati (ma ${getCivileWinPoints(players, true)}\u00A0pt se il Camaleonte indovina)`
                       : 'Se tutti gli impostori vengono eliminati'}
                   </div>
                 </div>

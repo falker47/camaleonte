@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 import { useDialog } from '../hooks/useDialog'
-import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, CIVILE_POISONED_POINTS, CIVILE_WIN_POINTS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS } from '../constants/gameConfig'
+import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, CIVILE_POISON_MALUS, CIVILE_WIN_POINTS, CIVILE_WIN_POINTS_MANY_IMPOSTORS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS } from '../constants/gameConfig'
 
 const pt = (n: number) => `${n}\u00A0pt`
 
@@ -14,8 +14,9 @@ const SURVIVAL_THRESHOLDS = [
 ]
 
 const CIVILE_ROWS: ScoreRow[] = [
-  { scenario: 'Tutti gli impostori eliminati', points: pt(CIVILE_WIN_POINTS) },
-  { scenario: 'Impostori eliminati, ma Camaleonte indovina', points: pt(CIVILE_POISONED_POINTS), color: 'text-amber-400' },
+  { scenario: "Eliminano l'unico impostore", points: pt(CIVILE_WIN_POINTS) },
+  { scenario: 'Eliminano 2 o più impostori', points: pt(CIVILE_WIN_POINTS_MANY_IMPOSTORS) },
+  { scenario: 'Ma il Camaleonte indovina', points: `${pt(CIVILE_POISON_MALUS)} in meno`, color: 'text-amber-400' },
   { scenario: 'Impostori sopravvivono', points: pt(0), color: 'text-slate-500' },
 ]
 

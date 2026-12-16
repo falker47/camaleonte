@@ -26,6 +26,7 @@ import { getAgeBand, getExcludedCategories, getWordCategories, isPairAllowed } f
 import { getPlayerGridLayout, getPlayerGridMinHeight, PLAYER_GRID_FULL_HEIGHT, PLAYER_GRID_GAP } from '../utils/playerGridLayout'
 import { getInitialSetup } from '../utils/setupDefaults'
 import { CUSTOM_CATEGORY, addCustomEntry, getActiveExclusions, toCustomWordPairs } from '../utils/customWords'
+import { clampRoleCounts, getMaxImpostors } from '../utils/winCondition'
 
 const DURATION_OPTIONS: { value: GameDuration; valueLabel: string; unitLabel: string }[] = [
   { value: 1, valueLabel: '1', unitLabel: 'giro' },
@@ -155,9 +156,7 @@ export default function SetupScreen() {
 
   // Clamp role counts when players are removed
   useEffect(() => {
-    const maxTotal = Math.max(0, validNames.length - 2)
-    const clampedCam = Math.min(camaleonteCount, MAX_CAMALEONTE, Math.max(0, maxTotal - talpaCount))
-    const clampedTalpa = Math.min(talpaCount, MAX_TALPE, Math.max(0, maxTotal - clampedCam))
+    const [clampedCam, clampedTalpa] = clampRoleCounts(validNames.length, camaleonteCount, talpaCount)
     if (clampedCam !== camaleonteCount) setCamaleonteCount(clampedCam)
     if (clampedTalpa !== talpaCount) setTalpaCount(clampedTalpa)
   }, [validNames.length, camaleonteCount, talpaCount])
@@ -247,8 +246,8 @@ export default function SetupScreen() {
     setDuration(value)
   }
 
-  // Dynamic max: always guarantee at least 2 civilians
-  const maxTotalImpostors = Math.max(0, validNames.length - 2)
+  // Dynamic max: never more impostors than the Civili can vote out
+  const maxTotalImpostors = getMaxImpostors(validNames.length)
   const effectiveMaxCamaleonte = Math.min(MAX_CAMALEONTE, Math.max(0, maxTotalImpostors - talpaCount))
   const effectiveMaxTalpa = Math.min(MAX_TALPE, Math.max(0, maxTotalImpostors - camaleonteCount))
 
@@ -339,7 +338,7 @@ export default function SetupScreen() {
   const canStart =
     validNames.length >= 3 &&
     impostorCount >= 1 &&
-    impostorCount < validNames.length - 1 &&
+    impostorCount <= maxTotalImpostors &&
     !hasDuplicates &&
     !hasEmptySlots &&
     deck.size > 0

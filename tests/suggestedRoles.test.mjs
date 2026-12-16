@@ -7,6 +7,7 @@ import {
   SUGGESTED_ROLES,
   getSuggestedCategoryHint,
 } from '../.test-build/constants/gameConfig.js'
+import { getMaxImpostors } from '../.test-build/utils/winCondition.js'
 
 test('3-4 players suggest 1 Camaleonte and 0 Talpe', () => {
   assert.deepEqual(SUGGESTED_ROLES[3], [1, 0])
@@ -40,6 +41,6 @@ test('every suggestion is startable from the setup', () => {
     assert.ok(camaleonti <= MAX_CAMALEONTE, `${playerCount} players: too many Camaleonti`)
     assert.ok(talpe <= MAX_TALPE, `${playerCount} players: too many Talpe`)
     assert.ok(impostors >= 1, `${playerCount} players: no impostor`)
-    assert.ok(impostors <= playerCount - 2, `${playerCount} players: fewer than 2 Civili`)
+    assert.ok(impostors <= getMaxImpostors(playerCount), `${playerCount} players: more impostors than the Civili can vote out`)
   }
 })

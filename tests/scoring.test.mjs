@@ -45,6 +45,12 @@ test('a Talpa scores at most 2, and not for Civili out in her own turno', () => 
   assert.equal(calcFinalScores(sameTurno, 'civilians', new Set(), {}).roundScores.T, 0)
 })
 
+test('civili win: 3 pt each against two or more impostors, 2 after a right guess', () => {
+  const vsTwo = [player('M', 'camaleonte', { out: 1 }), player('T', 'talpa', { out: 2 }), ...civili(4)]
+  assert.equal(calcFinalScores(vsTwo, 'civilians', new Set(), {}).roundScores.C1, 3)
+  assert.equal(calcFinalScores(vsTwo, 'civilians', new Set(['M']), {}).roundScores.C1, 2)
+})
+
 test('a right guess leaves the Civili 1 pt and gives the Camaleonte 3', () => {
   const players = [player('M', 'camaleonte', { out: 1 }), ...civili(3)]
   const { roundScores } = calcFinalScores(players, 'civilians', new Set(['M']), {})
@@ -149,6 +155,6 @@ test('scoring the same manche again does not count it twice', () => {
   const first = calcFinalScores(players, 'civilians', new Set(), before)
   const second = calcFinalScores(players, 'civilians', new Set(['M2']), scoresBeforeManche(first.scores, first.roundScores))
 
-  assert.deepEqual(second.roundScores, { M1: 0, M2: 3, C1: 1, C2: 1, C3: 1 })
-  assert.deepEqual(second.scores, { M1: 0, M2: 3, C1: 7, C2: 7, C3: 7 })
+  assert.deepEqual(second.roundScores, { M1: 0, M2: 3, C1: 2, C2: 2, C3: 2 })
+  assert.deepEqual(second.scores, { M1: 0, M2: 3, C1: 8, C2: 8, C3: 8 })
 })
