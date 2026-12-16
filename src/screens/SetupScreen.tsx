@@ -544,7 +544,7 @@ export default function SetupScreen() {
           <div className="grid gap-1.5" style={{ gridTemplateColumns: 'auto minmax(0, 1fr) minmax(0, 1fr)' }}>
             <div className="glass flex items-center gap-1 rounded-2xl pl-2.5 pr-2" style={{ height: LOBBY_ROW }}>
               <RoleAvatar role="civile" ring={2} size={ROLE_FACE} />
-              <RoleCount value={civilianCount} singular="civile" plural="civili" />
+              <RoleCount value={civilianCount} singular="custode" plural="custodi" />
             </div>
             <RoleStepper
               role="camaleonte"
@@ -704,7 +704,7 @@ export default function SetupScreen() {
                   id: 'buffone',
                   label: 'Il Buffone',
                   emoji: '🃏',
-                  description: 'Civile: +2 punti se si fa eliminare al primo turno.',
+                  description: 'Custode: +2 punti se si fa eliminare al primo turno.',
                   image: buffoneImage,
                   accent: '#f87171',
                   enabled: buffoneEnabled,

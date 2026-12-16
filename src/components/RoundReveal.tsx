@@ -177,7 +177,7 @@ export default function RoundReveal({ className = '' }: { className?: string }) 
       <div className={`grid gap-2 ${talpaWords.length > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <div className={`@container min-w-0 rounded-xl px-3 py-2 ${PLAIN}`}>
           <p className="flex items-center gap-1 text-[11px] font-semibold text-indigo-300">
-            <RoleAvatar role="civile" ring={0} className="size-4" />Parola dei civili
+            <RoleAvatar role="civile" ring={0} className="size-4" />Parola dei Custodi
           </p>
           <p className="text-lg font-black leading-tight text-white break-words" style={{ fontSize: wordSize }}>{wordPair.wordA}</p>
         </div>
@@ -201,7 +201,7 @@ export default function RoundReveal({ className = '' }: { className?: string }) 
         <div className={`rounded-xl px-3 py-2.5 ${civiliWon ? CIVILI_WON : PLAIN}`}>
           <div className="mb-2 flex items-center gap-1.5">
             <RoleAvatar role="civile" className="size-6" />
-            <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-300">I Civili</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-300">I Custodi</span>
             {civiliWon && <WinPill plural />}
           </div>
           <ul className="flex flex-wrap gap-1.5">

@@ -82,7 +82,7 @@ function PhoneScene() {
 function RolesScene() {
   return (
     <div className="flex items-end gap-2">
-      <MiniCard i={0} tilt={-5} label="Civile" word="FOCACCIA" role="civile" tone="text-indigo-200" />
+      <MiniCard i={0} tilt={-5} label="Custode" word="FOCACCIA" role="civile" tone="text-indigo-200" />
       <MiniCard i={1} label="Talpa" word="PIZZA" role="talpa" tone="text-orange-300" />
       <MiniCard i={2} tilt={5} label="Camaleonte" word="?" role="camaleonte" tone="text-teal-200" />
     </div>
@@ -195,7 +195,7 @@ function LastChanceScene() {
 }
 
 const GOALS: { role: Role; name: string; goal: string; color: string }[] = [
-  { role: 'civile', name: 'Civili', goal: 'eliminano tutti gli impostori', color: 'text-indigo-200' },
+  { role: 'civile', name: 'Custodi', goal: 'eliminano gli impostori', color: 'text-indigo-200' },
   { role: 'talpa', name: 'Talpa', goal: 'resta in gioco fino alla soglia', color: 'text-orange-300' },
   { role: 'camaleonte', name: 'Camaleonte', goal: 'resta fino alla soglia o indovina la parola', color: 'text-teal-200' },
 ]
@@ -281,12 +281,12 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'Tre ruoli',
-    text: 'I Civili ricevono tutti la stessa parola. La Talpa ne riceve una diversa e non sa di essere la Talpa. Il Camaleonte non riceve nessuna parola, e lo sa. Fino a 5 giocatori si parte senza Talpa; in 3 o 4 il Camaleonte vede anche la categoria della parola.',
+    text: 'I Custodi ricevono tutti la stessa parola. La Talpa ne riceve una diversa e non sa di essere la Talpa. Il Camaleonte non riceve nessuna parola, e lo sa. Fino a 5 giocatori si parte senza Talpa; in 3 o 4 il Camaleonte vede anche la categoria della parola.',
     Scene: RolesScene,
   },
   {
     title: 'Due parole simili',
-    text: 'La parola della Talpa somiglia a quella dei Civili, per esempio Pizza invece di Focaccia. Per questo nessuno sa con certezza da che parte sta, e la Talpa può accorgersene solo ascoltando gli indizi degli altri.',
+    text: 'La parola della Talpa somiglia a quella dei Custodi, per esempio Pizza invece di Focaccia. Per questo nessuno sa con certezza da che parte sta, e la Talpa può accorgersene solo ascoltando gli indizi degli altri.',
     Scene: WordsScene,
   },
   {
@@ -301,7 +301,7 @@ const STEPS: { title: string; text: string; Scene: () => ReactNode; scoreLink?: 
   },
   {
     title: 'L\'ultima chance',
-    text: 'Il Camaleonte eliminato ha 60 secondi per indovinare la parola dei Civili e prendere punti lo stesso. Per questo conviene scovarlo presto, perché più indizi ascolta, più gli è facile indovinare.',
+    text: 'Il Camaleonte eliminato ha 60 secondi per indovinare la parola dei Custodi e prendere punti lo stesso. Per questo conviene scovarlo presto, perché più indizi ascolta, più gli è facile indovinare.',
     Scene: LastChanceScene,
   },
   {

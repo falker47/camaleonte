@@ -146,7 +146,7 @@ export default function GuessScreen() {
           <div className="flex flex-col items-center gap-2">
             <h2 className="text-2xl short:text-xl font-black text-white text-center">
               <RoleAvatar role="civile" ring={2} className="mr-2 inline-block size-[1.3em] align-[-0.3em]" />
-              Qual è la parola dei civili?
+              La parola dei Custodi?
             </h2>
             <p className="text-slate-400 text-center text-sm max-w-xs short:hidden">
               Nessuno vedrà cosa hai scritto.
