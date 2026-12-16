@@ -6,6 +6,8 @@ import { CAMALEONTE_GUESS_POINTS } from '../constants/gameConfig'
 import { createInitialGuessSession } from '../store/gameSnapshot'
 import { getSessionResultScreen } from '../utils/gameDuration'
 import WordKeyboard from '../components/WordKeyboard'
+import RoleCounts from '../components/RoleCounts'
+import { RoleAvatar } from '../components/RoleAvatar'
 import { hasOpenOverlay } from '../hooks/useBackClose'
 import { useSettled } from '../hooks/useSettled'
 
@@ -14,6 +16,7 @@ const MAX_GUESS_LENGTH = 40
 export default function GuessScreen() {
   const eliminatedThisTurno = useGameStore(s => s.eliminatedThisTurno)
   const linkedEliminatedThisTurno = useGameStore(s => s.linkedEliminatedThisTurno)
+  const players = useGameStore(s => s.players)
   const submitCamaleonteGuess = useGameStore(s => s.submitCamaleonteGuess)
   const camaleonteGuessResult = useGameStore(s => s.camaleonteGuessResult)
   const winner = useGameStore(s => s.winner)
@@ -142,7 +145,8 @@ export default function GuessScreen() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <h2 className="text-2xl short:text-xl font-black text-white text-center">
-              🎯 Qual è la parola dei civili?
+              <RoleAvatar role="civile" ring={2} className="mr-2 inline-block size-[1.3em] align-[-0.3em]" />
+              Qual è la parola dei civili?
             </h2>
             <p className="text-slate-400 text-center text-sm max-w-xs short:hidden">
               Nessuno vedrà cosa hai scritto.
@@ -186,34 +190,30 @@ export default function GuessScreen() {
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 px-5 py-8 gap-6">
-      {isCorrect ? (
-        <div className="flex flex-col items-center gap-4 w-full max-w-xs">
-          <div className="text-6xl">🎉</div>
-          <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(52, 211, 153, 0.2)' }}>
-            <p className="text-emerald-300 font-bold text-lg">Parola indovinata!</p>
-            <p className="text-white text-sm mt-1">{eliminatedThisTurno?.name} guadagna {CAMALEONTE_GUESS_POINTS} punti</p>
-          </div>
-          {!gameOver && (
-            <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(251, 191, 36, 0.2)' }}>
-              <p className="text-amber-400 font-semibold">Il gioco continua!</p>
-              <p className="text-slate-400 text-sm mt-1">Ci sono ancora impostori tra voi.</p>
+      <div className="flex flex-col items-center gap-4 w-full max-w-xs">
+        {isCorrect ? (
+          <>
+            <div className="text-6xl">🎉</div>
+            <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(52, 211, 153, 0.2)' }}>
+              <p className="text-emerald-300 font-bold text-lg">Parola indovinata!</p>
+              <p className="text-white text-sm mt-1">{eliminatedThisTurno?.name} guadagna {CAMALEONTE_GUESS_POINTS} punti</p>
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-4 w-full max-w-xs">
-          <div className="text-6xl">❌</div>
-          <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(244, 63, 94, 0.2)' }}>
-            <p className="text-rose-300 font-bold text-lg">Risposta sbagliata!</p>
-          </div>
-          {!gameOver && (
-            <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(251, 191, 36, 0.2)' }}>
-              <p className="text-amber-400 font-semibold">Il gioco continua!</p>
-              <p className="text-slate-400 text-sm mt-1">Ci sono ancora impostori tra voi.</p>
+          </>
+        ) : (
+          <>
+            <div className="text-6xl">❌</div>
+            <div className="glass rounded-2xl px-6 py-4 text-center w-full" style={{ borderColor: 'rgba(244, 63, 94, 0.2)' }}>
+              <p className="text-rose-300 font-bold text-lg">Risposta sbagliata!</p>
             </div>
-          )}
-        </div>
-      )}
+          </>
+        )}
+        {!gameOver && (
+          <div className="w-full text-center">
+            <p className="text-amber-400 font-semibold mb-2.5">Il gioco continua!</p>
+            <RoleCounts players={players} />
+          </div>
+        )}
+      </div>
 
       <motion.button
         onClick={handleContinue}

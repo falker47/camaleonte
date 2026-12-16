@@ -4,15 +4,20 @@ import { useGameStore } from '../store/gameStore'
 import { addVote, undoLastVote } from '../store/gameSnapshot'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { springTap } from '../constants/animations'
-import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
+import { ROLE_BORDER_COLORS } from '../constants/roleColors'
 import { getSurvivalThreshold } from '../utils/winCondition'
 import { formatMancheProgress } from '../utils/gameDuration'
 import { vibrate } from '../utils/vibrate'
 import LastChanceOverlay from '../components/LastChanceOverlay'
 import DiscussionTimer from '../components/DiscussionTimer'
 import { VoteCorrections } from '../components/VoteGrid'
-import talpaAvatar from '../assets/brand/talpa-avatar.webp'
-import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
+import RoleCounts from '../components/RoleCounts'
+import { RoleAvatar } from '../components/RoleAvatar'
+import { byHeight } from '../utils/byHeight'
+
+// Player cards: from 44px on a short phone; on a tall one they share the free height, up to a limit.
+const CARD_SIZE = { minHeight: byHeight(2.75, 3.75), maxHeight: byHeight(3.5, 5) }
+const BADGE = byHeight(1.75, 2.25)
 
 export default function RoundScreen() {
   const players = useGameStore(s => s.players)
@@ -28,7 +33,6 @@ export default function RoundScreen() {
   const active = players.filter(p => !p.eliminated)
   // Clues follow the deal order: the first player still in game always starts.
   const starter = active[0]
-  const eliminated = players.filter(p => p.eliminated)
   const eliminatedEterno = players.find(p => p.eliminated && p.specialRole === 'eterno')
   const voterCount = active.length + (eliminatedEterno ? 1 : 0)
   const { votes, voteHistory } = voteSession
@@ -39,10 +43,6 @@ export default function RoundScreen() {
   const isLastChance = active.length === getSurvivalThreshold(players.length) + 1
   const [showOverlay, setShowOverlay] = useState(isLastChance)
   const dismissOverlay = useCallback(() => setShowOverlay(false), [])
-
-  const civili = active.filter(p => p.role === 'civile').length
-  const camaleonti = active.filter(p => p.role === 'camaleonte').length
-  const talpe = active.filter(p => p.role === 'talpa').length
 
   const handleVote = (targetId: string) => {
     if (votersLeft <= 0) return
@@ -80,7 +80,10 @@ export default function RoundScreen() {
         {showOverlay && <LastChanceOverlay onDismiss={dismissOverlay} />}
       </AnimatePresence>
 
-      <div className="flex flex-col flex-1 min-h-0 px-5 pt-6 pb-4 gap-5 overflow-y-auto">
+      <div
+        className="flex flex-col flex-1 min-h-0 px-5 overflow-y-auto"
+        style={{ gap: byHeight(0.625, 1.25), paddingTop: byHeight(0.75, 1.5), paddingBottom: byHeight(0.5, 1) }}
+      >
       <div>
         <div className="flex items-end justify-between gap-3">
           <div>
@@ -135,31 +138,12 @@ export default function RoundScreen() {
         </div>
       )}
 
-      <div className="flex gap-2">
-        <div className="glass rounded-xl px-3 py-2 text-center flex-1">
-          <p className="text-indigo-400 font-bold text-lg">{civili}</p>
-          <p className="text-slate-400 text-xs">civili</p>
-        </div>
-        {camaleonti > 0 && (
-          <div className="glass rounded-xl px-3 py-2 text-center flex-1">
-            <p className="text-teal-400 font-bold text-lg">{camaleonti}</p>
-            <p className="text-slate-400 text-xs">camaleont{camaleonti === 1 ? 'e' : 'i'}</p>
-          </div>
-        )}
-        {talpe > 0 && (
-          <div className="glass rounded-xl px-3 py-2 text-center flex-1">
-            <p className="text-orange-500 font-bold text-lg">{talpe}</p>
-            <p className="text-slate-400 text-xs">talp{talpe === 1 ? 'a' : 'e'}</p>
-          </div>
-        )}
-      </div>
+      <RoleCounts players={players} small />
 
-      {/* Active players — the first vote now happens directly here. */}
-      <div>
-        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
-          Giocatori in gioco
-        </p>
-        <div className="mt-3 mb-3 flex flex-wrap items-center justify-center gap-2.5">
+      {/* Everyone in deal order: who is in game is a card to vote, who is out keeps
+          their place, quiet, with the face of the role it turned out to be. */}
+      <div className="flex flex-1 flex-col">
+        <div className="mb-2 flex flex-wrap items-center justify-center gap-2.5">
           <span className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 py-2 text-sm font-bold ${
             allVoted
               ? 'border-rose-400/30 bg-rose-500/10 text-rose-200'
@@ -173,9 +157,26 @@ export default function RoundScreen() {
             onReset={() => setVoteSession({ votes: {}, voteHistory: [] })}
           />
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          {active.map((player) => {
-            const originalIndex = players.indexOf(player)
+        <div className="grid flex-1 grid-cols-2 gap-1.5">
+          {players.map((player, index) => {
+            if (player.eliminated) {
+              const eterno = player.specialRole === 'eterno'
+              return (
+                <div
+                  key={player.id}
+                  className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-black/20 px-3"
+                  style={CARD_SIZE}
+                >
+                  <RoleAvatar role={player.role} className="opacity-80" size={BADGE} />
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate text-sm font-medium text-slate-400">{player.name}</span>
+                    <span className={`block truncate text-[11px] ${eterno ? 'text-cyan-400/80' : 'text-slate-500'}`}>
+                      {eterno ? '🎐 vota ancora' : 'fuori'}
+                    </span>
+                  </span>
+                </div>
+              )
+            }
             const isRevealed = oracoloRevealedIds.includes(player.id)
             const voteCount = votes[player.id] ?? 0
             return (
@@ -185,22 +186,18 @@ export default function RoundScreen() {
                 onClick={() => handleVote(player.id)}
                 disabled={allVoted}
                 aria-label={`Vota ${player.name}${voteCount > 0 ? `, ${voteCount} ${voteCount === 1 ? 'voto' : 'voti'}` : ''}`}
-                className={`relative flex min-w-0 items-center gap-2.5 glass rounded-2xl px-3 py-3 text-left transition-all ${isRevealed ? ROLE_BORDER_COLORS[player.role] : ''} ${voteCount > 0 ? 'ring-1 ring-rose-400/50 bg-rose-500/[0.06]' : 'hover:border-white/15'}`}
+                className={`relative flex min-w-0 items-center gap-2.5 glass rounded-2xl px-3 text-left transition-all ${isRevealed ? ROLE_BORDER_COLORS[player.role] : ''} ${voteCount > 0 ? 'ring-1 ring-rose-400/50 bg-rose-500/[0.06]' : 'hover:border-white/15'}`}
+                style={CARD_SIZE}
                 {...(!allVoted ? springTap : {})}
               >
                 {isRevealed ? (
-                  <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${ROLE_AVATAR_BG[player.role]} flex items-center justify-center shrink-0`}>
-                    {player.role === 'camaleonte' ? (
-                      <img src={camaleonteAvatar} alt="" className="h-full w-full rounded-full" />
-                    ) : player.role === 'talpa' ? (
-                      <img src={talpaAvatar} alt="" className="h-full w-full rounded-full" />
-                    ) : (
-                      <span className="text-sm">😇</span>
-                    )}
-                  </div>
+                  <RoleAvatar role={player.role} size={BADGE} />
                 ) : (
-                  <div className={`w-8 h-8 rounded-full bg-gradient-to-br ${AVATAR_COLORS[originalIndex % AVATAR_COLORS.length]} flex items-center justify-center text-sm font-bold text-white shrink-0`}>
-                    {originalIndex + 1}
+                  <div
+                    className={`rounded-full bg-gradient-to-br ${AVATAR_COLORS[index % AVATAR_COLORS.length]} flex items-center justify-center text-sm font-bold text-white shrink-0`}
+                    style={{ width: BADGE, height: BADGE }}
+                  >
+                    {index + 1}
                   </div>
                 )}
                 <span className="text-white font-medium flex-1 min-w-0 truncate">{player.name}</span>
@@ -216,31 +213,10 @@ export default function RoundScreen() {
         </div>
       </div>
 
-      {/* Eliminated */}
-      {eliminated.length > 0 && (
-        <div className="glass rounded-xl px-4 py-2.5 flex items-center gap-2 flex-wrap">
-          <span className="text-slate-400 text-xs font-semibold uppercase tracking-wide">
-            Eliminati ({eliminated.length})
-          </span>
-          <span className="text-slate-600">·</span>
-          {eliminated.map((player, i) => (
-            <span key={player.id} className={`flex items-center gap-1 text-sm ${
-              player.specialRole === 'eterno' ? 'text-cyan-400' : 'text-slate-400'
-            }`}>
-              {player.specialRole !== 'eterno' && <span className="text-xs">✕</span>}
-              {player.specialRole === 'eterno' && <span className="text-xs">🎐</span>}
-              <span className={player.specialRole === 'eterno' ? '' : 'line-through'}>{player.name}</span>
-              {player.specialRole === 'eterno' && <span className="text-[11px] text-cyan-400/70">vota ancora</span>}
-              {i < eliminated.length - 1 && <span className="text-slate-700">,</span>}
-            </span>
-          ))}
-        </div>
-      )}
-
       </div>
 
       {/* Always in view, as in the result: the grid scrolls, the confirm stays under the thumb. */}
-      <div className="shrink-0 px-5 pt-3 pb-6">
+      <div className="shrink-0 px-5 pt-3" style={{ paddingBottom: byHeight(1, 1.5) }}>
         <p className={`text-sm text-center mb-3 ${isLastChance ? 'text-red-400/70' : 'text-slate-400'}`}>
           {allVoted
             ? 'Votazione completa — conferma per continuare'
@@ -251,7 +227,8 @@ export default function RoundScreen() {
         <motion.button
           onClick={resolveVotes}
           disabled={!allVoted}
-          className={`w-full font-bold py-5 rounded-2xl text-lg transition-all ${
+          style={{ paddingBlock: byHeight(1, 1.25) }}
+          className={`w-full font-bold rounded-2xl text-lg transition-all ${
             allVoted
               ? 'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-[0_8px_32px_rgba(244,63,94,0.3)]'
               : 'bg-white/5 text-slate-500 cursor-not-allowed border border-white/5'

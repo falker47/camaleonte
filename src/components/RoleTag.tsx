@@ -1,9 +1,12 @@
 import type { Role } from '../store/types'
+import { RoleAvatar } from './RoleAvatar'
 
 interface Props {
   role: Role
   size?: 'sm' | 'md' | 'lg'
   plural?: boolean
+  /** The role's face before the name, where no picture of it is around. */
+  face?: boolean
 }
 
 const CONFIG: Record<Role, { label: string; pluralLabel: string; classes: string }> = {
@@ -24,14 +27,15 @@ const CONFIG: Record<Role, { label: string; pluralLabel: string; classes: string
   },
 }
 
-export default function RoleTag({ role, size = 'md', plural = false }: Props) {
+export default function RoleTag({ role, size = 'md', plural = false, face = false }: Props) {
   const { label, pluralLabel, classes } = CONFIG[role]
   const sizeClasses =
-    size === 'sm' ? 'text-xs px-2 py-0.5' :
-    size === 'lg' ? 'text-lg px-4 py-1.5' :
-    'text-sm px-3 py-1'
+    size === 'sm' ? `text-xs py-0.5 pr-2 ${face ? 'pl-0.5' : 'pl-2'}` :
+    size === 'lg' ? `text-lg py-1.5 pr-4 ${face ? 'pl-1.5' : 'pl-4'}` :
+    `text-sm py-1 pr-3 ${face ? 'pl-1' : 'pl-3'}`
   return (
-    <span className={`inline-block rounded-full font-bold ${classes} ${sizeClasses}`}>
+    <span className={`rounded-full font-bold ${classes} ${sizeClasses} ${face ? 'inline-flex items-center gap-1.5' : 'inline-block'}`}>
+      {face && <RoleAvatar role={role} ring={0} className="size-[1.4em]" />}
       {plural ? pluralLabel : label}
     </span>
   )

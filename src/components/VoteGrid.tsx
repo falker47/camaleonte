@@ -1,10 +1,9 @@
 import { motion } from 'framer-motion'
 import type { Player } from '../store/types'
 import { AVATAR_COLORS } from '../constants/avatarColors'
-import { ROLE_BORDER_COLORS, ROLE_AVATAR_BG } from '../constants/roleColors'
+import { ROLE_BORDER_COLORS } from '../constants/roleColors'
 import { springTap } from '../constants/animations'
-import talpaAvatar from '../assets/brand/talpa-avatar.webp'
-import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
+import { RoleAvatar } from './RoleAvatar'
 
 interface Props {
   /** The players that can be voted (the tied ones in a re-vote or a draw). */
@@ -22,19 +21,7 @@ interface Props {
 }
 
 function Avatar({ player, index, revealed, size }: { player: Player; index: number; revealed: boolean; size: string }) {
-  if (revealed) {
-    return (
-      <div className={`${size} rounded-full bg-gradient-to-br ${ROLE_AVATAR_BG[player.role]} flex items-center justify-center shrink-0 shadow-md`}>
-        {player.role === 'camaleonte' ? (
-          <img src={camaleonteAvatar} alt="" className="h-full w-full rounded-full" />
-        ) : player.role === 'talpa' ? (
-          <img src={talpaAvatar} alt="" className="h-full w-full rounded-full" />
-        ) : (
-          <span aria-hidden="true">😇</span>
-        )}
-      </div>
-    )
-  }
+  if (revealed) return <RoleAvatar role={player.role} className={`${size} shadow-md`} />
   return (
     <div className={`${size} rounded-full bg-gradient-to-br ${AVATAR_COLORS[index % AVATAR_COLORS.length]} flex items-center justify-center font-bold text-white shrink-0 shadow-md`}>
       {index + 1}

@@ -543,7 +543,7 @@ export default function SetupScreen() {
         <div>
           <div className="grid gap-1.5" style={{ gridTemplateColumns: 'auto minmax(0, 1fr) minmax(0, 1fr)' }}>
             <div className="glass flex items-center gap-1 rounded-2xl pl-2.5 pr-2" style={{ height: LOBBY_ROW }}>
-              <RoleAvatar role="civile" ring={2} style={{ width: ROLE_FACE, height: ROLE_FACE }} />
+              <RoleAvatar role="civile" ring={2} size={ROLE_FACE} />
               <RoleCount value={civilianCount} singular="civile" plural="civili" />
             </div>
             <RoleStepper
@@ -879,7 +879,7 @@ function RoleStepper({ role, suggested, value, max, onChange }: RoleStepperProps
     <div className="glass relative flex min-w-0 items-stretch justify-between rounded-2xl px-1" style={{ height: LOBBY_ROW }}>
       {step(false)}
       <span className="flex items-center gap-1">
-        <RoleAvatar role={role} ring={2} style={{ width: ROLE_FACE, height: ROLE_FACE }} />
+        <RoleAvatar role={role} ring={2} size={ROLE_FACE} />
         <RoleCount value={value} singular={singular} plural={plural} live />
       </span>
       {step(true)}

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useGameStore } from '../store/gameStore'
 import ConfirmDialog from '../components/ConfirmDialog'
 import RoleTag from '../components/RoleTag'
+import { RoleAvatar } from '../components/RoleAvatar'
 import { AVATAR_COLORS } from '../constants/avatarColors'
 import { springTap } from '../constants/animations'
 import { MiniBunting } from '../components/HomeDecorations'
@@ -113,7 +114,7 @@ export default function OracoloRevealScreen() {
               animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 0.4, stiffness: 300, damping: 15 }}
             >
-              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : '😇'}
+              {isCamaleonte ? <img src={camaleonteMascotte} alt="Il Camaleonte" width={357} height={270} className="h-14 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : isTalpa ? <img src={talpaMascotte} alt="La Talpa" width={427} height={270} className="h-12 w-auto mx-auto drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]" /> : <RoleAvatar role="civile" ring={2} className="mx-auto size-14" />}
             </motion.div>
             <div className="flex items-center justify-center gap-2 flex-wrap">
               <RoleTag role={revealedPlayer.role} size="lg" />

@@ -4,6 +4,7 @@ import camaleonteMascotte from '../assets/brand/camaleonte-mascotte.webp'
 import talpaMascotte from '../assets/brand/talpa-mascotte.webp'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
+import civileAvatar from '../assets/brand/civile-avatar.webp'
 import camaleonteBanner from '../assets/brand/camaleonte-banner.webp'
 
 // A ceiling for unavailable artwork, never a minimum display duration.
@@ -75,7 +76,7 @@ export function prepareLaunch(): Promise<void> {
 }
 
 // Pictures and lettering first seen after the menu: tutorial, cards, votes, outcomes.
-const LATER_IMAGES = [camaleonteMascotte, talpaMascotte, camaleonteAvatar, talpaAvatar, camaleonteBanner]
+const LATER_IMAGES = [camaleonteMascotte, talpaMascotte, camaleonteAvatar, talpaAvatar, civileAvatar, camaleonteBanner]
 const LATER_FONTS = ['1em "Luckiest Guy"', '1em "Permanent Marker"']
 // Held so their decoded bitmaps stay cached for the whole session.
 const warmedImages: HTMLImageElement[] = []
