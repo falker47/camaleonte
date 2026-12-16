@@ -45,13 +45,27 @@ test('a Talpa scores at most 2, and not for Civili out in her own turno', () => 
   assert.equal(calcFinalScores(sameTurno, 'civilians', new Set(), {}).roundScores.T, 0)
 })
 
-test('a right guess leaves the Civili 1 pt and gives the Camaleonte 4 (3-4 players) or 3', () => {
-  const small = [player('M', 'camaleonte', { out: 1 }), ...civili(3)]
-  const smallRound = calcFinalScores(small, 'civilians', new Set(['M']), {}).roundScores
-  assert.deepEqual(smallRound, { M: 4, C1: 1, C2: 1, C3: 1 })
+test('a right guess leaves the Civili 1 pt and gives the Camaleonte 3', () => {
+  const players = [player('M', 'camaleonte', { out: 1 }), ...civili(3)]
+  const { roundScores } = calcFinalScores(players, 'civilians', new Set(['M']), {})
+  assert.deepEqual(roundScores, { M: 3, C1: 1, C2: 1, C3: 1 })
+})
 
-  const large = [player('M', 'camaleonte', { out: 1 }), ...civili(5)]
-  assert.equal(calcFinalScores(large, 'civilians', new Set(['M']), {}).roundScores.M, 3)
+// The bug this table fixes: with 3-4 players a caught Camaleonte who guessed scored more than one never caught.
+test('surviving beats guessing at every group size, even with the duel won', () => {
+  for (let n = 3; n <= 12; n++) {
+    const survived = [player('M', 'camaleonte'), ...civili(n - 1)]
+    // Duellanti from 4 players: the other one out first, then the Camaleonte, who guesses.
+    const duellante = n >= 4 ? 'duellante' : undefined
+    const caught = [
+      player('M', 'camaleonte', { out: duellante ? 2 : 1, specialRole: duellante }),
+      player('C1', 'civile', { out: duellante ? 1 : null, specialRole: duellante }),
+      ...civili(n - 2, 2),
+    ]
+    const survival = calcFinalScores(survived, 'last_two', new Set(), {}).roundScores.M
+    const guessAndDuel = calcFinalScores(caught, 'civilians', new Set(['M']), {}).roundScores.M
+    assert.ok(survival > guessAndDuel, `${n} giocatori: sopravvive ${survival}, indovina col duello ${guessAndDuel}`)
+  }
 })
 
 test('impostors at the threshold: survivors score, Civili get nothing', () => {
@@ -64,10 +78,10 @@ test('impostors at the threshold: survivors score, Civili get nothing', () => {
     player('C4', 'civile', { out: 3 }),
   ]
   const { roundScores } = calcFinalScores(players, 'last_two', new Set(), {})
-  assert.deepEqual(roundScores, { M: 4, T: 4, C1: 0, C2: 0, C3: 0, C4: 0 })
+  assert.deepEqual(roundScores, { M: 5, T: 4, C1: 0, C2: 0, C3: 0, C4: 0 })
 
   const four = [player('M', 'camaleonte'), player('C1', 'civile'), player('C2', 'civile', { out: 1 }), player('C3', 'civile', { out: 2 })]
-  assert.equal(calcFinalScores(four, 'last_two', new Set(), {}).roundScores.M, 3)
+  assert.equal(calcFinalScores(four, 'last_two', new Set(), {}).roundScores.M, 5)
 })
 
 test('a wrong guess scores nothing', () => {

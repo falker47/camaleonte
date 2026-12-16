@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import talpaAvatar from '../assets/brand/talpa-avatar.webp'
 import camaleonteAvatar from '../assets/brand/camaleonte-avatar.webp'
 import { useDialog } from '../hooks/useDialog'
+import { BUFFONE_BONUS_POINTS, CAMALEONTE_GUESS_POINTS, CAMALEONTE_SURVIVAL_POINTS, CIVILE_POISONED_POINTS, CIVILE_WIN_POINTS, DUELLANTE_TRANSFER_POINTS, MAX_TALPA_PARTIAL_POINTS, TALPA_WIN_POINTS } from '../constants/gameConfig'
 
 const pt = (n: number) => `${n}\u00A0pt`
 
@@ -12,42 +13,38 @@ const SURVIVAL_THRESHOLDS = [
   { range: '9–12', threshold: 4 },
 ]
 
-const CIVILE_ROWS = [
-  { scenario: 'Tutti gli impostori eliminati', points: pt(2), color: 'text-white' },
-  { scenario: 'Impostori eliminati, ma Camaleonte indovina', points: pt(1), color: 'text-amber-400' },
+const CIVILE_ROWS: ScoreRow[] = [
+  { scenario: 'Tutti gli impostori eliminati', points: pt(CIVILE_WIN_POINTS) },
+  { scenario: 'Impostori eliminati, ma Camaleonte indovina', points: pt(CIVILE_POISONED_POINTS), color: 'text-amber-400' },
   { scenario: 'Impostori sopravvivono', points: pt(0), color: 'text-slate-500' },
 ]
 
 const CAMALEONTE_ROWS: ScoreRow[] = [
-  { scenario: 'Eliminato, indovina la parola', small: pt(4), large: pt(3) },
-  { scenario: 'Sopravvive fino alla soglia', small: pt(3), large: pt(4) },
-  { scenario: 'Eliminato, non indovina', merged: pt(0), color: 'text-slate-500' },
+  { scenario: 'Sopravvive fino alla soglia', points: pt(CAMALEONTE_SURVIVAL_POINTS) },
+  { scenario: 'Eliminato, indovina la parola', points: pt(CAMALEONTE_GUESS_POINTS) },
+  { scenario: 'Eliminato, non indovina', points: pt(0), color: 'text-slate-500' },
 ]
 
 // What the game really does (calcFinalScores): an eliminated Talpa scores the
 // Civili eliminated before her, max 2, whoever wins the manche.
 const TALPA_ROWS: ScoreRow[] = [
-  { scenario: 'Sopravvive fino alla soglia', small: pt(3), large: pt(4) },
-  { scenario: 'Eliminata', merged: `1\u00A0pt per Civile uscito prima (max 2)` },
+  { scenario: 'Sopravvive fino alla soglia', points: pt(TALPA_WIN_POINTS) },
+  { scenario: 'Eliminata, per ogni Civile uscito prima', points: `${pt(1)} (max ${MAX_TALPA_PARTIAL_POINTS})` },
 ]
 
 // Same order and names as the Setup panel; only two roles change the points.
 const SPECIAL_ROLES = [
   { name: "🔮 L'Oracolo", color: 'text-purple-400', effect: 'Se eliminato, svela il ruolo di un giocatore.' },
   { name: '🦔 Il Riccio', color: 'text-yellow-400', effect: 'Se eliminato, trascina con sé un altro giocatore.' },
-  { name: '⚔️ I Duellanti', color: 'text-blue-400', effect: `Il primo eliminato cede 1\u00A0pt all'altro. Se escono nello stesso turno, nessuno perde punti.`, points: true },
-  { name: '🃏 Il Buffone', color: 'text-red-400', effect: `+${pt(2)} se eliminato al 1° turno.`, points: true },
+  { name: '⚔️ I Duellanti', color: 'text-blue-400', effect: `Il primo eliminato cede ${pt(DUELLANTE_TRANSFER_POINTS)} all'altro. Se escono nello stesso turno, nessuno perde punti.`, points: true },
+  { name: '🃏 Il Buffone', color: 'text-red-400', effect: `+${pt(BUFFONE_BONUS_POINTS)} se eliminato al 1° turno.`, points: true },
   { name: "🎐 L'Eterno", color: 'text-cyan-400', effect: 'Vota anche da eliminato; in parità decide chi esce.' },
   { name: '💕 Romeo e Giulietta', color: 'text-rose-300', effect: "Se uno cade, cade anche l'altro." },
 ]
 
-type ScoreRow = {
-  scenario: string
-  small?: string
-  large?: string
-  merged?: string
-  color?: string
-}
+type ScoreRow = { scenario: string; points: string; color?: string }
+
+const POINTS_COLUMNS = [{ label: 'Scenario' }, { label: 'Punti', align: 'right' as const }]
 
 function Section({ icon, title, color, description, children }: { icon: ReactNode; title: string; color: string; description?: ReactNode; children: ReactNode }) {
   return (
@@ -76,18 +73,11 @@ function ScoreTable({ columns, children }: { columns: { label: string; align?: '
   )
 }
 
-function TwoColScoreRows({ rows }: { rows: ScoreRow[] }) {
-  return rows.map(({ scenario, small, large, merged, color = 'text-white' }) => (
+function ScoreRows({ rows }: { rows: ScoreRow[] }) {
+  return rows.map(({ scenario, points, color = 'text-white' }) => (
     <tr key={scenario} className="border-t border-white/5">
       <td className="px-3 py-2 text-slate-400">{scenario}</td>
-      {merged !== undefined ? (
-        <td className={`px-3 py-2 ${color} font-semibold text-right`} colSpan={2}>{merged}</td>
-      ) : (
-        <>
-          <td className={`px-3 py-2 ${color} font-semibold text-right`}>{small}</td>
-          <td className={`px-3 py-2 ${color} font-semibold text-right`}>{large}</td>
-        </>
-      )}
+      <td className={`px-3 py-2 ${color} font-semibold text-right whitespace-nowrap`}>{points}</td>
     </tr>
   ))
 }
@@ -149,25 +139,20 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
           </Section>
 
           <Section icon="😇" title="Civile" color="text-indigo-400">
-            <ScoreTable columns={[{ label: 'Scenario' }, { label: 'Punti', align: 'right' }]}>
-              {CIVILE_ROWS.map(({ scenario, points, color }) => (
-                <tr key={scenario} className="border-t border-white/5">
-                  <td className="px-3 py-2 text-slate-400">{scenario}</td>
-                  <td className={`px-3 py-2 ${color} font-semibold text-right`}>{points}</td>
-                </tr>
-              ))}
+            <ScoreTable columns={POINTS_COLUMNS}>
+              <ScoreRows rows={CIVILE_ROWS} />
             </ScoreTable>
           </Section>
 
           <Section icon={<img src={camaleonteAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Camaleonte" color="text-teal-400">
-            <ScoreTable columns={[{ label: 'Scenario' }, { label: '3–4 gioc.', align: 'right' }, { label: '5+ gioc.', align: 'right' }]}>
-              <TwoColScoreRows rows={CAMALEONTE_ROWS} />
+            <ScoreTable columns={POINTS_COLUMNS}>
+              <ScoreRows rows={CAMALEONTE_ROWS} />
             </ScoreTable>
           </Section>
 
           <Section icon={<img src={talpaAvatar} alt="" className="inline h-4 w-4 rounded-full" />} title="Talpa" color="text-orange-500">
-            <ScoreTable columns={[{ label: 'Scenario' }, { label: '3–4 gioc.', align: 'right' }, { label: '5+ gioc.', align: 'right' }]}>
-              <TwoColScoreRows rows={TALPA_ROWS} />
+            <ScoreTable columns={POINTS_COLUMNS}>
+              <ScoreRows rows={TALPA_ROWS} />
             </ScoreTable>
           </Section>
 
