@@ -1,7 +1,15 @@
 # Scheda Play Store
 
 Materiale della scheda di Camaleonte su Google Play, rifatto il 4 dicembre 2026
-con il design della 1.3.1 più le PR #39–#42.
+con il design della 1.3.1 più le PR #39–#42. Il 17 dicembre 2026, con la 1.7.0,
+sono stati rifatti gli screenshot 4–8 e la descrizione (Custodi al posto dei Civili,
+nuovi punti, testi dei ruoli speciali, sette categorie e fasce d'età).
+
+## Testi
+
+Descrizione breve: «Gioco di bluff e deduzione: 3-12 giocatori, un solo dispositivo,
+anche offline.» La descrizione completa è in `descrizione.txt`, da incollare così
+com'è in Play Console › Schede dello Store › Scheda dello Store predefinita.
 
 ## Icona
 
@@ -33,4 +41,7 @@ YouTube: video pubblico e senza pubblicità.
 
 Le schermate sono state catturate con Playwright dal gioco in `npm run dev`
 (viewport 390×844), con ruoli e parole fissati tramite lo store per avere scatti
-ripetibili.
+ripetibili. Gli screenshot 4–8 del 17 dicembre sono catturati a 390×821 con
+densità 2 e incollati nella cornice di quelli vecchi: didascalie e telefono restano
+uguali, cambia solo la schermata dentro. Il numero 8 mostra la Nuova partita, dove
+ora si sceglie l'età.
