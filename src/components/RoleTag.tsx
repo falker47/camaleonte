@@ -11,8 +11,8 @@ interface Props {
 
 const CONFIG: Record<Role, { label: string; pluralLabel: string; classes: string }> = {
   civile: {
-    label: 'Custode',
-    pluralLabel: 'Custodi',
+    label: 'Segugio',
+    pluralLabel: 'Segugi',
     classes: 'bg-indigo-500/20 border border-indigo-400/30 text-indigo-300',
   },
   talpa: {

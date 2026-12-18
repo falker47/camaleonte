@@ -29,7 +29,7 @@ const CAMALEONTE_ROWS: ScoreRow[] = [
 // Civili eliminated before her, max 2, whoever wins the manche.
 const TALPA_ROWS: ScoreRow[] = [
   { scenario: 'Sopravvive fino alla soglia', points: pt(TALPA_WIN_POINTS) },
-  { scenario: 'Eliminata, per ogni Custode già fuori', points: `${pt(1)} (max ${MAX_TALPA_PARTIAL_POINTS})` },
+  { scenario: 'Eliminata, per ogni Segugio già fuori', points: `${pt(1)} (max ${MAX_TALPA_PARTIAL_POINTS})` },
 ]
 
 // Same order and names as the Setup panel; only two roles change the points.
@@ -138,7 +138,7 @@ export default function ScoreReference({ onClose }: { onClose: () => void }) {
             </ScoreTable>
           </Section>
 
-          <Section icon={<RoleAvatar role="civile" ring={0} className="size-4" />} title="Custode" color="text-indigo-400">
+          <Section icon={<RoleAvatar role="civile" ring={0} className="size-4" />} title="Segugio" color="text-indigo-400">
             <ScoreTable columns={POINTS_COLUMNS}>
               <ScoreRows rows={CIVILE_ROWS} />
             </ScoreTable>

@@ -5,7 +5,7 @@ import { RoleAvatar } from './RoleAvatar'
 
 const ROLES: Role[] = ['civile', 'camaleonte', 'talpa']
 const NAMES: Record<Role, [string, string]> = {
-  civile: ['custode', 'custodi'],
+  civile: ['segugio', 'segugi'],
   camaleonte: ['camaleonte', 'camaleonti'],
   talpa: ['talpa', 'talpe'],
 }
