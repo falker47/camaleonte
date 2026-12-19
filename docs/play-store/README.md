@@ -6,7 +6,7 @@ sono stati rifatti gli screenshot 4–8 e la descrizione (Custodi al posto dei C
 nuovi punti, testi dei ruoli speciali, sette categorie e fasce d'età). Il 19 dicembre,
 con la 1.8.0, i Custodi sono diventati Segugi (il cane al posto del pappagallo):
 rifatti gli screenshot 5–8 e la descrizione; 2–4 non mostrano ruoli e restano.
-Avatar del Segugio poi ritagliato più largo e con il muso dritto (1.8.0, build 28).
+Avatar del Segugio poi ritagliato un po' più largo, stessa inclinazione (1.8.0, build 29).
 
 ## Testi
 
