@@ -66,7 +66,7 @@ Non modificare `package-lock.json` salvo aggiornamenti reali di dipendenze.
 ## Regole Di Gioco Da Preservare
 
 - Ruoli base: `civile`, `talpa`, `camaleonte`.
-- Il ruolo `civile` si mostra come «Custode/Custodi»: nel codice resta `civile`.
+- Il ruolo `civile` si mostra come «Segugio/Segugi»: nel codice resta `civile`.
   I nomi dei ruoli visibili devono restare uguali al maschile e al femminile.
 - Ruoli speciali: `buffone`, `eterno`, `duellante`, `romeo`, `giulietta`,
   `riccio`, `oracolo`.

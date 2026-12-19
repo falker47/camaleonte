@@ -3,11 +3,11 @@ Chi riesce a bluffare senza conoscere la parola segreta?
 Camaleonte è un gioco di deduzione sociale per 3-12 giocatori, pensato per feste e serate tra amici. Basta un solo telefono: ognuno scopre il proprio ruolo in segreto, poi passa il dispositivo. Si gioca anche offline.
 
 Come si gioca
-- I Custodi conoscono la stessa parola e cercano di smascherare gli impostori.
+- I Segugi conoscono la stessa parola e fiutano gli impostori per smascherarli.
 - La Talpa riceve una parola simile ma diversa e non sa di essere un impostore.
 - Il Camaleonte non riceve alcuna parola: deve improvvisare indizi credibili senza farsi scoprire.
 
-A turno, ogni giocatore dà un indizio con una parola o una frase breve. Poi il gruppo discute e vota chi eliminare. Se il Camaleonte viene scoperto, ha 60 secondi per indovinare la parola dei Custodi e ribaltare il risultato.
+A turno, ogni giocatore dà un indizio con una parola o una frase breve. Poi il gruppo discute e vota chi eliminare. Se il Camaleonte viene scoperto, ha 60 secondi per indovinare la parola dei Segugi e ribaltare il risultato.
 
 Sei ruoli speciali opzionali
 - L'Eterno vota anche dopo l'eliminazione e decide chi eliminare in caso di pareggio.

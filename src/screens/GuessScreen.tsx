@@ -17,7 +17,7 @@ import { useSettled } from '../hooks/useSettled'
 
 const MAX_GUESS_LENGTH = 40
 
-const QUESTION = 'Qual è la parola dei Custodi?'
+const QUESTION = 'Qual è la parola dei Segugi?'
 // The whole question on one line, after the face: 1.3em wide plus a 0.4em gap (its classes below).
 const QUESTION_SIZE = fitFontSize(QUESTION, 26, 16, true, 1.7)
 

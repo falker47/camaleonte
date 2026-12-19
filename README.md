@@ -20,15 +20,15 @@ Ogni partecipante riceve un'informazione segreta. Alcuni conoscono la stessa par
 
 | Ruolo | Cosa sa | Obiettivo |
 |---|---|---|
-| **Custode** | Conosce la parola principale, condivisa con gli altri Custodi. | Individuare ed eliminare tutti gli impostori. |
+| **Segugio** | Conosce la parola principale, condivisa con gli altri Segugi. | Individuare ed eliminare tutti gli impostori. |
 | **Talpa** | Riceve una parola simile ma diversa, senza sapere di essere un impostore. | Sopravvivere senza destare sospetti. |
 | **Camaleonte** | Sa di essere il Camaleonte, ma non riceve alcuna parola. | Inventare indizi credibili e non farsi scoprire. |
 
-Se viene eliminato, il Camaleonte ha **60 secondi per indovinare la parola dei Custodi**. Una risposta corretta gli permette di ottenere punti anche dopo l'eliminazione.
+Se viene eliminato, il Camaleonte ha **60 secondi per indovinare la parola dei Segugi**. Una risposta corretta gli permette di ottenere punti anche dopo l'eliminazione.
 
 ### Condizioni di vittoria
 
-I Custodi vincono quando tutti i Camaleonti e le Talpe sono stati eliminati.
+I Segugi vincono quando tutti i Camaleonti e le Talpe sono stati eliminati.
 
 Gli impostori possono invece vincere sopravvivendo fino a una soglia che dipende dal numero iniziale di partecipanti:
 
@@ -38,7 +38,7 @@ Gli impostori possono invece vincere sopravvivendo fino a una soglia che dipende
 | 6–8 | 3 giocatori rimasti |
 | 9–12 | 4 giocatori rimasti |
 
-Quando il numero dei giocatori ancora in partita raggiunge la soglia, gli impostori sopravvissuti vincono la manche. Non è quindi sufficiente che siano semplicemente più numerosi dei Custodi.
+Quando il numero dei giocatori ancora in partita raggiunge la soglia, gli impostori sopravvissuti vincono la manche. Non è quindi sufficiente che siano semplicemente più numerosi dei Segugi.
 
 I punti dipendono dal ruolo, dall'esito della manche e da eventuali abilità speciali. Le regole di punteggio complete sono consultabili direttamente nel gioco.
 
